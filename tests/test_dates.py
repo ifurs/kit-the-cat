@@ -161,7 +161,8 @@ def test_new_date_pools_by_status_and_phase():
     def count(status, phase):
         return sum(1 for e in NEW if set(e.req["status"]) == set(status) and e.req.get("phase") in phase)
     friends = ["", "friend", "bestie"]
-    assert count(friends, ["teen"]) == 5 and count(friends, [["young", "middle"]]) == 5
+    assert count(friends, ["teen"]) == 5 and count(friends, [["young", "middle"]]) == 4
+    assert count([""], [["young", "middle"]]) == 1   # a blind date is with a stranger, not with a friend since school
     assert count(["crush"], ["teen"]) == 4
     assert count(["crush"], [["young", "middle"], ["young", "middle", "grand"], "grand"]) == 7
     assert count(["partner"], [["young", "middle", "grand"], ["young", "middle"], ["middle", "grand"]]) == 6

@@ -26,11 +26,13 @@ from .dates import DATES
 from .dreams import DREAMS_CONTENT
 from .dsl import infer_time
 from .family import guard as _guard_family
+from .homes import guard as _guard_homes
 from .gated import GATED
 from .health import HEALTH
 from .holidays import HOLIDAY_EVENTS
 from .jobs import JOBS_LIFE
 from .life import LIFE
+from .milestones import MILESTONES
 from .modern import MODERN
 from .quests import QUESTS
 from .series import SERIES_CONTENT
@@ -45,9 +47,14 @@ DEFAULT_TIME = [(DAILY, "3d"), (LIFE, "1m"), (CHAINS, "3m"), (JOBS_LIFE, "1m"), 
                 (TWISTS, "1m"), (STATUS, "1m"), (CONSEQUENCES, "2w"), (ARCS_YOUNG, "1m"), (ARCS_ADULT, "1m"),
                 (ARCS_SOUL, "1m"), (DREAMS_CONTENT, "3m"), (HEALTH, "1w"),
                 (ARCS_WEEK_20261029, "1m"), (ARCS_WEEK_20261102, "1m"), (ARCS_WEEK_20261112, "1m"), (HOLIDAY_EVENTS, "2d"), (AGES, "1m"), (YOUTH, "1m"), (STORIES, "1d"), (STORIES_MORE, "1d"), (STORIES_TV, "1d"),
-                (HOME, "1m"), (TOWN, "1m"), (SERIES_CONTENT, "1m"), (QUESTS, "1m"), (ARENA, "1w")]
+                (HOME, "1m"), (TOWN, "1m"), (SERIES_CONTENT, "1m"), (QUESTS, "1m"), (ARENA, "1w"), (MILESTONES, "1w")]
 ALL = [e for events, _ in DEFAULT_TIME for e in events]
 _guard_family(ALL)
+_guard_homes(ALL)
+for _e in ALL:   # a pensioner is not «без роботи»: job hunts and job offers for the jobless do not come after the farewell
+    if _e.req.get("job") == "none" and not _e.followup:
+        _nf = _e.req.get("noflag", [])
+        _e.req["noflag"] = [*([_nf] if isinstance(_nf, str) else _nf), "retired"]
 CHOICE_TIME = {
     "teen_uni": ["4y", "4y", "6y", "3y", "1y"],
     "baby_kindergarten": ["3y", "3y", "3y"],

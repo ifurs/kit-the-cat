@@ -4,6 +4,8 @@ Placeholders: {name} {food} {fear} {dream}.
 """
 from .dsl import ch, ev, o
 
+TECH = ["it", "blogger"]   # nobody has to teach them what a smartphone is
+
 AGES = [
     # --- дитинство ------------------------------------------------------------------------------
     ev("kid_dream_seed", "{Маленький|Маленька} {name} {заявив|заявила} за обідом: «Коли виросту, я хочу {dream}!» "
@@ -280,7 +282,7 @@ AGES = [
           time="1w"),
        ch("Повернути старий кнопковий", o("Кнопковий тримає заряд тиждень. Розумна техніка, між іншим.",
                                           mood=5), auto="dark", time="1d"),
-       req=dict(phase="grand"), once=True, bg="khrushchovka"),
+       req=dict(phase="grand", years=(60, 80), nojob=TECH, tier_max={"fame": 1}), once=True, bg="khrushchovka"),
     ev("grand_smartphone_fu", "Пам'ятаєш смартфон від сусідів? {name} тепер веде канал «{name} радить»: рецепти, "
        "поради з городу й чесні думки про сусідів. Сто тисяч підписників.",
        ch("Знімати рецепти", o("Відео, як ти готуєш {food}, переглянули мільйон разів.", fame=10, glutton=1)),

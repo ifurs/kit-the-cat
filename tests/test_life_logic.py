@@ -1,0 +1,281 @@
+"""Events agree with the pet's life: age ceilings, the job, the couple, no verbatim repeats (the 124-lives review)."""
+import random
+
+from kit_the_cat import engine as E
+
+
+def _pet(owner: int, name: str, stage: int = 3, years: float = 30.0) -> E.Pet:
+    p = E.new_pet(1, owner, name, "cat", [], random.Random(owner))
+    p.hatch(E.now())
+    p.stage, p.years = stage, years
+    return p
+
+
+def _old(owner: int = 1) -> E.Pet:
+    return _pet(owner, "Дід", 4, 78.0)
+
+
+def test_nojob_keeps_an_event_from_those_who_work_there():
+    p = _pet(1, "Мурчик")
+    assert p.meets(dict(nojob="taxi")) and p.meets(dict(nojob=["it", "blogger"]))   # a jobless pet passes
+    p.job = "taxi"
+    assert not p.meets(dict(nojob="taxi")) and not p.meets(dict(nojob=["it", "taxi"]))
+    assert p.meets(dict(nojob="it"))
+
+
+def test_a_taxi_driver_is_not_told_to_start_driving_a_taxi():
+    p = _pet(1, "Мурчик")
+    e = E.EVENTS["arc_car_taxi"]
+    assert any(c.label.startswith("Таксувати") for _, c in p.options(e))
+    p.job = "taxi"
+    assert not any(c.label.startswith("Таксувати") for _, c in p.options(e))
+
+
+def test_events_for_the_young_do_not_come_in_old_age():
+    p = _old()
+    p.job = "cook"
+    for eid in ("crime_start", "adult_gym", "adult_boss", "adult_corporate", "arc_work_fraud", "st_startup", "bg_meet"):
+        assert not p.eligible(E.EVENTS[eid], None), eid
+    young = _pet(2, "Мурчик", 3, 30.0)
+    young.job = "cook"
+    for eid in ("crime_start", "adult_gym", "adult_boss", "adult_corporate", "st_startup"):
+        assert young.eligible(E.EVENTS[eid], None), eid
+
+
+def test_a_small_kid_does_not_run_a_search_party_or_pick_a_university():
+    kid = _pet(1, "Мала", 1, 4.0)
+    for eid in ("st_dog", "st_jubilee", "st_university_choice"):
+        assert not kid.eligible(E.EVENTS[eid], None), eid
+    teen = _pet(2, "Школяр", 2, 14.0)
+    assert not teen.eligible(E.EVENTS["st_university_choice"], None)
+    teen.years = 17.0
+    assert teen.eligible(E.EVENTS["st_university_choice"], None)
+
+
+def test_pan_bohdan_works_in_an_office():
+    p = _pet(1, "Мурчик")
+    for job, ok in (("cook", False), ("taxi", False), ("atb", False), ("it", True), ("deputy", True)):
+        p.job = job
+        assert p.eligible(E.EVENTS["bg_meet"], None) is ok, job
+
+
+def test_nobody_teaches_a_blogger_what_a_smartphone_is():
+    a, b = _old(1), _pet(2, "Онука")
+    e = E.EVENTS["soc_mentor_phone"]
+    assert a.eligible(e, b)
+    a.job = "blogger"
+    assert not a.eligible(e, b)
+    a.job = ""
+    assert not a.eligible(e, _old(3))            # the teacher is younger
+    assert not E.EVENTS["grand_smartphone"].req["years"][1] > 80
+
+
+def test_the_last_wish_comes_near_the_end():
+    p = _pet(1, "Дід", 4, 62.0)
+    assert not p.eligible(E.EVENTS["old_last_wish"], None)
+    p.years = 76.0
+    assert p.eligible(E.EVENTS["old_last_wish"], None)
+
+
+def test_a_donated_wallet_is_not_called_a_returned_one():
+    donate = next(c for c in E.EVENTS["arc_wallet"].choices if "ЗСУ" in c.label)
+    assert donate.outs[0].fx["then"][0] == "arc_wallet_donor"
+    assert "повернув" not in E.EVENTS["arc_wallet_donor"].text
+    p = _pet(1, "Мурчик")
+    before = p.years
+    p.resolve(E.EVENTS["arc_wallet"], 1, None, random.Random(1))    # «Гроші собі»: +20 000 ₴ is not five years of work
+    assert p.years - before < 0.1
+
+
+def test_no_dates_on_the_side_for_a_pet_in_a_couple():
+    a, b, c = _pet(1, "Мурчик"), _pet(2, "Мурка"), _pet(3, "Хвилька")
+    for x, y, st in ((a, b, "partner"), (b, a, "partner"), (a, c, "crush"), (c, a, "crush")):
+        x.status[y.pid], x.rel[y.pid] = st, 60
+    a.partner, b.partner = b.pid, a.pid
+    side = [e.id for e in a.candidates(c)[0] if e.id in E.ROMANCE]
+    assert side == [], side
+    assert [e.id for e in c.candidates(a)[0] if e.id in E.ROMANCE] == []      # …and nobody dates the taken one
+    assert any(e.id in E.ROMANCE for e in a.candidates(b)[0])                 # the couple still has its dates
+    assert a.eligible(E.EVENTS["soc_temptation"], _pet(4, "Сусід"))           # the event about temptation says so itself
+    a.partner = b.partner = ""
+    assert any(e.id in E.ROMANCE for e in a.candidates(c)[0])
+
+
+def test_a_social_event_does_not_come_twice_by_itself():
+    assert E.SOCIAL_LIFE_MAX == 1
+    a, b = _pet(1, "Мурчик"), _pet(2, "Мурка")
+    rng = random.Random(3)
+    lived = []
+    for _ in range(60):
+        e, other = a.pick_event([b], rng, "")
+        if other:
+            assert e.id not in lived, e.id
+            lived.append(e.id)
+            a.lived(e.id)
+            a.recent = []                # long ago: only the once-in-a-life rule is left
+    assert lived
+
+
+def test_old_pets_do_not_meet_behind_the_garages_by_chance():
+    a, b = _old(1), _old(2)
+    assert "_fight" not in [e.id for e in a.candidates(b)[0]]
+    assert "_fight" in [e.id for e in a.candidates(b, "fight")[0]] or a.pick_event([b], random.Random(1), "fight")[0]
+    x, y = _pet(3, "Мурчик"), _pet(4, "Мурка")
+    assert "_fight" in [e.id for e in x.candidates(y)[0]]
+
+
+def test_a_quantum_pet_slips_past_death_only_so_many_times():
+    most = 0
+    for seed in range(30):
+        p = _pet(1, "Шредінгер")
+        p.role = "quantum"
+        rng = random.Random(seed)
+        for _ in range(200):
+            if not p.alive:
+                break
+            p.die("від цікавості", rng, natural=True)
+        assert not p.alive
+        most = max(most, p.counters.get("dodged", 0))
+    assert most == E.QUANTUM_DODGES
+
+
+def test_a_dream_step_that_comes_back_says_it_is_another_try():
+    p = _pet(1, "Мурчик")
+    e = E.EVENTS["dr_drone_2"]
+    first = p.event_text(e)
+    assert first == p.fmt(e.text)
+    p.lived(e.id)
+    assert p.event_text(e) == "🔁 Друга спроба. " + first
+    p.lived(e.id)
+    assert p.event_text(e).startswith("🔁 Ще одна спроба. ")
+    other = E.EVENTS["arc_wallet_owner"]
+    p.lived(other.id)
+    assert p.event_text(other) == p.fmt(other.text)       # only dream steps retry
+
+
+# --- milestones ------------------------------------------------------------------------------
+def test_nohome_and_the_apartment_block_guard():
+    p = _pet(1, "Мурчик")
+    assert p.meets(dict(nohome=["mountains", "sea"]))
+    p.home = "mountains"
+    assert not p.meets(dict(nohome=["mountains", "sea"])) and not p.meets(dict(nohome="mountains"))
+    guarded = [e for e in E.EVENTS.values() if "nohome" in e.req]
+    assert len(guarded) >= 25 and not any(e.followup for e in guarded)
+    assert "nohome" in E.EVENTS["daily_osbb_chat"].req
+    assert not p.eligible(E.EVENTS["daily_osbb_chat"], None)      # no ОСББ chat in the Carpathians
+
+
+def test_a_pet_still_at_work_retires_by_itself():
+    p = _pet(1, "Дід", 4, E.RETIRE_YEARS + 0.5)
+    p.lifespan, p.job = 95, "cook"
+    assert p._age_checks(random.Random(1))
+    assert p.job == "" and p.flags.get("retired")
+    assert p._base_income(lambda lo, hi: lo)[2] == "pension"
+    p.job = "cook"                                                 # the owner may send it back to work: no second farewell
+    p._age_checks(random.Random(1))
+    assert p.job == "cook"
+    robot = _pet(2, "Робот", 3, 80.0)
+    robot.role, robot.job, robot.lifespan = "cyborg", "it", 200
+    robot._age_checks(random.Random(1))
+    assert robot.job == "it"
+
+
+def test_the_farewell_party_comes_from_sixty_and_retires_the_pet():
+    e = E.EVENTS["old_retire"]
+    p = _pet(1, "Дід", 4, 61.0)
+    assert not p.eligible(e, None)                                 # no job, no farewell
+    p.job = "cook"
+    assert p.eligible(e, None) and e.once
+    retiring = [c for c in e.choices if any(o.fx.get("job") == "" and o.fx.get("flag", {}).get("retired") for o in c.outs)]
+    assert retiring
+    for c in E.EVENTS["old_retire_again"].choices:                 # the second farewell is the last one
+        assert all(o.fx.get("job") == "" and o.fx.get("flag", {}).get("retired") for o in c.outs + c.fail), c.label
+
+
+def test_the_closing_scene_is_scheduled_before_the_end_and_fits_the_life():
+    for setup, want in ((lambda p: p.flags.update(dream_done=1), "old_final_dream"),
+                        (lambda p: setattr(p, "children", 2), "old_final_family"),
+                        (lambda p: setattr(p, "partner", "1:9:1"), "old_final_love"),
+                        (lambda p: None, "old_final")):
+        p = _pet(1, "Дід", 4, 80.0)
+        p.lifespan = 81.5
+        setup(p)
+        assert p._age_checks(random.Random(1))
+        assert [f[0] for f in p.followups] == [want]
+        p._age_checks(random.Random(1))
+        assert len(p.followups) == 1                               # once
+        e, other = p.pick_event([], random.Random(1))
+        assert e.id == want and other is None
+        for c in e.choices:
+            assert not any("die" in o.fx or "lifespan" in o.fx for o in c.outs + c.fail), (e.id, c.label)
+    young = _pet(2, "Мурчик", 3, 40.0)
+    young._age_checks(random.Random(1))
+    assert not young.followups
+
+
+def test_the_first_child_starts_the_chain_and_every_outcome_continues_it():
+    a, b = _pet(1, "Мурчик"), _pet(2, "Мурка")
+    a.apply(dict(baby=True), b, random.Random(1))
+    for p in (a, b):
+        assert [f[0] for f in p.followups] == ["kid_1_word"] and p.followups[0][1] == p.years + E.CHILD_FIRST
+    a.apply(dict(baby=True), b, random.Random(1))
+    assert len(a.followups) == 1                                   # the chain follows the first child only
+    chain = ["kid_1_word", "kid_2_school", "kid_3_teen", "kid_4_leaves", "kid_5_grand"]
+    for cur, nxt in zip(chain, chain[1:]):
+        e = E.EVENTS[cur]
+        assert e.followup and e.req.get("kids") == 1
+        for c in e.choices:
+            for o in c.outs + c.fail:
+                assert o.fx.get("then", ("",))[0] == nxt, (cur, c.label)
+    a.years += E.CHILD_FIRST + 0.1
+    assert a.pick_event([], random.Random(1))[0].id == "kid_1_word"
+
+
+def test_no_random_tail_under_a_small_kids_event():
+    kid = _pet(1, "Мала", 1, 7.0)
+    e = E.EVENTS["baby_bath"] if "baby_bath" in E.EVENTS else next(x for x in E.EVENTS.values() if not x.social and not x.followup)
+    rng = random.Random(5)
+    for _ in range(300):
+        kid.years, kid.health = 7.0, 100
+        assert not kid.resolve(e, 0, None, rng).tail
+
+
+def test_every_role_has_its_price_event():
+    for role, eid in (("vampire", "rp_vampire_garlic"), ("angel", "rp_angel_temptation"), ("werewolf", "rp_werewolf_moon"),
+                      ("demon", "rp_demon_contract"), ("cyborg", "rp_cyborg_update"), ("alien", "rp_alien_papers"),
+                      ("zombie", "rp_zombie_smell"), ("quantum", "rp_quantum_queue")):
+        assert E.EVENTS[eid].req.get("role") == role, eid
+    assert any(o.fx.get("role") == "" for c in E.EVENTS["rp_angel_temptation"].choices for o in c.outs + c.fail)
+
+
+def test_age_milestones_come_first_in_line():
+    kid = _pet(1, "Мала", 1, 6.3)
+    kid._age_checks(random.Random(1))
+    assert kid.pick_event([], random.Random(1))[0].id == "ms_first_class"
+    kid._age_checks(random.Random(1))
+    assert not kid.followups                                       # once
+    teen = _pet(2, "Школяр", 2, 17.5)
+    teen._age_checks(random.Random(1))
+    got = []
+    for _ in range(2):
+        e, _o = teen.pick_event([], random.Random(1))
+        got.append(e.id)
+        teen.lived(e.id)
+        teen.flags[f"seen_{e.id}"] = 1
+    assert got == ["ms_graduation", "st_university_choice"]
+    old = _pet(3, "Дід", 4, 61.5)
+    old._age_checks(random.Random(1))
+    assert old.pick_event([], random.Random(1))[0].id != "old_retire"   # no job: the farewell waits
+    old.job = "cook"
+    assert old.pick_event([], random.Random(1))[0].id == "old_retire"
+    for mid, at, wait in E.AGE_MILESTONES:
+        assert mid in E.EVENTS and E.EVENTS[mid].once, mid
+
+
+def test_a_pensioner_is_not_offered_a_job_hunt():
+    p = _pet(1, "Дід", 4, 70.0)
+    assert p.eligible(E.EVENTS["adult_job_hunt"], None)
+    p.flags["retired"] = 1
+    for eid in ("adult_job_hunt", "hire_night_guard", "hire_exorcist"):
+        assert "retired" in E.EVENTS[eid].req["noflag"], eid
+    assert not p.eligible(E.EVENTS["adult_job_hunt"], None)

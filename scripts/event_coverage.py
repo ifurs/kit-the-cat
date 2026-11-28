@@ -36,6 +36,7 @@ from pathlib import Path
 
 from kit_the_cat import battle as B
 from kit_the_cat import engine as E
+from kit_the_cat.content.dsl import ENGINE_FOLLOWUPS
 from kit_the_cat.content.economy import JOBS
 from kit_the_cat.tz import TZ
 
@@ -451,7 +452,8 @@ def closure(events: dict[str, E.Event], forged: dict) -> tuple[dict, dict]:
 
     with clock(6, 10, 12):
         for e in events.values():
-            if not e.followup and forged.get(e.id) and not story_needs(e.req):
+            engine = e.id in ENGINE_FOLLOWUPS       # the engine schedules these itself (the closing scene, the first child)
+            if forged.get(e.id) and (engine or not e.followup and not story_needs(e.req)):
                 p, other, _ = forged[e.id]
                 enter(p, e, "start")
         while work:
