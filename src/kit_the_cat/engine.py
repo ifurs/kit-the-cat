@@ -94,7 +94,13 @@ LEAN_OUT = 1.6           # weight × for outcomes that feed the pet's lean trait
 LOCK_REQ = ("skill", "has", "money")   # the only requirements a locked button may reveal; any other one stays hidden
 LOCK_MAX = 2             # locked buttons shown under one event (Pet.locked_why)
 LOCK_HINT = 1 / 3        # chance of the «🔒 З 🧠 40 тут був би ще один варіант» line after an event that showed locked buttons
-HEAL_PER_H = 0.3         # natural recovery per game hour (hospital: 3): damage from choices lasts
+HEAL_PER_H = 0.3         # natural recovery per game hour for a kid or a teen (hospital: 3)
+HEAL_BY_STAGE = {3: 0.3, 4: 0.12}   # × for grown-ups and the old: damage lasts for years, the doctor is worth the money
+AILMENT = {3: (0.25, 5, 10), 4: (0.6, 8, 16)}   # per game day by stage: (chance, min, max health lost) — from 40 years
+AILMENT_FATAL = 15       # an ailment can kill only a pet whose health is already this low (the «при смерті» warning comes at 30)
+AILMENT_FROM = 40        # years: before that nothing aches by itself
+AILMENTS = ["прихопило спину", "підскочив тиск", "занило коліно на погоду", "продуло на протязі", "серце нагадало про себе",
+            "зуб розболівся саме на вихідні", "поперек сказав «досить»"]
 HEAL_PRICE = 150         # 💊 a doctor's visit
 LETHAL_HIT = 30          # a choice kills (health → 0) only if it takes at least this much health at once
 DONE_ACH = "Мрія збулася"  # content/dreams.py gives it when a dream comes true
@@ -1083,7 +1089,7 @@ class Pet:
             self.health -= 0.5 * h
         elif role != "zombie":
             self.health = min(100.0, self.health + HEAL_PER_H * h * (1.5 if role == "angel" else 1)
-                              * (0.5 if self.stage == 4 else 1) * (1.5 if self.mood > 70 else 1))
+                              * HEAL_BY_STAGE.get(self.stage, 1) * (1.5 if self.mood > 70 else 1))
         if self.health <= 0:
             self.die(self.g("не витримав", "не витримала") + " боргів і дзвінків колекторів" if broke
                      else self.g("згас", "згасла") + " від туги й самотності", rng)
@@ -1102,7 +1108,7 @@ class Pet:
             self.flags.pop("_warned", None)
         if self.health < 30 and not self.flags.get("_dying"):
             self.flags["_dying"] = 1
-            self.note("hungry", f"❗ {self.called()} при смерті (здоров'я {self.health:.0f}). Лікування — у ⋯ меню.")
+            self.note("hungry", f"❗ {self.called()} при смерті (здоров'я {self.health:.0f}). Лікар — у меню «Ще…».")
         elif self.health > 50:
             self.flags.pop("_dying", None)
         d = game_day(at)
@@ -1209,6 +1215,17 @@ class Pet:
         self.note("money", f"💰 {why or 'без доходу'}" + "".join(f" + {w}" for w, _ in extra)
                   + f": {inc:+d} ₴, побут −{cost} ₴" + (f", податок −{tax} ₴" if tax else ""))
         self._life_daily(rng)
+        ail = AILMENT.get(self.stage)
+        if ail and self.years >= AILMENT_FROM and self.role not in UNDEAD | AGELESS and rng.random() < ail[0]:
+            hit = rng.randint(ail[1], ail[2])   # age: something aches; it does not kill by itself, it wears down
+            self.health = max(0.0 if self.health <= AILMENT_FATAL else 1.0, self.health - hit)   # only a neglected pet dies of it
+            self.flags["_ailing"] = 1
+            if self.health <= 0:
+                self.die(self.g("занедбав", "занедбала") + " здоров'я й до лікаря так і не " + self.g("дійшов", "дійшла"), rng)
+                return
+            self.note("life", f"🤒 {self.called()}: {rng.choice(AILMENTS)} (−{hit} ❤️)")
+        elif self.health > 80:
+            self.flags.pop("_ailing", None)
         # role passives
         role, r = self.role, ROLES.get(self.role)
         if role == "vampire":
