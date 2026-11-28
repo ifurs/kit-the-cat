@@ -2,7 +2,7 @@
 
 > Згенеровано `scripts/gen_dsl_docs.py` з коду — не редагуй вручну. Як писати гарні пригоди: [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
 
-Контракт: **62 ефектів**, **41 вимог**, ролі: alien, angel, cyborg, demon, quantum, vampire, werewolf, zombie. Рушій гарантовано підтримує кожен ключ; невідома вимога = подія недоступна.
+Контракт: **62 ефектів**, **43 вимог**, ролі: alien, angel, cyborg, demon, quantum, vampire, werewolf, zombie. Рушій гарантовано підтримує кожен ключ; невідома вимога = подія недоступна.
 
 ## Синтаксис (з `content/dsl.py`)
 
@@ -102,6 +102,11 @@ Requirements (req=dict(...)):
                      after thirty years of work; a pet without a job (or hired before 0.18) never meets it
   kids=1             the pet has had at least that many children (heir eggs): grandchildren belong only to those who did
   trait={"toxic": 10}   skill={"int": 30}   money=100   job="it"|"any"|"none"   edu="kpi"   noedu="kpi"
+  nojob="taxi" | ["it", "blogger"]   the pet does not work there now (jobless pets pass): «Друзі кажуть: таксуй!» is
+                     not for a taxi driver
+  nohome="mountains" | [...]   the pet does not live there (Pet.home, a background id): a story about the stairwell and
+                     the lift is not for a pet that moved to the Carpathians. content/homes.py adds it by itself to every
+                     root event whose text speaks of an apartment block
   has="sabre"   partner=True|False   night=True   jail=True (only while jailed)
   status=["crush"] (social: relation with the other pet)   other_stage=2   age=(min_days, max_days)
   debt=500 (money <= -500)   low={"health": 40}   role="vampire" | role="any" | norole=True

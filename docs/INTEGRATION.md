@@ -74,7 +74,7 @@ E.fix_partners(pets); E.mourn(pets)
 out = E.plan(state, pets, last_seen, rng)   # one auto post per pass, within the chat's daily budget
 for p in out["dm"] + ([out["target"]] if out["action"] == "event" else []):
     e, other = p.pick_event(pets, rng)
-    p.start(e, other)                       # pending; show p.fmt(e.text, other) + p.options(e, other) as buttons
+    p.start(e, other)                       # pending; show p.event_text(e, other) + p.options(e, other) as buttons
                                         # (p.locked_why(e, other) → [(idx, reason)]: optional greyed-out buttons; p.locked is the money-only form)
 for p in out["silent"]:
     E.live_silently(p, pets, rng)           # owner away: the pet decides alone, journal only

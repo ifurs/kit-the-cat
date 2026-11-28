@@ -4,6 +4,7 @@ from collections import Counter
 
 from . import dsl
 from .cast import BOND_MAX, BOND_MIN, CAST
+from .economy import JOBS
 from .events import ALL
 from .persona import EPITAPHS
 from ..grammar import pick, template_errors
@@ -23,6 +24,10 @@ def main() -> None:
             if max(len(pick(c.label, g, g)) for g in "mf") > 40:  # as the player reads it
                 errors.append(f"{e.id}: label too long ({c.label})")
             for r in (e.req, c.req):
+                for k in ("job", "nojob"):
+                    v = r.get(k, [])
+                    bad = [x for x in ([v] if isinstance(v, str) else v) if x not in JOBS and x not in ("any", "none")]
+                    errors += [f"{e.id}: unknown job {x} in {k}" for x in bad]
                 for k in ("life", "tier", "tier_max"):
                     bad = [x for x in r.get(k, {}) if x not in dsl.LIFE | ({"money"} if k != "life" else set())]
                     errors += [f"{e.id}: unknown {k} key {x}" for x in bad]
@@ -87,7 +92,7 @@ def main() -> None:
                             errors.append(f"{e.id}/{c.label}: write ss= before then=([…]): the ending reads the scores")
     errors += story_errors(by_id, targets)
     errors += series_errors(by_id)
-    errors += [f"{e.id}: follow-up that nothing schedules (then= / step=)" for e in ALL if e.followup and e.id not in targets]
+    errors += [f"{e.id}: follow-up that nothing schedules (then= / step=)" for e in ALL if e.followup and e.id not in targets | dsl.ENGINE_FOLLOWUPS]
     print(f"{len(ALL)} events, {sum(len(e.choices) for e in ALL)} choices")
     print("\n".join(errors) or "OK")
     raise SystemExit(1 if errors else 0)
