@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+### Changed
+- **Health matters.** Natural recovery slows with age (a grown-up heals at 30 % of a kid's pace, an old pet at 12 %),
+  and from 40 years something aches now and then («прихопило спину», −5…−16 ❤️; more often in old age). A sick pet
+  does worse in checks (as before), and an ailment can be the last one for a pet whose health is already below 15:
+  «занедбала здоров'я й до лікаря так і не дійшла». In the simulation a careful owner visits the doctor about once
+  a life (was: once in 24 lives); cyborgs and the undead do not ail.
+- The doctor moved into «Ще…» → «🩺 Лікар»; on the phone dock the button appears only when health drops below 60.
+
 ## [0.24.0] — 2026-11-28
 
 ### Added
