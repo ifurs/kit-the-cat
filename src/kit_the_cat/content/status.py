@@ -336,7 +336,7 @@ BIG = [
        ch("Могилянка на контракт", o("Чотири роки філософії й кави. Тепер ти «інтелігенція».", int=6, cha=4,
                                     money=-2000, edu="mohyla", blat=5), time="4y", req=dict(money=500)),
        ch("Одразу працювати", o("Поки інші вчаться — ти заробляєш. Але без диплома.", money=800, fin=4)),
-       req=dict(stage=(2, 3), years=(16, 19)), once=True, w=5, bg="school"),
+       req=dict(stage=(2, 3), years=(16, 19), noflag=["expelled", "sch_strike"]), once=True, w=5, bg="school"),
     ev("st_village_life", "{name} {втомився|втомилася} від міста. У селі продається хата з садком і котом у комплекті.",
        ch("Переїхати назавжди", o("Город, кури, тиша й сусід, який усе знає.", home="village", mood=20, health=10,
                                  fame=-5, money=-3000), time="2y"),

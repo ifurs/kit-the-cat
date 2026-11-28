@@ -17,7 +17,7 @@ JOBS = {
                  bg="kitchen", open=True),
     "farmer": dict(name="🚜 Фермер", name_f="🚜 Фермерка", pay=170, req={"skill": {"str": 25}}, drift={"patriot": 0.4, "str": 0.5},
                    items=["cowboy@3"], bg="farm", open=True),
-    "it": dict(name="💻 Айтішник", name_f="💻 Айтішниця", pay=380, req={"skill": {"int": 45}}, drift={"fin": 0.4, "int": 0.6, "party": -0.2, "mood": -1},
+    "it": dict(name="💻 Айтішник", name_f="💻 Айтішниця", pay=380, req={"edu": ["kpi", "courses"], "skill": {"int": 30}}, drift={"fin": 0.4, "int": 0.6, "party": -0.2, "mood": -1},
                items=["hoodie", "laptop", "nerd"], bg="office", open=True),
     "blogger": dict(name="📸 Блогер", name_f="📸 Блогерка", pay=0, req={"skill": {"cha": 35}}, drift={"fame": 1.2, "attr": 0.3, "cha": 0.6, "toxic": 0.3},
                     items=["phone", "sunglasses@8"], bg="club", pay_range=(-50, 700), open=True),
@@ -43,6 +43,18 @@ JOBS = {
                       items=["spacesuit", "jetpack"], bg="space"),
     "military": dict(name="🪖 Захисник", name_f="🪖 Захисниця", pay=300, req={"flag": "army"}, drift={"patriot": 1, "str": 0.6, "dark": 0.2},
                      items=["helmet", "bronik"], bg="bunker"),
+    # skilled jobs: a diploma opens them (the university choice, ПТУ, courses)
+    "welder": dict(name="🔧 Зварювальник", name_f="🔧 Зварювальниця", pay=230, req={"edu": "ptu"}, drift={"str": 0.5, "blat": 0.1},
+                   items=["helmet"], bg="kyiv", open=True),
+    "teacher": dict(name="📚 Учитель", name_f="📚 Учителька", pay=200, req={"edu": ["kpi", "mohyla"]}, drift={"love": 0.4, "int": 0.3, "auth": 0.1},
+                    items=["book", "nerd"], bg="school", open=True),
+    "engineer": dict(name="🏗 Інженер", name_f="🏗 Інженерка", pay=320, req={"edu": "kpi"}, drift={"int": 0.4, "fin": 0.2},
+                     items=["helmet", "nerd"], bg="office", open=True),
+    "lawyer": dict(name="⚖️ Юрист", name_f="⚖️ Юристка", pay=330, req={"edu": "mohyla"}, drift={"blat": 0.4, "cha": 0.4, "toxic": 0.2},
+                   items=["suit", "tie"], bg="court", open=True),
+    # the pet's own small business: opened by an event (content/school.py biz_idea), income as it comes
+    "business": dict(name="🏪 Власна справа", pay=0, req={"flag": "biz"}, drift={"fin": 0.5, "cha": 0.3},
+                     items=["apron"], bg="kitchen", pay_range=(-100, 700)),
     # role jobs
     "night_guard": dict(name="🌙 Нічний сторож на кладовищі", name_f="🌙 Нічна охоронниця на "
                                                                     "кладовищі", pay=260, req={"role": "any"}, drift={"dark": 0.8},

@@ -279,3 +279,85 @@ def test_a_pensioner_is_not_offered_a_job_hunt():
     for eid in ("adult_job_hunt", "hire_night_guard", "hire_exorcist"):
         assert "retired" in E.EVENTS[eid].req["noflag"], eid
     assert not p.eligible(E.EVENTS["adult_job_hunt"], None)
+
+
+# --- the witch -------------------------------------------------------------------------------
+def test_the_witch_lifts_a_role_for_a_kind_pet_at_the_model_price():
+    p = _pet(1, "Мурчик")
+    p.money = 2000
+    assert E.witch_services(p) == []                               # nothing to lift
+    p.set_role("vampire")
+    (s,) = E.witch_services(p)
+    assert s["id"] == "role" and s["ok"] and s["price"] == E.WITCH["role"][1]
+    text, notes = E.witch(p, "role", random.Random(1))
+    assert p.role == "" and p.money < 2000 - E.WITCH["role"][1] + 200 and "вже не" in " ".join(notes) and text
+    p.set_role("demon")
+    p.money = 10
+    assert not E.witch_services(p)[0]["ok"] and isinstance(E.witch(p, "role", random.Random(1)), str) and p.role == "demon"
+
+
+def test_the_witch_sends_an_unkind_pet_to_do_good_first():
+    p = _pet(1, "Мурчик")
+    p.money, p.traits = 5000, {"toxic": 20, "dark": 5, "love": 2}
+    p.set_role("vampire")
+    assert E.unkind(p)
+    r = E.witch(p, "role", random.Random(1))
+    assert isinstance(r, str) and "Допоможи трьом" in r and p.flags["penance"] == E.PENANCE and p.role == "vampire"
+    assert "Ще 3" in E.witch(p, "role", random.Random(1))    # she repeats herself and takes no money
+    assert p.money == 5000 and "добрі справи" in E.witch_services(p)[0]["why"]
+    kind = next(e for e in E.EVENTS.values() if not e.social and not e.followup and p.meets(e.req)
+                and any(c.auto == "love" and not c.check and all(o.fx.get("love", 0) > 0 and "die" not in o.fx for o in c.outs)
+                        for c in e.choices))
+    plain = [E.REPEAT_DECAY ** 0 for _ in range(1)]
+    cands, ws = p.candidates(None)
+    w_with = dict(zip([e.id for e in cands], ws))[kind.id]
+    saved = p.flags.pop("penance")
+    cands, ws = p.candidates(None)
+    assert w_with == dict(zip([e.id for e in cands], ws))[kind.id] * E.PENANCE_BOOST and plain
+    p.flags["penance"] = saved
+    idx = next(i for i, c in enumerate(kind.choices) if c.auto == "love" and not c.check
+               and all(o.fx.get("love", 0) > 0 and "die" not in o.fx for o in c.outs))
+    for left in (2, 1):
+        res = p.resolve(kind, idx, None, random.Random(1))
+        assert p.flags["penance"] == left and any("добра справа" in n for n in res.notes)
+    p.resolve(kind, idx, None, random.Random(1))
+    assert "penance" not in p.flags and p.flags.get("absolved")
+    p.money = 5000
+    assert not isinstance(E.witch(p, "role", random.Random(1)), str) and p.role == "" and "absolved" not in p.flags
+
+
+def test_the_witch_gives_the_own_body_back_after_a_swap():
+    a, b = _pet(1, "Мурчик"), _pet(2, "Мурка")
+    a.money = 3000
+    mine = dict(a.genes)
+    a.apply(dict(swap_genes=True), b, random.Random(1))
+    assert a.genes != mine and [s["id"] for s in E.witch_services(a)] == ["body"]
+    E.witch(a, "body", random.Random(1))
+    assert a.genes == mine and "_own_body" not in a.flags and not a.swap_with() and E.witch_services(a) == []
+    kid = _pet(3, "Мала", 1, 6.0)
+    kid.set_role("vampire")
+    assert E.witch_services(kid) == []                             # the witch is not for small kids
+
+
+# --- education and work ----------------------------------------------------------------------
+def test_a_diploma_opens_skilled_jobs():
+    p = _pet(1, "Мурчик")
+    p.skills = {s: 50 for s in E.SKILLS}
+    offers = set(E.job_offers(p))
+    assert not offers & {"it", "engineer", "lawyer", "teacher", "welder", "doctor", "business"}   # no diploma, no skilled work
+    assert {"atb", "cook", "taxi"} <= offers
+    for edu, jobs in (("ptu", {"welder"}), ("courses", {"it"}), ("kpi", {"it", "engineer", "teacher"}),
+                      ("mohyla", {"lawyer", "teacher"}), ("med", {"doctor"})):
+        p.edu = [edu]
+        got = set(E.job_offers(p)) & {"it", "engineer", "lawyer", "teacher", "welder", "doctor"}
+        assert got == jobs, (edu, got)
+    assert p.meets(dict(edu=["kpi", "med"])) and not p.meets(dict(edu=["kpi", "ptu"])) and p.meets(dict(edu="med"))
+
+
+def test_an_expelled_pet_has_no_graduation_and_no_university():
+    p = _pet(1, "Школяр", 2, 17.0)
+    for eid in ("ms_graduation", "st_university_choice", "teen_uni"):
+        assert p.eligible(E.EVENTS[eid], None), eid
+    p.flags["expelled"] = 1
+    for eid in ("ms_graduation", "st_university_choice", "teen_uni"):
+        assert not p.eligible(E.EVENTS[eid], None), eid

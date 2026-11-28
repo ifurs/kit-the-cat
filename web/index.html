@@ -180,18 +180,19 @@ header h1 { font-size: 17px; font-weight: 700; letter-spacing: .06em; text-trans
 .clock { color: var(--muted); }
 button, select, input[type=text], input[type=number] { border-radius: 0; }
 select, input[type=text], input[type=number] { background: var(--bg); border: 2px solid var(--line); }
-button { background: var(--chip); color: var(--ink); border: 2px solid var(--bg); outline: 0;
-  box-shadow: inset -2px -2px 0 #0006, inset 2px 2px 0 #ffffff1f, 0 0 0 2px var(--line); margin: 2px; }
-button:hover { background: #3d4868; border-color: var(--bg); }
-button:active:not(:disabled) { box-shadow: inset 2px 2px 0 #0006, 0 0 0 2px var(--line); transform: none; }
-button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 700;
-  box-shadow: inset -2px -2px 0 #b5732e, inset 2px 2px 0 #fff3c4, 0 0 0 2px var(--frame); }
+button { background: var(--chip); color: var(--ink); border: 2px solid var(--line); outline: 0;
+  box-shadow: inset -2px -2px 0 #0006, inset 2px 2px 0 #ffffff1f; margin: 0; }   /* one frame and a bevel: no outer ring */
+button:hover { background: #3d4868; border-color: var(--line); }
+button:active:not(:disabled) { box-shadow: inset 2px 2px 0 #0006; transform: none; }
+button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 700; border-color: #b5732e;
+  box-shadow: inset -2px -2px 0 #b5732e, inset 2px 2px 0 #fff3c4; }
 button.primary:hover { background: #ffd98f; }
 button.ghost { background: none; box-shadow: none; border-color: transparent; margin: 0; }
 :is(button, select, input, summary):focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .card, .row, .match, .banner, .champ, .pop, #toast, .species button { border-radius: 0; }
 .card { background: var(--panel); border: 2px solid var(--line); }
-.row { border: 2px solid var(--line); }
+.row { border: 0; border-bottom: 2px solid var(--line); padding-inline: 2px; }
+.list > .row:last-child { border-bottom: 0; }
 .pop { background: var(--panel); border: 2px solid var(--frame); box-shadow: 0 0 0 2px var(--bg); }
 #toast { background: var(--dialog); color: var(--ink); border: 2px solid var(--frame); }
 #help { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; color: var(--ink); background: var(--panel);
@@ -595,7 +596,7 @@ function renderMore() {
   const el = $("#more"); if (!el) return;
   if (!more) { el.innerHTML = ""; return; }
   const row = (l, r, btn, pic) => `<div class="row">${pic || ""}<span>${l}${r ? ` <small class="muted">${r}</small>` : ""}</span>${btn || ""}</div>`;
-  const opts = [["wardrobe", "👗 Речі"], ["shop", "🛒 Базар"], ["homes", "🏠 Дім"], ["jobs", "💼 Робота"], ["dna", "🧬 Гени"], ["name", "✏️ Ім'я"]];
+  const opts = [["wardrobe", "👗 Речі"], ["shop", "🛒 Базар"], ["homes", "🏠 Дім"], ["jobs", "💼 Робота"], ["witch", "🔮 Ворожка"], ["dna", "🧬 Гени"], ["name", "✏️ Ім'я"]];
   const head = more === "casino" ? "" : `<div class="seg">${opts.map(([k, n]) => `<button data-sec="${k}" class="${more === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
   let list = "";
   if (more === "casino") list = S.pet.casino.length ? S.pet.casino.map(v => `<div class="row"><span>${esc(v.name)} <small class="muted">${v.lo}–${v.hi} ₴</small></span>
@@ -607,6 +608,8 @@ function renderMore() {
   if (more === "jobs") list = (S.pet.job ? row("Зараз: " + esc(S.pet.job), esc(S.pet.income.replace(/^💼 [^·]*· /, "")), `<button data-quit>Звільнитися</button>`) : "") +
     `<p class="muted" style="margin:2px 0">Зарплата росте: +2% за кожен день стажу (до +60%).</p>` +
     (L.jobs.length ? L.jobs.map(j => row(esc(j.name), (j.range.length ? j.range[0] + "…" + j.range[1] : j.pay) + " ₴/день", `<button data-job="${j.id}">Спробувати</button>`)).join("") : `<p class="muted">Вакансій нема — підрости або вляпайся в історію.</p>`);
+  if (more === "witch") list = `<p class="muted" style="margin:2px 0">Знімає надприродні ролі й повертає власне тіло. Злим не допомагає, доки не зроблять три добрі справи.${S.pet.penance ? ` Лишилося добрих справ: <b>${S.pet.penance}</b>.` : ""}</p>` +
+    (S.pet.witch.length ? S.pet.witch.map(w => row(esc(w.name), w.price + " ₴" + (w.why ? " · " + esc(w.why) : ""), `<button data-witch="${w.id}">Попросити</button>`)).join("") : `<p class="muted">Зараз ворожці нема з чим працювати: ні ролі, ні чужого тіла.</p>`);
   if (more === "dna") list = `<p class="muted">🧬 ${esc(S.pet.dna)}</p>` + S.pet.genes.map(g => row(esc(g))).join("") +
     row("🦶 Копнути свого пета", "темна сторона", `<button data-care="kick">🦶</button>`);
   if (more === "name") list = `<div class="row"><input type="text" id="newName" maxlength="24" value="${esc(S.pet.name)}" style="flex:1;min-width:0"><button id="saveName">OK</button></div>`;
@@ -614,6 +617,7 @@ function renderMore() {
   paintThumbs(el);
   el.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => { more = b.dataset.sec; renderMore(); });
   el.querySelectorAll("[data-bet]").forEach(b => b.onclick = () => act("casino", b.dataset.bet, {stake: +el.querySelector(`[data-stake="${b.dataset.bet}"]`).value}));
+  el.querySelectorAll("[data-witch]").forEach(b => b.onclick = () => act("witch", b.dataset.witch));
   el.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => act("equip", +b.dataset.eq));
   el.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => act("buy", +b.dataset.buy));
   el.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => act("move", +b.dataset.mv));

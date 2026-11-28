@@ -6,7 +6,7 @@ from .dsl import ch, ev, o
 
 KID = (1, 2)
 GROWN = (3, 4)
-OFFICE = ["it", "deputy", "volunteer"]   # where there is a department, a printer and meetings (пан Богдан)
+OFFICE = ["it", "deputy", "volunteer", "engineer", "lawyer"]   # where there is a department, a printer and meetings (пан Богдан)
 ANY = (2, 4)
 
 TOWN = [
