@@ -5,9 +5,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.24.0] — 2026-11-28
+
 ### Added
 - 10 пригод: три арки про переїзд на нову квартиру (газель, спина, посилка з відділення №1), похід у Карпати (гід,
   коліна, вогнище) і лазню з кумом (віник, застуда, «вигідна справа») (`arcs_week_20261116.py`).
+- **The money model** (`docs/ECONOMY.md`): every sum is read against a day of ordinary work (150 ₴): six steps from
+  «дрібниця» to «джекпот», what things cost (a vase, a fine, a car, a house), incomes, upkeep and the wealth tax, what
+  accrues while the player is away (at most 14 game days), arena prizes and bets. The numbers live in
+  `content/economy.py`; `scripts/money_lint.py` checks every sum of the content against them (CI, `content_gate`).
+- **The witch** («Ще…» → «🔮 Ворожка»; `engine.witch`, `engine.witch_services`): lifts a supernatural role (1 500 ₴) or
+  gives the pet its own body back after a swap or a transformation (1 200 ₴). She does not serve an unkind pet (more
+  spite than kindness) until it has done three good deeds; while it owes them, events with a kind choice come by 2.5×
+  more often and every kind outcome counts.
+- **Education opens work**: new jobs by diploma — welder (ПТУ), teacher (КПІ or Могилянка), engineer (КПІ), lawyer
+  (Могилянка); an IT job now needs КПІ or courses (was: 🧠 45). `req edu=[...]` means any of the diplomas.
+- **Expelled from school, courses, own business** (`content/school.py`): three strikes and a teachers' council; an
+  expelled pet has no graduation and no university until evening school or ПТУ; courses that teach a real skill or
+  turn out to be «інфошахраї» (financial literacy opens the safe choice); a small business of one's own («🏪 Власна
+  справа», income as it comes) whose opening depends on charisma, mind, luck or a business plan.
 - **Background music.** A quiet chiptune that the browser plays itself (no audio files, works offline): «Меню» →
   «🎵 Музика». Off by default, remembered per browser, silent while the tab is hidden.
 - **Milestones of a life** (`content/milestones.py`): the first bell and the graduation; the farewell party at work
@@ -20,6 +36,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - README: screenshots of the game (`scripts/readme_screens.js` retakes them), a livelier introduction, a link to play.
 
 ### Changed
+- Sums brought to the model: the found wallet holds 4 000 ₴ (was 20 000), a house in a village costs 3 000 ₴ (was
+  1 500, cheaper than a motorcycle), a flat in Kyiv 6 000 ₴; homes in the shop cost from 3 000 ₴ (dumps stay cheap),
+  the palace 40 000 ₴.
+- The adventure picture keeps its own shape in its frame (no empty bands at the sides or above a wide scene).
+- Calmer buttons: one frame and a bevel instead of three layers; rows of a list are divided by a line, not boxed.
 - **Events agree with the pet's life** (from a review of 124 simulated lives):
   - age: «пацани кличуть на шухер», the gym, the boss, the office party, a startup and a fraud at work no longer come
     after 60–65; old pets do not meet «за гаражами» by chance; a small kid does not run a search party (`st_dog`,
@@ -846,7 +867,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/ifurs/kit-the-cat/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/ifurs/kit-the-cat/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/ifurs/kit-the-cat/compare/v0.22.1...v0.23.0

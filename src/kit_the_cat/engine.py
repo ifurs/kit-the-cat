@@ -153,6 +153,10 @@ FINAL_YEARS = 2.0        # the closing scene (dsl.FINAL_SCENES) is scheduled thi
 CHILD_FIRST = 2.0        # years after the first child when the «our child grows» chain starts (dsl.FIRST_CHILD)
 AGELESS = {"cyborg"}     # roles that do not grow old (no old age, no pension)
 TAIL_MIN_YEARS = 12      # no random tail («податкова все бачила») under an event of a small kid
+KIND_TRAITS = ("love", "patriot")   # an outcome that grows one of these is a good deed
+PENANCE = 3              # good deeds the witch asks of an unkind pet before she helps (engine.witch)
+PENANCE_BOOST = 2.5      # weight × for events with a kind choice while the pet owes good deeds
+UNKIND = 10              # toxic + dark above love + patriot by this much: the witch looks through the pet
 QUANTUM_DODGES = 2       # deaths a quantum pet can slip past in one life (it used to be endless: lives of 130 years)
 ROMANTIC = {"crush", "partner", "ex"}
 ROMANCE_MIN_STAGE = {"crush": 2, "partner": 3}  # crushes from teen age, couples and children only for adults
@@ -1506,7 +1510,9 @@ class Pet:
                 if got:
                     notes.append("🧬 мутація: " + ", ".join(got))
             elif k == "species":
+                own = dict(self.genes)
                 if self.transform(v, rng):
+                    self.flags.setdefault("_own_body", own)
                     notes.append(f"🧬 тепер {species_name(self.species, self.gender)}")
                     self.note("twist", f"🧬 {self.called()} {self.g('перетворився', 'перетворилася')} на {species_name(self.species, self.gender)}!")
             elif k == "role":
@@ -1582,6 +1588,8 @@ class Pet:
                 if v:
                     # The BODY moves (all genes, so species too: `species` is read from genes — looks, battle bonuses,
                     # species events, emoji all follow); the SOUL stays (name, persona, skills, bonds, items).
+                    for p in (self, other):
+                        p.flags.setdefault("_own_body", dict(p.genes))   # the witch can give it back (engine.witch)
                     self.genes, other.genes = other.genes, self.genes
                     self._swap_marks(other)
                     notes.append(f"🔄 {self.called(other)} і {other.called(self)} помінялися тілами")
@@ -1697,7 +1705,7 @@ class Pet:
                 since = self.flags.get("_job_y")
                 if not self.job or since is None or not v[0] <= self.years - since <= v[1]:
                     return False
-            elif k == "edu" and v not in self.edu:
+            elif k == "edu" and not any(x in self.edu for x in ([v] if isinstance(v, str) else v)):
                 return False
             elif k == "noedu" and v in self.edu:
                 return False
@@ -1846,6 +1854,8 @@ class Pet:
             w = e.w * (1 + sum(self.traits.get(t, 0) for t in e.aff) / 15) * REPEAT_DECAY ** self.seen.get(e.id, 0)
             # personality: situations where the pet can act in character come up more often
             w *= 1 + sum(self.traits.get(c.auto, 0) for c in e.choices if c.auto) / len(e.choices) / 40
+            if self.flags.get("penance", 0) > 0 and any(c.auto in KIND_TRAITS for c in e.choices):
+                w *= PENANCE_BOOST   # the witch said «спершу зроби добро»: chances to help come by more often
             if any(self.in_character(c) for c in e.choices):
                 w *= 1.3  # the temperament seeks out its own kind of trouble
             if e.id.startswith("dr_") and self.flags.get("dream_seed"):
@@ -2137,6 +2147,7 @@ class Pet:
             fx["health"] = fx.get("health", 0) - 10
             fx["mood"] = fx.get("mood", 0) - 10
         res.text = self.fmt(out.text, other)
+        deed = self.flags.get("penance", 0) > 0 and any(fx.get(t, 0) > 0 for t in KIND_TRAITS)
         if e.series:  # one more episode of a serial
             self.series_state(e.series)["ep"] += 1
         y0 = self.years
@@ -2190,6 +2201,16 @@ class Pet:
             if self.alive and self.health <= 0:
                 self.health = 1.0  # a random tail never kills
             res.twist = res.twist or bool(tfx.get("twist"))
+        if deed and self.alive:
+            left = self.flags["penance"] - 1
+            if left > 0:
+                self.flags["penance"] = left
+                res.notes.append(f"🕊 добра справа (ще {left})")
+            else:
+                self.flags.pop("penance", None)
+                self.flags["absolved"] = 1
+                res.notes.append("🕊 добрі справи зроблено: ворожка чекає")
+                self.note("life", f"🕊 {self.called()} {self.g('зробив', 'зробила')} три добрі справи. Ворожка каже, що тепер можна приходити.")
         res.died = not self.alive
         c = self.counters
         for key, hit in (("ok", res.ok is True), ("fail", res.ok is False), ("twists", res.twist), ("rare", res.rare)):
@@ -2680,6 +2701,67 @@ def buy(p: Pet, entry: dict, rng: random.Random) -> tuple[bool, str]:
 # --- world events ------------------------------------------------------------------------------
 # global: effects on every alive pet the moment it happens (role-specific extras), claim: first N clickers.
 # 🎰 one venue per wealth tier: (name, money tier, min stake, max stake, background, jackpot ×)
+WITCH = {  # the fortune-teller's services: id -> (name, price); prices are «сума» on the money ladder (docs/ECONOMY.md)
+    "role": ("🕯 Зняти роль", 1500),
+    "body": ("🪞 Повернути власне тіло", 1200),
+}
+WITCH_TIME = "1w"
+
+
+def unkind(p: "Pet") -> bool:
+    """A pet the witch will not serve until it has done PENANCE good deeds: more spite than kindness."""
+    t = p.traits
+    return t.get("toxic", 0) + t.get("dark", 0) - t.get("love", 0) - t.get("patriot", 0) > UNKIND
+
+
+def witch_services(p: "Pet") -> list[dict]:
+    """What the witch can do for this pet right now: [{id, name, price, ok, why}] (`why` says what stops it)."""
+    out = []
+    if p.stage < 2 or not p.alive:
+        return out
+    has = {"role": bool(p.role), "body": bool(p.flags.get("_own_body")) and p.flags["_own_body"] != p.genes}
+    for sid, (name, price) in WITCH.items():
+        if not has[sid]:
+            continue
+        why = ""
+        if p.flags.get("penance", 0) > 0:
+            why = f"спершу добрі справи: ще {p.flags['penance']}"
+        elif p.money < price:
+            why = "бракує грошей"
+        out.append(dict(id=sid, name=name, price=price, ok=not why, why=why))
+    return out
+
+
+def witch(p: "Pet", service: str, rng: random.Random) -> tuple[str, list[str]] | str:
+    """Visit the witch. Returns (text, notes), or a plain string when she does nothing (and why)."""
+    offer = {s["id"]: s for s in witch_services(p)}.get(service)
+    if not offer:
+        return "Ворожка знизує плечима: «Тут мені нема чого робити»."
+    if p.flags.get("penance", 0) > 0:
+        return f"Ворожка дивиться крізь {p.called_in('acc')}: «Я ж казала: спершу добрі справи. Ще {p.flags['penance']}»."
+    if unkind(p) and not p.flags.get("absolved"):
+        p.flags["penance"] = PENANCE
+        p.note("life", f"🔮 Ворожка відмовила {p.called_in('dat')}: «Забагато злості. Зроби три добрі справи — тоді приходь».")
+        return (f"Ворожка навіть не розкладає карти: «Від тебе тхне злістю, {p.called_in('voc')}. Допоможи трьом — "
+                "тоді поговоримо». Нагоди допомогти тепер траплятимуться частіше.")
+    if p.money < offer["price"]:
+        return f"Ворожка називає ціну: {offer['price']} ₴. У гаманці стільки нема."
+    p.spend(WITCH_TIME, rng)
+    p.flags.pop("absolved", None)
+    notes = p.apply(dict(money=-offer["price"], mystic=1), None, rng)
+    if service == "role":
+        was = p.role_name()
+        notes += p.apply(dict(role=""), None, rng)
+        text = f"Свічка, сіль і три слова пошепки. {was} лишається в минулому: {p.called()} знову просто {species_name(p.species, p.gender).lower()}."
+    else:
+        p.genes = dict(p.flags.pop("_own_body"))
+        p.flags.pop("_swap", None)
+        notes.append("🪞 власне тіло")
+        text = f"Дзеркало тричі обертається проти сонця. У ньому знову знайоме обличчя: {p.called()} у власному тілі."
+    p.note("life", f"🔮 Ворожка: {text}")
+    return text, notes
+
+
 CASINO = {
     "underpass": ("🎰 Автомати в переході", 1, 20, 300, "metro", 10),
     "bukovel": ("🎲 Казино в Буковелі", 2, 300, 5000, "bukovel", 20),
