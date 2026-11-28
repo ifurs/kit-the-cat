@@ -15,6 +15,8 @@ ROOTS = {e.series: e for e in ALL if e.series and not e.followup}
 STAGE = {"hut": (1, 7.0), "bottle": (2, 15.0), "cafe": (3, 30.0), "route": (3, 40.0),
          "lib": (2, 13.0), "dove": (1, 9.0), "map": (2, 15.0)}
 
+MILESTONES = {m[0] for m in E.AGE_MILESTONES}
+
 
 def _play(sid: str, seed: int, adult_coda: bool = True) -> tuple[E.Pet, list[E.Result]]:
     """Live a whole series with random choices; follow-ups come due one after another."""
@@ -30,6 +32,7 @@ def _play(sid: str, seed: int, adult_coda: bool = True) -> tuple[E.Pet, list[E.R
         idx = rng.choice([i for i, _ in p.options(e, None)])
         p.health = 100
         out.append(p.resolve(e, idx, None, rng))
+        p.followups = [f for f in p.followups if f[0] not in MILESTONES]   # the age milestones are not episodes
         if not p.followups:
             break
         fid, due, *_ = p.followups.pop(0)
@@ -135,6 +138,7 @@ def test_episodes_show_what_happened_before_and_leave_no_placeholders():
                 texts.append((e, q.fmt(e.text)))
                 q.health = 100
                 q.resolve(e, rng.choice([i for i, _ in q.options(e, None)]), None, rng)
+                q.followups = [f for f in q.followups if f[0] not in MILESTONES]
                 if not q.followups:
                     break
                 fid, due, *_ = q.followups.pop(0)

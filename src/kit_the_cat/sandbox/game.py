@@ -53,7 +53,7 @@ def _unfit(p: "E.Pet") -> str:
     if not p.alive:
         return f"{p.name} не б'ється: {p.g('він', 'вона')} уже на тому світі"
     if p.stage < 2:
-        return f"{p.name} ще {p.g('малий', 'мала')} для арени: б'ються від підлітка"
+        return f"{p.name} ще {p.g('малий', 'мала')} для арени: туди пускають із підліткового віку"
     return f"{p.name} зараз {'за ґратами' if p.jailed else 'в лікарні'}: бій доведеться відкласти"
 
 
@@ -169,7 +169,7 @@ class Sandbox:
         if e:
             other = next((x for x in pets if x.pid == p.pending.get("other")), None)
             out["pet"]["pending"] = dict(
-                id=e.id, text=p.fmt(e.text, other), other=other.name if other else "",
+                id=e.id, text=p.event_text(e, other), other=other.name if other else "",
                 voice=p.inner_voice(e, other), twist=E.is_twist_event(e), mode=p.pending.get("mode", ""),
                 story=dict(title=p.fmt(e.story), step=len(p.tale.get("path", [])) + 1 if e.followup else 1) if e.story else None,
                 series=dict(title=E.SERIES[e.series]["title"], ep=p.series.get(e.series, {}).get("ep", 0) + 1) if e.series else None,
@@ -328,7 +328,7 @@ class Sandbox:
             other = next((x for x in pets if x.pid == p.pending.get("other")), None)
             if idx is None or idx not in {i for i, _ in p.options(e, other)}:
                 idx, _ = p.auto_choice(e, other, self.rng)
-            text = p.fmt(e.text, other)
+            text = p.event_text(e, other)
             g0, g_other = dict(p.genes), dict(other.genes) if other else None
             res = p.resolve(e, idx, other, self.rng)
             swapped = other is not None and g0 != g_other and p.genes == g_other  # the bodies changed places

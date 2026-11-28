@@ -11,7 +11,9 @@ Kit the Cat: the pet life-sim of the Ukrainian Telegram bot «Кошеня», as
   `content/quests.py` — the characters' quests (series that start for a pet who knows the character)
   `content/social.py` + `social_more.py` — two-pet events (kids, teens, strangers, friends, foes, couples, exes, holidays)
   `content/modern.py` — modern everyday life («Аврора», Threads, ШІ-чат, підписки); `content/family.py` — the age limits
-  of parents and grandparents (an event about a living mother closes at 50 years)
+  of parents and grandparents (an event about a living mother closes at 50 years); `content/homes.py` — events about
+  an apartment block do not come to a pet that moved away (`nohome`); `content/milestones.py` — school, pension, the
+  child-grows chain, the price of roles, the closing scene (the engine schedules `dsl.ENGINE_FOLLOWUPS` itself)
 - `content/gated.py` — extra choices (a skill or an owned item opens them) appended to existing events by id; locked ones show as 🔒 buttons (`Pet.locked_why`)
 - `grammar.py` — declension of pet names into 7 cases (`decline`, `inflect`; `{name_gen}`…) and the `{він|вона}` gender pairs (`pick`); pure stdlib
 - `sprites*.py` — procedural pixel art: genome, species, roles, items (fixed + generated), backgrounds, groups
@@ -36,7 +38,8 @@ Kit the Cat: the pet life-sim of the Ukrainian Telegram bot «Кошеня», as
 ## Docs and skills
 - `docs/CONTENT_GUIDE.md` — how to write events (tone, Ukrainian, boundaries, difficulty/magnitude tables). Read it
   before writing content. `docs/DSL.md` is generated from code (`scripts/gen_dsl_docs.py`) — never edit by hand.
-- `docs/ARCHITECTURE.md`, `docs/INTEGRATION.md` (public API, storage contract), `CONTRIBUTING.md` (versioning).
+- `docs/ARCHITECTURE.md`, `docs/INTEGRATION.md` (public API, storage contract), `CONTRIBUTING.md` (versioning),
+  `docs/RELEASING.md` (releases come from CI on a merged version-bump PR — `.github/workflows/release.yml`; never tag by hand).
 - Skills in `.claude/skills/`: `kit-event-writer`, `kit-sprite-artist`, `kit-balance`, `kit-playtest`,
   `kit-release`. Agent `.claude/agents/content-reviewer.md` reviews language and boundaries.
 - Content pipeline: `scripts/content_gate.py` runs every content check; `scripts/ua_lint.py` is the Ukrainian lint
