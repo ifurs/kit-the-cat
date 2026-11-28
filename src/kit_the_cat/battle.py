@@ -505,7 +505,7 @@ def _ultimate(me: Fighter, foe: Fighter, i: int, rng: random.Random, say) -> Non
         if _stun(foe, 2):
             say(i, f"{u}: {foe.name} на два ходи {foe.g('зник', 'зникла')} у тарілці")
         else:
-            say(i, f"{u}: {foe.name} {foe.g('встиг', 'встигла')} сховатися, тарілка полетіла порожня")
+            say(i, f"{u}: {foe.name} {foe.g('встиг', 'встигла')} сховатися, тарілка полетіла порожньою")
 
 
 # --- duel: a fight the player plays round by round -------------------------------------------------------------

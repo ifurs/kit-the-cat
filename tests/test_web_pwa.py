@@ -88,3 +88,11 @@ def test_worker_never_waits_for_the_cache_before_giving_the_page():
     """`await cache.put(x, res.clone())` before returning `res` hangs Chrome on a big page: an endless load after a deploy."""
     sw = (build_web.WEB / "sw.js").read_text()
     assert "await cache.put" not in sw and "e.waitUntil(cache.put(" in sw
+
+
+def test_music_is_code_not_files_and_off_by_default():
+    """The chiptune is played by the browser: no audio file to download, nothing sounds until the player asks."""
+    for page in (ROOT / "web" / "index.html", ROOT / "src" / "kit_the_cat" / "sandbox" / "static" / "index.html"):
+        html = page.read_text(encoding="utf-8")
+        assert 'id="music"' in html and 'store.get("ks-music") === "1"' in html, page
+        assert "<audio" not in html and ".mp3" not in html and ".ogg" not in html, page
