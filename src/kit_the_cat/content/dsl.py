@@ -93,6 +93,11 @@ Requirements (req=dict(...)):
                      after thirty years of work; a pet without a job (or hired before 0.18) never meets it
   kids=1             the pet has had at least that many children (heir eggs): grandchildren belong only to those who did
   trait={"toxic": 10}   skill={"int": 30}   money=100   job="it"|"any"|"none"   edu="kpi"   noedu="kpi"
+  nojob="taxi" | ["it", "blogger"]   the pet does not work there now (jobless pets pass): «Друзі кажуть: таксуй!» is
+                     not for a taxi driver
+  nohome="mountains" | [...]   the pet does not live there (Pet.home, a background id): a story about the stairwell and
+                     the lift is not for a pet that moved to the Carpathians. content/homes.py adds it by itself to every
+                     root event whose text speaks of an apartment block
   has="sabre"   partner=True|False   night=True   jail=True (only while jailed)
   status=["crush"] (social: relation with the other pet)   other_stage=2   age=(min_days, max_days)
   debt=500 (money <= -500)   low={"health": 40}   role="vampire" | role="any" | norole=True
@@ -126,8 +131,17 @@ KNOWN_REQ = {
     "stage", "species", "flag", "noflag", "trait", "skill", "money", "debt", "job", "edu", "noedu", "has", "partner",
     "night", "jail", "age", "low", "status", "nostatus", "other_stage", "other_partner", "role", "norole", "other_role",
     "season", "other_stage_max", "life", "tier", "tier_max", "years", "goal", "phase", "sv", "ss", "finale", "cast",
-    "cast_state", "cast_for", "nocast", "tenure", "kids",
+    "cast_state", "cast_for", "nocast", "tenure", "kids", "nojob", "nohome",
 }
+# Follow-ups the engine itself schedules (no then= points at them): the closing scene of a life (the first whose req
+# holds, the last is the fallback) and the first of the "our child grows" chain (engine._age_checks, the baby effect).
+FINAL_SCENES = ("old_final_dream", "old_final_family", "old_final_love", "old_final")
+FIRST_CHILD = "kid_1_word"
+ENGINE_FOLLOWUPS = {*FINAL_SCENES, FIRST_CHILD}
+# Milestones every life meets: (event id, age in years, how long it may wait). At that age the engine puts the event
+# first in line (if its req holds and the pet has not lived it yet), so a biography does not depend on a lucky draw.
+AGE_MILESTONES = (("ms_first_class", 6.2, 1.5), ("ms_graduation", 16.8, 1.5), ("st_university_choice", 17.4, 1.5),
+                  ("old_retire", 61.0, 9.0))
 UNITS = {"d": 1 / 365, "w": 7 / 365, "m": 1 / 12, "y": 1.0}
 
 
