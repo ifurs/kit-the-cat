@@ -102,6 +102,7 @@ Requirements (req=dict(...)):
                      after thirty years of work; a pet without a job (or hired before 0.18) never meets it
   kids=1             the pet has had at least that many children (heir eggs): grandchildren belong only to those who did
   trait={"toxic": 10}   skill={"int": 30}   money=100   job="it"|"any"|"none"   edu="kpi"   noedu="kpi"
+  edu=["kpi", "courses"]   a list means any of these diplomas (skilled jobs open by education: economy.JOBS)
   nojob="taxi" | ["it", "blogger"]   the pet does not work there now (jobless pets pass): «Друзі кажуть: таксуй!» is
                      not for a taxi driver
   nohome="mountains" | [...]   the pet does not live there (Pet.home, a background id): a story about the stairwell and
@@ -270,7 +271,7 @@ Requirements (req=dict(...)):
 | `taxi` | 🚕 Таксист «Ялинка FM» | 170 | — |
 | `cook` | 🌯 Кухар у шаурмичній | 150 | — |
 | `farmer` | 🚜 Фермер | 170 | {'skill': {'str': 25}} |
-| `it` | 💻 Айтішник | 380 | {'skill': {'int': 45}} |
+| `it` | 💻 Айтішник | 380 | {'edu': ['kpi', 'courses'], 'skill': {'int': 30}} |
 | `blogger` | 📸 Блогер | різна | {'skill': {'cha': 35}} |
 | `dj` | 🎧 Діджей | 240 | {'trait': {'party': 15}} |
 | `witch` | 🔮 Потомствена ворожка | 200 | {'trait': {'mystic': 15}} |
@@ -282,6 +283,11 @@ Requirements (req=dict(...)):
 | `prophet` | 🕯 Пророк секти | 450 | {'flag': 'cult'} |
 | `astronaut` | 👨‍🚀 Космонавт | 600 | {'flag': 'space'} |
 | `military` | 🪖 Захисник | 300 | {'flag': 'army'} |
+| `welder` | 🔧 Зварювальник | 230 | {'edu': 'ptu'} |
+| `teacher` | 📚 Учитель | 200 | {'edu': ['kpi', 'mohyla']} |
+| `engineer` | 🏗 Інженер | 320 | {'edu': 'kpi'} |
+| `lawyer` | ⚖️ Юрист | 330 | {'edu': 'mohyla'} |
+| `business` | 🏪 Власна справа | різна | {'flag': 'biz'} |
 | `night_guard` | 🌙 Нічний сторож на кладовищі | 260 | {'role': 'any'} |
 | `exorcist` | ✝️ Екзорцист за викликом | 320 | {'trait': {'mystic': 30}} |
 

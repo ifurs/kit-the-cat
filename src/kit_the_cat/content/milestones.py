@@ -42,7 +42,7 @@ MILESTONES = [
                                            mystic=2, mood=8), auto="mystic"),
        ch("Доїсти канапки з фуршету", o("Поки всі фотографуються, таця з канапками порожніє. Атестат трохи в "
                                         "майонезі.", glutton=2, mood=8), auto="glutton"),
-       req=dict(stage=(2, 3), years=(16.5, 18.5)), once=True, w=6, bg="school", time="1w"),
+       req=dict(stage=(2, 3), years=(16.5, 18.5), noflag=["expelled", "sch_strike", "sch_out"]), once=True, w=6, bg="school", time="1w"),
 
     # --- пенсія ----------------------------------------------------------------------------------
     ev("old_retire", "Колеги проводжають {name_acc} на пенсію: торт «Київський», грамота в рамці й конверт, на який "

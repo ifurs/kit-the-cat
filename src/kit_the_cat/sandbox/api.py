@@ -29,6 +29,8 @@ async def dispatch(sb: Sandbox, o: int, b: dict) -> dict:
         msg = await sb.feed(o, str(x))
     elif a == "casino":
         msg = await sb._timed(o, sb.casino(o, str(x), int(b.get("stake") or 0)))
+    elif a == "witch":
+        msg = await sb._timed(o, sb.witch(o, str(x)))
     elif a == "adventure":
         msg = await sb.adventure(o, str(b.get("kind", "")), int(b.get("with") or 0))
     elif a == "choose":
