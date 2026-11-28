@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.24.1] — 2026-11-28
+
 ### Changed
 - **Health matters.** Natural recovery slows with age (a grown-up heals at 30 % of a kid's pace, an old pet at 12 %),
   and from 40 years something aches now and then («прихопило спину», −5…−16 ❤️; more often in old age). A sick pet
@@ -873,7 +875,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...HEAD
+[0.24.1]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/ifurs/kit-the-cat/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/ifurs/kit-the-cat/compare/v0.23.0...v0.23.1
