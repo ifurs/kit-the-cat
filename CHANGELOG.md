@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 ## [0.24.0] — 2026-11-28
 
 ### Added
+- 10 пригод: три арки про переїзд на нову квартиру (газель, спина, посилка з відділення №1), похід у Карпати (гід,
+  коліна, вогнище) і лазню з кумом (віник, застуда, «вигідна справа») (`arcs_week_20261116.py`).
 - **The money model** (`docs/ECONOMY.md`): every sum is read against a day of ordinary work (150 ₴): six steps from
   «дрібниця» to «джекпот», what things cost (a vase, a fine, a car, a house), incomes, upkeep and the wealth tax, what
   accrues while the player is away (at most 14 game days), arena prizes and bets. The numbers live in
