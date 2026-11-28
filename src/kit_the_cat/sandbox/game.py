@@ -147,6 +147,7 @@ class Sandbox:
             life=[dict(key=k, icon=v[0], name=v[1], value=round(p.life.get(k, 0)), tier=p.tier_name(k)[2:])
                   for k, v in E.LIFE.items()],
             money_tier=p.tier_name("money"), income=E.income_line(p), pay=_pay_view(p), last_pay=_last_pay(p),
+            witch=E.witch_services(p), penance=int(p.flags.get("penance", 0)),
             casino=[dict(id=k, name=E.CASINO[k][0], lo=E.CASINO[k][2], hi=min(E.CASINO[k][3], int(p.money)))
                     for k in E.casino_venues(p)],
             role=p.role_name() if p.role in E.ROLES else "", job=p.job_name() if p.job in JOBS else "",
@@ -283,6 +284,17 @@ class Sandbox:
                 return r
             await self.save(p)
         return f"{E.CASINO[venue][0]}: {r[0]}\n{' · '.join(r[1])}"
+
+    async def witch(self, owner: int, service: str) -> str:
+        async with self.lock:
+            p = await self.pet(owner)
+            if not p:
+                return "Спершу заведи пета"
+            r = E.witch(p, service, self.rng)
+            await self.save(p)                     # a refusal also changes the pet: it now owes good deeds
+            if isinstance(r, str):
+                return r
+        return f"🔮 {r[0]}\n{' · '.join(r[1])}"
 
     def foods(self, p_role: str = "") -> list[dict]:
         return [dict(id=k, name=v[0], price=v[1]) for k, v in FOOD.items()
