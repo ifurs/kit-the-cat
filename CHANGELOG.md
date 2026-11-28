@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.24.0] — 2026-11-28
+
 ### Added
 - **The money model** (`docs/ECONOMY.md`): every sum is read against a day of ordinary work (150 ₴): six steps from
   «дрібниця» to «джекпот», what things cost (a vase, a fine, a car, a house), incomes, upkeep and the wealth tax, what
@@ -863,7 +865,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/ifurs/kit-the-cat/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/ifurs/kit-the-cat/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/ifurs/kit-the-cat/compare/v0.22.1...v0.23.0
