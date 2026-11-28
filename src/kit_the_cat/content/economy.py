@@ -87,10 +87,10 @@ ITEM_SKILL = {
 }
 ITEM_SKILL_CAP = 8
 
-BACKGROUND_PRICES = {
-    "khrushchovka": 0, "meadow": 0, "kitchen": 400, "farm": 800, "office": 1500, "club": 1200, "sea": 3000,
-    "mountains": 2500, "kyiv": 2000, "mystic": 1800, "love": 900, "field": 700, "space": 15000, "palace": 25000,
-    "casino": 5000, "bunker": 1500, "toxic": 300, "ruins": 100, "cemetery": 666,
+BACKGROUND_PRICES = {   # a home in the shop; a place to live costs at least a used car (THING_PRICES["house"]), dumps are cheap
+    "khrushchovka": 0, "meadow": 0, "ruins": 100, "toxic": 300, "cemetery": 666, "field": 700,
+    "kitchen": 3000, "love": 3000, "farm": 3000, "club": 3500, "bunker": 3500, "office": 4000, "mystic": 4000,
+    "mountains": 5000, "kyiv": 6000, "sea": 7000, "casino": 10000, "space": 30000, "palace": 40000,
 }
 # daily upkeep of a home ("комуналка"), ₴; homes not listed cost 1% of the price
 HOME_UPKEEP = {"khrushchovka": 15, "meadow": 0, "ruins": 0, "palace": 400, "space": 250}
@@ -118,3 +118,25 @@ WELFARE = 65         # ₴/day for unemployed adults: covers the cost of living 
 WEALTH_TAX = (3000, 0.02)   # above 3000 ₴ — 2%/day goes to «податкова»
 MYSTERY_BOX = 300
 POTION = 3500
+
+# --- the money model (docs/ECONOMY.md; scripts/money_lint.py checks the content against it) -------------------------
+DAY_WAGE = 150       # ₴: a day of ordinary work (cook, courier). Every sum in the game is read against it
+# What a sum of money is, by size. An event text and its number must be on the same step.
+MONEY_STEPS = [
+    (100, "дрібниця"),       # a bus fare, a snack, a tip, a small fine: under a day of work
+    (400, "витрата"),        # a broken vase, a present, a ticket, a doctor: 1–3 days of work
+    (1500, "сума"),          # a month's rent, a phone, a bonus, a tournament prize: up to 10 days
+    (5000, "велика сума"),   # a used car, a renovation, a year of study, a quest's reward: up to a month
+    (20000, "статки"),       # a flat, a business, an inheritance: the end of a long story or a rare twist
+    (50000, "джекпот"),      # once in a hundred lives: only as a rare outcome (w ≤ 0.1) or a chain's finale
+]
+MONEY_MAX = 50000            # no single effect is larger
+KID_MONEY = 300              # the largest sum in a small kid's event (stage 1)
+TEEN_MONEY = 1500            # …and in a teenager's
+ROOT_GAIN = 5000             # an ordinary event (not a twist, not the end of a chain) never surely gives this much or more
+ROOT_PRICE = 5000            # …and never asks a price above this
+# What things cost when a text names them (₴, min–max): a house is never cheaper than a motorcycle.
+THING_PRICES = {
+    "vase": (100, 400), "fine": (100, 2000), "bribe": (300, 3000), "moto": (2000, 5000), "car": (3000, 8000),
+    "house": (3000, 40000),
+}

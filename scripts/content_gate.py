@@ -20,6 +20,7 @@ GATES = [
     ("Pet gender", ["python", "scripts/gender_scan.py", "--strict"]),
     ("Dead ends & hard checks", ["python", "scripts/content_stats.py", "--strict", "--gaps"]),
     ("DSL reference fresh", ["python", "scripts/gen_dsl_docs.py", "--check"]),
+    ("Money model", ["python", "scripts/money_lint.py", "--strict"]),
     ("Content tests", ["python", "-m", "pytest", "-q", "tests/test_dsl_contract.py", "tests/test_ua_lint.py",
                        "tests/test_consequences.py", "tests/test_tooling.py", "tests/test_grammar.py",
                        "tests/test_gender.py", "tests/test_food_cases.py"]),

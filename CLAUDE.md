@@ -36,6 +36,8 @@ Kit the Cat: the pet life-sim of the Ukrainian Telegram bot «Кошеня», as
   `battle`. Changing these is a breaking change → bump the version, tag, update the bot's pin.
 
 ## Docs and skills
+- `docs/ECONOMY.md` — the money model (every sum is read against a day of work, 150 ₴; steps, prices of things, income,
+  offline accrual, arena); `scripts/money_lint.py` checks the content against it. Read it before touching any sum.
 - `docs/CONTENT_GUIDE.md` — how to write events (tone, Ukrainian, boundaries, difficulty/magnitude tables). Read it
   before writing content. `docs/DSL.md` is generated from code (`scripts/gen_dsl_docs.py`) — never edit by hand.
 - `docs/ARCHITECTURE.md`, `docs/INTEGRATION.md` (public API, storage contract), `CONTRIBUTING.md` (versioning),
@@ -52,6 +54,6 @@ Kit the Cat: the pet life-sim of the Ukrainian Telegram bot «Кошеня», as
 ## Check
 uv run ruff check src scripts tests web && uv run pytest -q && uv run python -m kit_the_cat.content.validate
 uv run python scripts/gen_dsl_docs.py --check && uv run python scripts/content_stats.py --strict
-uv run python scripts/ua_lint.py --strict
+uv run python scripts/ua_lint.py --strict && uv run python scripts/money_lint.py --strict
 uv run python scripts/balance.py && uv run python scripts/preview.py --smoke
 uv run python scripts/art.py export --check

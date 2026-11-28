@@ -34,3 +34,12 @@ def test_content_has_no_dead_ends():
 def test_dsl_reference_is_complete_and_fresh():
     assert gen_dsl_docs.undocumented() == []
     assert gen_dsl_docs.OUT.read_text() == gen_dsl_docs.render()
+
+
+def test_the_content_follows_the_money_model():
+    import money_lint
+    from kit_the_cat.content import economy as M
+    assert money_lint.check() == []
+    assert M.BACKGROUND_PRICES["farm"] >= M.THING_PRICES["moto"][0]          # a house is never cheaper than a motorcycle
+    assert [top for top, _ in M.MONEY_STEPS] == sorted(top for top, _ in M.MONEY_STEPS) and M.MONEY_STEPS[-1][0] == M.MONEY_MAX
+    assert max(M.POCKET, M.WELFARE, M.PENSION) < min(j["pay"] for j in M.JOBS.values() if j["pay"] > 60)   # work pays more than aid
