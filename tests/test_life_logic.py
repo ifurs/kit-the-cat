@@ -361,3 +361,61 @@ def test_an_expelled_pet_has_no_graduation_and_no_university():
     p.flags["expelled"] = 1
     for eid in ("ms_graduation", "st_university_choice", "teen_uni"):
         assert not p.eligible(E.EVENTS[eid], None), eid
+
+
+# --- health ----------------------------------------------------------------------------------
+def _day(p, rng, days=1):
+    t = p.last_tick or E.now()
+    for _ in range(days):
+        t += 24 * E.hour()
+        p.tick(t, rng)
+
+
+def test_recovery_slows_with_age():
+    got = {}
+    for stage, years in ((2, 14.0), (3, 30.0), (4, 62.0)):
+        p = _pet(1, "Мурчик", stage, years)
+        p.lifespan, p.health, p.money, p.last_tick = 200, 40.0, 5000, E.now()
+        p.mood = 50
+        E_AIL, E.AILMENT = E.AILMENT, {}            # no aches: only the recovery
+        try:
+            _day(p, random.Random(1))
+        finally:
+            E.AILMENT = E_AIL
+        got[stage] = p.health - 40
+    assert got[2] > got[3] > got[4] > 0 and got[3] < got[2] * 0.5, got
+
+
+def test_age_brings_ailments_and_a_neglected_one_can_be_the_last():
+    young = _pet(1, "Мурчик", 3, 25.0)
+    young.lifespan, young.money, young.last_tick = 200, 5000, E.now()
+    _day(young, random.Random(1), 5)
+    assert young.health == 100 and not young.flags.get("_ailing")       # nothing aches before forty
+    old = _pet(2, "Дід", 4, 62.0)
+    old.lifespan, old.money, old.last_tick = 200, 5000, E.now()
+    rng = random.Random(1)
+    lows = []
+    for _ in range(40):
+        _day(old, rng)
+        lows.append(old.health)
+        if not old.alive:
+            break
+    assert min(lows) < 60 and any("🤒" in x[2] for x in old.log)
+    assert not old.alive and "до лікаря" in old.cause                     # nobody took it to the doctor
+    robot = _pet(3, "Робот", 3, 70.0)
+    robot.role, robot.lifespan, robot.money, robot.last_tick = "cyborg", 300, 5000, E.now()
+    _day(robot, random.Random(1), 20)
+    assert robot.health == 100
+
+
+def test_a_doctor_keeps_an_old_pet_alive():
+    old = _pet(1, "Дід", 4, 62.0)
+    old.lifespan, old.money, old.last_tick = 200, 50000, E.now()
+    rng = random.Random(1)
+    visits = 0
+    for _ in range(25):
+        _day(old, rng)
+        if old.alive and old.health < 40:
+            E.care(old, "heal", rng)
+            visits += 1
+    assert old.alive and visits >= 2
