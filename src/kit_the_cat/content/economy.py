@@ -17,7 +17,7 @@ JOBS = {
                  bg="kitchen", open=True),
     "farmer": dict(name="🚜 Фермер", name_f="🚜 Фермерка", pay=170, req={"skill": {"str": 25}}, drift={"patriot": 0.4, "str": 0.5},
                    items=["cowboy@3"], bg="farm", open=True),
-    "it": dict(name="💻 Айтішник", name_f="💻 Айтішниця", pay=380, req={"skill": {"int": 45}}, drift={"fin": 0.4, "int": 0.6, "party": -0.2, "mood": -1},
+    "it": dict(name="💻 Айтішник", name_f="💻 Айтішниця", pay=380, req={"edu": ["kpi", "courses"], "skill": {"int": 30}}, drift={"fin": 0.4, "int": 0.6, "party": -0.2, "mood": -1},
                items=["hoodie", "laptop", "nerd"], bg="office", open=True),
     "blogger": dict(name="📸 Блогер", name_f="📸 Блогерка", pay=0, req={"skill": {"cha": 35}}, drift={"fame": 1.2, "attr": 0.3, "cha": 0.6, "toxic": 0.3},
                     items=["phone", "sunglasses@8"], bg="club", pay_range=(-50, 700), open=True),
@@ -43,6 +43,18 @@ JOBS = {
                       items=["spacesuit", "jetpack"], bg="space"),
     "military": dict(name="🪖 Захисник", name_f="🪖 Захисниця", pay=300, req={"flag": "army"}, drift={"patriot": 1, "str": 0.6, "dark": 0.2},
                      items=["helmet", "bronik"], bg="bunker"),
+    # skilled jobs: a diploma opens them (the university choice, ПТУ, courses)
+    "welder": dict(name="🔧 Зварювальник", name_f="🔧 Зварювальниця", pay=230, req={"edu": "ptu"}, drift={"str": 0.5, "blat": 0.1},
+                   items=["helmet"], bg="kyiv", open=True),
+    "teacher": dict(name="📚 Учитель", name_f="📚 Учителька", pay=200, req={"edu": ["kpi", "mohyla"]}, drift={"love": 0.4, "int": 0.3, "auth": 0.1},
+                    items=["book", "nerd"], bg="school", open=True),
+    "engineer": dict(name="🏗 Інженер", name_f="🏗 Інженерка", pay=320, req={"edu": "kpi"}, drift={"int": 0.4, "fin": 0.2},
+                     items=["helmet", "nerd"], bg="office", open=True),
+    "lawyer": dict(name="⚖️ Юрист", name_f="⚖️ Юристка", pay=330, req={"edu": "mohyla"}, drift={"blat": 0.4, "cha": 0.4, "toxic": 0.2},
+                   items=["suit", "tie"], bg="court", open=True),
+    # the pet's own small business: opened by an event (content/school.py biz_idea), income as it comes
+    "business": dict(name="🏪 Власна справа", pay=0, req={"flag": "biz"}, drift={"fin": 0.5, "cha": 0.3},
+                     items=["apron"], bg="kitchen", pay_range=(-100, 700)),
     # role jobs
     "night_guard": dict(name="🌙 Нічний сторож на кладовищі", name_f="🌙 Нічна охоронниця на "
                                                                     "кладовищі", pay=260, req={"role": "any"}, drift={"dark": 0.8},
@@ -87,10 +99,10 @@ ITEM_SKILL = {
 }
 ITEM_SKILL_CAP = 8
 
-BACKGROUND_PRICES = {
-    "khrushchovka": 0, "meadow": 0, "kitchen": 400, "farm": 800, "office": 1500, "club": 1200, "sea": 3000,
-    "mountains": 2500, "kyiv": 2000, "mystic": 1800, "love": 900, "field": 700, "space": 15000, "palace": 25000,
-    "casino": 5000, "bunker": 1500, "toxic": 300, "ruins": 100, "cemetery": 666,
+BACKGROUND_PRICES = {   # a home in the shop; a place to live costs at least a used car (THING_PRICES["house"]), dumps are cheap
+    "khrushchovka": 0, "meadow": 0, "ruins": 100, "toxic": 300, "cemetery": 666, "field": 700,
+    "kitchen": 3000, "love": 3000, "farm": 3000, "club": 3500, "bunker": 3500, "office": 4000, "mystic": 4000,
+    "mountains": 5000, "kyiv": 6000, "sea": 7000, "casino": 10000, "space": 30000, "palace": 40000,
 }
 # daily upkeep of a home ("комуналка"), ₴; homes not listed cost 1% of the price
 HOME_UPKEEP = {"khrushchovka": 15, "meadow": 0, "ruins": 0, "palace": 400, "space": 250}
@@ -118,3 +130,25 @@ WELFARE = 65         # ₴/day for unemployed adults: covers the cost of living 
 WEALTH_TAX = (3000, 0.02)   # above 3000 ₴ — 2%/day goes to «податкова»
 MYSTERY_BOX = 300
 POTION = 3500
+
+# --- the money model (docs/ECONOMY.md; scripts/money_lint.py checks the content against it) -------------------------
+DAY_WAGE = 150       # ₴: a day of ordinary work (cook, courier). Every sum in the game is read against it
+# What a sum of money is, by size. An event text and its number must be on the same step.
+MONEY_STEPS = [
+    (100, "дрібниця"),       # a bus fare, a snack, a tip, a small fine: under a day of work
+    (400, "витрата"),        # a broken vase, a present, a ticket, a doctor: 1–3 days of work
+    (1500, "сума"),          # a month's rent, a phone, a bonus, a tournament prize: up to 10 days
+    (5000, "велика сума"),   # a used car, a renovation, a year of study, a quest's reward: up to a month
+    (20000, "статки"),       # a flat, a business, an inheritance: the end of a long story or a rare twist
+    (50000, "джекпот"),      # once in a hundred lives: only as a rare outcome (w ≤ 0.1) or a chain's finale
+]
+MONEY_MAX = 50000            # no single effect is larger
+KID_MONEY = 300              # the largest sum in a small kid's event (stage 1)
+TEEN_MONEY = 1500            # …and in a teenager's
+ROOT_GAIN = 5000             # an ordinary event (not a twist, not the end of a chain) never surely gives this much or more
+ROOT_PRICE = 5000            # …and never asks a price above this
+# What things cost when a text names them (₴, min–max): a house is never cheaper than a motorcycle.
+THING_PRICES = {
+    "vase": (100, 400), "fine": (100, 2000), "bribe": (300, 3000), "moto": (2000, 5000), "car": (3000, 8000),
+    "house": (3000, 40000),
+}
