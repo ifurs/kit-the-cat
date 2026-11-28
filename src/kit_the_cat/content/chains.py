@@ -13,7 +13,7 @@ CRIME = [
        ch("Викликати поліцію", o("Пацанів забрали. {name} — {герой|героїня} для бабусь і ворог для "
                                  "району.", love=2, patriot=1,
                                   flag={"snitch": 1}), auto="love"),
-       req=dict(stage=TEEN_UP, noflag=["crime", "snitch"]), once=True, bg="kyiv"),
+       req=dict(stage=TEEN_UP, years=(12, 35), noflag=["crime", "snitch"]), once=True, bg="kyiv"),
     ev("crime_shoplift", "Пацани пропонують винести ящик енергетиків з АТБ, поки охоронець дивиться ТікТок.",
        ch("Йти на справу", o("Винесли! Енергетики, слава і повага.", flag={"crime": 2}, money=300, party=2, item="tracksuit"),
           check=("str", 20), fail=[o("Охоронець відірвався від ТікТоку. 12 годин у відділку.", jail=12)], auto="toxic"),
@@ -57,7 +57,7 @@ CRIME = [
                                  "випустив.", free=True, int=2), check=("int", 40),
           fail=[o("Апеляцію відхилено.", mood=-10)]),
        req=dict(jail=True), w=2, bg="prison"),
-    ev("jail_parcel", "Передачка у СІЗО від {owner}: сало, шкарпетки й записка «тримайся, {малий|мала}».",
+    ev("jail_parcel", "У СІЗО передачка, відправник — {owner}: сало, шкарпетки й записка «тримайся, {малий|мала}».",
        ch("Поділитися з камерою", o("Співкамерники поважають. Один виявився адвокатом — і витяг тебе!", free=True,
                                     cha=2, love=2, w=0.3),
           o("Співкамерники поважають. Тепер у тебе є «дах».", cha=3, love=2), auto="love"),

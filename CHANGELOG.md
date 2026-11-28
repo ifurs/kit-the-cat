@@ -9,6 +9,49 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - 10 пригод: три арки про Чорну п'ятницю (кошик, чайник і зайві ножі), орендовану квартиру пані Лариси з фікусом
   Феліксом та новорічний абонемент у спортзал (`arcs_week_20261109.py`).
 
+- **Background music.** A quiet chiptune that the browser plays itself (no audio files, works offline): «Меню» →
+  «🎵 Музика». Off by default, remembered per browser, silent while the tab is hidden.
+- **Milestones of a life** (`content/milestones.py`): the first bell and the graduation; the farewell party at work
+  from 60 (retire now or work a few more years) and the days of a pensioner; «our child grows» — the first word,
+  school, the teenager, leaving home, a grandchild — a chain that starts two years after the first child; the price
+  of every supernatural role (a vampire and the beach, an angel that can lose the halo…); a quiet closing scene about
+  two years before the end, chosen by the life lived (the dream came true, children, a partner, or alone).
+- **Pension.** A pet still at work at 72 retires by itself (a journal line, the pension instead of the wage); the
+  owner may send it back to work. Cyborgs do not grow old and do not retire.
+- README: screenshots of the game (`scripts/readme_screens.js` retakes them), a livelier introduction, a link to play.
+
+### Changed
+- **Events agree with the pet's life** (from a review of 124 simulated lives):
+  - age: «пацани кличуть на шухер», the gym, the boss, the office party, a startup and a fraud at work no longer come
+    after 60–65; old pets do not meet «за гаражами» by chance; a small kid does not run a search party (`st_dog`,
+    `st_jubilee` from 7–8 years); the university choice comes at 16–19 and much more often; «Остання велика мрія»
+    comes from 74, not from 60;
+  - job: пан Богдан (`bg_*`) works in an office (IT, deputies, volunteers), not with cooks and taxi drivers; «Таксуй!»
+    is not offered to a taxi driver; nobody teaches a blogger or an IT worker what a smartphone is, and the teacher is
+    younger than the pupil; Оксана is at the till only until she opens her bakery;
+  - couples: a pet in a couple gets no dates with others by itself (the event about temptation stays); a blind date
+    is with a stranger;
+  - memory: a wallet donated to the army has its own follow-up (it used to be «якому повернув гаманець»); a dream
+    step that comes back after a failure starts with «🔁 Друга спроба.»;
+  - repeats: a social event comes by itself once in a life (was twice, often word for word);
+  - time: a found wallet or a lottery ticket no longer costs years of life (money won was counted as time worked);
+  - a quantum pet slips past death at most twice (lives of 130 years are gone);
+  - home: stories about the stairwell, the lift and the ОСББ do not come to a pet that moved to the mountains, the
+    sea, a village or a palace (`content/homes.py` adds `nohome` to such events by itself);
+  - random tails («податкова все бачила») come half as often and never under an event of a kid under 12.
+- New requirements `nojob="taxi" | [...]` (the pet does not work there now) and `nohome="mountains" | [...]`; the validator checks job names in
+  `job` / `nojob`.
+- New `Pet.event_text(e, other)`: the event text as the player reads it (hosts should show it instead of
+  `p.fmt(e.text, other)`; the old call still works, without the «another try» mark).
+
+### Fixed
+- «Сіла за стіл першою», «А ти чиє, дитино?», the jail parcel names its sender in the nominative, no «Джентльмен!»
+  to a girl, doubled sentences in the anniversary and the Easter eggs events.
+- Language in the November batch: «на якого теж треба глянути», «упевнено не заводиться», «санки асфальтом», the
+  doctor's follow-up matches its root (the office, not the queue), the cake is found at the fifth address, the
+  «оселедець» outcome no longer promises a month; the club blackout choice is «Оголосити темряву перформансом».
+- Arena refusal reads «туди пускають із підліткового віку».
+
 ## [0.23.2] — 2026-11-22
 
 ### Fixed

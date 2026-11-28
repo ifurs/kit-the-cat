@@ -21,7 +21,7 @@ from .grammar import CASES, GENDERS, inflect, pick
 from .content import events as event_content
 from .content.dsl import years as parse_years
 from .content.cast import BOND_MAX, BOND_MIN, CAST, bond_word
-from .content.dsl import CAST_STATES, KNOWN_REQ, Choice, Event, Out, ch, ev, o
+from .content.dsl import AGE_MILESTONES, CAST_STATES, FINAL_SCENES, FIRST_CHILD, KNOWN_REQ, Choice, Event, Out, ch, ev, o
 from .content.economy import (BACKGROUND_PRICES, EDUCATION, FOOD, HOME_UPKEEP, ITEM_SKILL, ITEM_SKILL_CAP, JOBS,
                               MYSTERY_BOX, PENSION, POCKET, POTION, PRICES, ROLE_FOOD, WEALTH_TAX, WELFARE)
 from .content.series import SERIES
@@ -138,16 +138,22 @@ EVENT_ENERGY = 0          # energy is automatic (kept for hosts that still check
 FOLLOWUP_LEGACY_GRACE = 15  # years a follow-up saved without its own grace window may wait (pets saved before the window existed)
 FOLLOWUP_MAX = 3         # a follow-up (e.g. a dream step after a failure) is scheduled at most this often per life
 RECENT = 40              # last N events of a pet are not offered again (unless nothing else fits)
-SOCIAL_LIFE_MAX = 2      # a social event is offered at most this often per life (the pool is small: then a solo event comes)
+SOCIAL_LIFE_MAX = 1      # a social event comes by itself once in a life (then a solo event comes); owners may still arrange a repeat
 INFANT_YEARS = 3         # younger pets only live events written for their age (baby_*, an explicit stage/years/phase)
 REPEAT_DECAY = 0.3       # weight × this per earlier time the pet lived the event: fresh content first
 CAST_BOOST = 2.5         # weight × for events about the recurring characters (content/cast.py): people come back
 STORY_MAX = 10           # highlights kept for the life summary
 RECAP_KEEP = 8           # lines of «Раніше в серіалі» a series remembers…
 RECAP_SHOWN = 4          # …and the last of them an episode shows ({recap_<series>})
-TWIST_TAIL = 0.06        # chance of a random mini-twist after any outcome
+TWIST_TAIL = 0.03        # chance of a random mini-twist after any outcome
 TWIST_DAILY = 0.04       # chance per pet per game day to queue a twist event
 RESURRECT = 0.10         # dead → zombie
+RETIRE_YEARS = 72        # a pet still at work retires by itself (the farewell event `old_retire` comes from 60)
+FINAL_YEARS = 2.0        # the closing scene (dsl.FINAL_SCENES) is scheduled this long before the lifespan ends
+CHILD_FIRST = 2.0        # years after the first child when the «our child grows» chain starts (dsl.FIRST_CHILD)
+AGELESS = {"cyborg"}     # roles that do not grow old (no old age, no pension)
+TAIL_MIN_YEARS = 12      # no random tail («податкова все бачила») under an event of a small kid
+QUANTUM_DODGES = 2       # deaths a quantum pet can slip past in one life (it used to be endless: lives of 130 years)
 ROMANTIC = {"crush", "partner", "ex"}
 ROMANCE_MIN_STAGE = {"crush": 2, "partner": 3}  # crushes from teen age, couples and children only for adults
 STATUS_NAMES = {"friend": "🤝 друг", "bestie": "💛 найкращий друг", "rival": "😤 суперник", "enemy": "⚔️ ворог",
@@ -989,7 +995,7 @@ class Pet:
         rng = rng or random.Random()
         if not self.alive:
             return False
-        if self.role == "quantum" and rng.random() < 0.5:
+        if self.role == "quantum" and self.counters.get("dodged", 0) < QUANTUM_DODGES and rng.random() < 0.5:
             self.health, self.hunger = max(self.health, 45.0), max(self.hunger, 30.0)
             self.lifespan = max(self.lifespan, self.years + 8)
             self.counters["dodged"] = self.counters.get("dodged", 0) + 1
@@ -1110,13 +1116,27 @@ class Pet:
                      rng, natural=True)
             return self.alive
         for st, yrs in STAGE_YEARS.items():
-            if self.stage < st and self.years >= yrs and not (st == 4 and self.role == "cyborg"):
+            if self.stage < st and self.years >= yrs and not (st == 4 and self.role in AGELESS):
                 self.stage = st
                 for sk in rng.sample(list(SKILLS), 3):
                     self._add(sk, 4)
                 self.note("grew", f"{stage_name(st, self.gender)}: {self.called()} {self.g('подорослішав', 'подорослішала')} (навички підросли)")
                 if st == 4 and "cane" not in self.items:
                     self.items.append("cane")
+        for mid, at, wait in AGE_MILESTONES:    # school, graduation, the university, the farewell party: first in line
+            if at <= self.years < at + wait and mid in EVENTS and mid not in self.flags.get("_ms", ()):
+                self.flags["_ms"] = [*self.flags.get("_ms", ()), mid]
+                if not self.seen.get(mid):
+                    self.followups = (self.followups + [[mid, self.years, wait]])[-8:]
+        if self.job and self.years >= RETIRE_YEARS and not self.flags.get("retired") and self.role not in AGELESS:
+            self.job, self.job_days = "", 0     # nobody answered the farewell party (old_retire): the pension comes anyway
+            self.flags["retired"] = 1
+            self.note("job", f"🧓 {self.called()} {self.g('вийшов', 'вийшла')} на пенсію. Трудову книжку віддали в рамочці.")
+        if self.stage >= 4 and self.years >= self.lifespan - FINAL_YEARS and not self.flags.get("_final"):
+            self.flags["_final"] = 1            # the closing scene of the life: the first that fits (dream, family, love, plain)
+            fid = next((i for i in FINAL_SCENES if i in EVENTS and self.meets(EVENTS[i].req | {"jail": self.jailed}, None)), "")
+            if fid:
+                self.followups = (self.followups + [[fid, self.years, FINAL_YEARS + 1]])[-8:]
         if self.pending and not self.age_fits(EVENTS.get(self.pending.get("id", ""))):
             self.pending, self.tale = {}, {}  # outgrown while nobody answered: a teen no longer teethes
         return True
@@ -1552,6 +1572,8 @@ class Pet:
                         heir = dict(self.genes)
                     for p in (self, other):
                         p.heir, p.children = heir, p.children + 1
+                        if p.children == 1 and FIRST_CHILD in EVENTS:   # the first child grows: first word, school, leaving home
+                            p.followups = (p.followups + [[FIRST_CHILD, p.years + CHILD_FIRST, 6.0]])[-8:]
                         p.note("heir", f"🥚 У {self.called_in('gen', other)} і {other.called_in('gen', self)} з'явилося яйце-спадкоємець!")
                     notes.append("🥚 яйце-спадкоємець")
                     if self.children >= 3:
@@ -1667,6 +1689,10 @@ class Pet:
                 if (v == "any" and not self.job) or (v == "none" and self.job) or \
                         (v not in ("any", "none") and self.job not in ([v] if isinstance(v, str) else v)):
                     return False
+            elif k == "nojob" and self.job in ([v] if isinstance(v, str) else v):
+                return False
+            elif k == "nohome" and self.home in ([v] if isinstance(v, str) else v):
+                return False
             elif k == "tenure":
                 since = self.flags.get("_job_y")
                 if not self.job or since is None or not v[0] <= self.years - since <= v[1]:
@@ -1781,7 +1807,22 @@ class Pet:
             return False  # no school, pranks or АТБ queues for a baby: only events written for that age
         if other and e.id in ROMANCE and not same_bracket(self, other):
             return False  # romance: two teens or two grown-ups, never a kid and never across the line
+        if other and e.id in ROMANCE and self._taken(other) and not e.req.get("partner") and "ex" not in e.req.get("status", ()):
+            return False  # no dates on the side: a pet in a couple dates its partner (events about temptation and exes say so in req)
         return self.meets(e.req, other) and bool(self.options(e, other))
+
+    def _taken(self, other: "Pet") -> bool:
+        """One of the two is in a couple with somebody else."""
+        return bool(self.partner and self.partner != other.pid or other.partner and other.partner != self.pid)
+
+    def event_text(self, e: Event, other: "Pet | None" = None) -> str:
+        """The event's text as the player reads it. A dream step that comes back after a failure says it is another
+        try, so the same words are not read as a new story."""
+        text = self.fmt(e.text, other)
+        n = self.seen.get(e.id, 0)
+        if n and e.followup and e.id.startswith("dr_"):
+            text = ("🔁 Друга спроба. " if n == 1 else "🔁 Ще одна спроба. ") + text
+        return text
 
     def candidates(self, other: "Pet | None", kind: str = "", twist: bool = False) -> tuple[list[Event], list[float]]:
         """Events this pet could live right now with their weights (before the "not seen recently" filter)."""
@@ -1796,6 +1837,8 @@ class Pet:
             if (kind != "date" and e.id in DATE_FALLBACKS and other
                     and self.status.get(other.pid, "") in ("rival", "enemy", "ex")):
                 continue    # a date with a foe only when the owners arrange it (/pet_date), not out of the blue
+            if not kind and e.id == "_fight" and other and max(self.stage, other.stage) >= 4:
+                continue    # nobody meets behind the garages at seventy (owners may still call a fight)
             if kind == "fight" and not (any(h in e.id for h in FIGHT_HINTS) or "toxic" in e.aff):
                 continue
             if not self.eligible(e, other, fresh=False):
@@ -2139,7 +2182,7 @@ class Pet:
                 res.story = dict(title=self.tale["title"], steps=list(self.tale["path"]),
                                  notes=[fx_note(k, v) for k, v in self.tale["fx"].items() if round(v, 1)])
                 self.tale = {}
-        if self.alive and not res.next and rng.random() < TWIST_TAIL:
+        if self.alive and not res.next and self.years >= TAIL_MIN_YEARS and rng.random() < TWIST_TAIL:
             tails = [t for t in TAILS if len(t) < 4 or self.meets(t[3])]
             tt, tfx = rng.choices(tails, [x[2] for x in tails])[0][:2]
             res.tail = self.fmt(tt)
