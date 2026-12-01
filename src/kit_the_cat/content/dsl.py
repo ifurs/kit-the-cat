@@ -53,6 +53,10 @@ Effects (o(..., **fx)):
   edu="kpi"                            diploma
   home="palace"                        move (background)
   jail=48 | hospital=24                hours (outfit + background while there)
+                                       jail: each decision behind bars serves 12 h of it and costs at most a month
+                                       of life; a stint of 24 h+ sets flags["record"] (read it with flag="record")
+                                       and queues the release scene; a minor (stage < 3) is put «на облік» instead
+                                       (flags["oblik"]); jail=-12 behind bars shortens the sentence by 12 h
   die="cause"                          death
   achievement="…"
   dream="sea"                          the pet's dream comes true — if its goal is this one (persona.GOALS) and it is not fulfilled yet
@@ -135,10 +139,15 @@ KNOWN_REQ = {
     "cast_state", "cast_for", "nocast", "tenure", "kids", "nojob", "nohome",
 }
 # Follow-ups the engine itself schedules (no then= points at them): the closing scene of a life (the first whose req
-# holds, the last is the fallback) and the first of the "our child grows" chain (engine._age_checks, the baby effect).
+# holds, the last is the fallback), the first of the "our child grows" chain (engine._age_checks, the baby effect) and
+# the release from jail.
 FINAL_SCENES = ("old_final_dream", "old_final_family", "old_final_love", "old_final")
 FIRST_CHILD = "kid_1_word"
-ENGINE_FOLLOWUPS = {*FINAL_SCENES, FIRST_CHILD}
+# The scene on the day a sentence of 24 h or more ends (engine.Pet.release): the first whose req holds; the last is the fallback.
+RELEASE_SCENES = ("jail_out_gate_love", "jail_out_gate")
+# The first day of a sentence of 24 h+ (engine.Pet.apply «jail»): convictions take turns, so a second one is not the same day.
+JAIL_START = ("jail_court_video", "jail_duty_lawyer", "jail_first_night")
+ENGINE_FOLLOWUPS = {*FINAL_SCENES, FIRST_CHILD, *RELEASE_SCENES, *JAIL_START}
 # Milestones every life meets: (event id, age in years, how long it may wait). At that age the engine puts the event
 # first in line (if its req holds and the pet has not lived it yet), so a biography does not depend on a lucky draw.
 AGE_MILESTONES = (("ms_first_class", 6.2, 1.5), ("ms_graduation", 16.8, 1.5), ("st_university_choice", 17.4, 1.5),

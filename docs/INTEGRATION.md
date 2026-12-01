@@ -62,6 +62,13 @@ Progress you can show (0.20):
   `Pet.item_bonus(s)`); `engine.item_skill(item)` is one item's bonus. `battle.item_stats(item)` →
   `{"atk", "dfn", "skills"}` and `battle.item_label(item)` → «🗡️+6 · 💪+3» for a wardrobe or shop row. Every worn item also
   lifts the floor of «стиль» (`attr`) by 2.
+- **Jail (Unreleased).** A sentence is served in decisions: each `resolve` behind bars takes `engine.JAIL_STEP` (12)
+  game hours off `pet.jail_until` and costs at most `engine.JAIL_TIME` of life; the real-time expiry still works for
+  pets left alone. `Pet.jail_left() -> int` is how many decisions are left (0 when free): show «⛓ ще ~2 пригоди» on the
+  card (`engine.card` and the sandbox view `pet.jail` already do). `Pet.release()` ends a sentence: a stint of
+  `RECORD_HOURS` (24) or more sets `flags["record"]` (convictions) and queues the release scene (`dsl.RELEASE_SCENES`);
+  a new sentence of 24 h+ queues its first day (`dsl.JAIL_START`). Minors (stage < `ADULT_STAGE`) are never jailed:
+  they get `flags["oblik"]` instead. Two jailed pets of one chat may live a social event together (cellmates).
 
 ## A turn of the game
 
