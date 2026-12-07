@@ -295,9 +295,9 @@ def producers(events: dict[str, E.Event]) -> dict:
 
 def natural(kind: str, key) -> bool:
     """State that needs no story: roles that spread by a bite (Engine.chat_daily), items from the bazaar, open jobs
-    whose own requirements are natural; the flags the arena sets (battle.ARENA_FLAGS)."""
-    if kind == "flag":
-        return key[0] in B.ARENA_FLAGS and key[1] == 1
+    whose own requirements are natural; the flags the arena sets (battle.ARENA_FLAGS) and the criminal record."""
+    if kind == "flag":   # the arena's flags; the criminal record the engine leaves after a sentence (Pet.release)
+        return key[0] in B.ARENA_FLAGS and key[1] == 1 or key == ("record", 1)
     if kind == "role":
         return key in ("vampire", "zombie")
     if kind == "has":
@@ -426,10 +426,11 @@ def closure(events: dict[str, E.Event], forged: dict) -> tuple[dict, dict]:
             p.tale = {}
         for c in e.choices:
             base = p
-            if not p.meets(c.req, other):   # a choice that asks for more (money, skill…): the pet has lived on to have it
+            creq = dict(c.req, jail=True) if e.req.get("jail") else c.req   # behind bars a choice asks for the bars too
+            if not p.meets(creq, other):   # a choice that asks for more (money, skill…): the pet has lived on to have it
                 base = clone(p)
-                fit(base, c.req, story=False)
-                if not base.meets(c.req, other):
+                fit(base, creq, story=False)
+                if not base.meets(creq, other):
                     continue
             for o in c.outs + c.fail:
                 if any(k in o.fx for k in UNHEALTHY):
@@ -437,8 +438,10 @@ def closure(events: dict[str, E.Event], forged: dict) -> tuple[dict, dict]:
                 q = clone(base)
                 before = q.years
                 q.apply(dict(o.fx), (clone(other) if other else None), random.Random(0))
-                q.jail_until = q.hospital_until = 0
                 q.state = "alive"
+                if q.jail_until:
+                    q.release()     # the sentence ends: a long one leaves a criminal record (flags["record"])
+                q.jail_until = q.hospital_until = 0
                 st = o.fx.get("step")
                 if st:
                     nxt = q.next_step(st)
