@@ -419,3 +419,67 @@ def test_a_doctor_keeps_an_old_pet_alive():
             E.care(old, "heal", rng)
             visits += 1
     assert old.alive and visits >= 2
+
+
+def _yard(p: E.Pet, n: int) -> None:
+    """`n` quiet decisions behind bars (pigeon-watching in the yard: no jail, no free in the outcome)."""
+    rng = random.Random(7)
+    for _ in range(n):
+        p.resolve(E.EVENTS["jail_yard"], 0, None, rng)
+
+
+def test_a_sentence_is_served_in_decisions_and_does_not_eat_years():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 48}, None, random.Random(1))
+    assert p.jailed and p.jail_left() == 48 // E.JAIL_STEP
+    y0 = p.years
+    _yard(p, 48 // E.JAIL_STEP - 1)
+    assert p.jailed and p.jail_left() == 1
+    _yard(p, 1)
+    assert not p.jailed
+    assert p.years - y0 <= 48 / E.JAIL_STEP * E.JAIL_TIME + 1e-9   # the sentence years were charged at once
+
+
+def test_release_leaves_a_record_and_queues_the_release_scene():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 24}, None, random.Random(1))
+    assert [f[0] for f in p.followups] == [E.JAIL_START[0]]        # the first day: the court by video link
+    p.followups = []
+    _yard(p, 2)
+    assert not p.jailed and p.flags["record"] == 1 and p.meets(dict(flag="record"))
+    assert [f[0] for f in p.followups] == ["jail_out_gate"]
+    e, _ = p.pick_event([], random.Random(2))
+    assert e.id == "jail_out_gate"
+
+
+def test_a_night_in_a_cell_is_not_a_record():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 12}, None, random.Random(1))
+    _yard(p, 1)
+    assert not p.jailed and not p.flags.get("record") and not p.followups
+
+
+def test_a_minor_is_put_on_the_list_instead_of_jail():
+    p = _pet(1, "Мурчик", stage=2, years=15.0)
+    p.apply({"jail": 48}, None, random.Random(1))
+    assert not p.jailed and p.flags["oblik"] == 1 and not p.flags.get("jailed_times")
+
+
+def test_good_behaviour_shortens_the_sentence_and_extensions_are_not_new_convictions():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 48}, None, random.Random(1))
+    p.apply({"jail": -24}, None, random.Random(1))
+    assert p.jail_left() == 2
+    p.apply({"jail": 24}, None, random.Random(1))
+    assert p.jail_left() == 4 and p.flags["jailed_times"] == 1
+
+
+def test_cellmates_meet_only_each_other():
+    a, b, c = _pet(1, "Мурчик"), _pet(2, "Барсик"), _pet(3, "Рудик")
+    for p in (a, b):
+        p.apply({"jail": 96}, None, random.Random(1))
+        p.followups = []
+    rng = random.Random(3)
+    seen = {getattr(a.pick_event([a, b, c], rng)[1], "pid", None) for _ in range(40)}
+    assert c.pid not in seen and b.pid in seen
+    assert all(c.pick_event([a, b, c], rng)[1] is None for _ in range(20))

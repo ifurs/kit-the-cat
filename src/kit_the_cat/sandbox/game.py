@@ -48,6 +48,12 @@ def _where(p: "E.Pet") -> str:
     return "" if not p.alive else "⛓ за ґратами" if p.jailed else "🏥 у лікарні" if p.in_hospital else ""
 
 
+def _sentence(p: "E.Pet") -> str:
+    """What is left of the sentence for the pet card: «⛓ за ґратами ще ~2 пригоди» (each decision serves part of it)."""
+    n = p.jail_left()
+    return f"⛓ за ґратами ще ~{n} {E.plural(n, 'пригода', 'пригоди', 'пригод')}" if n and p.alive else ""
+
+
 def _unfit(p: "E.Pet") -> str:
     """Why this pet cannot fight now (battle.eligible said no)."""
     if not p.alive:
@@ -152,7 +158,8 @@ class Sandbox:
                     for k in E.casino_venues(p)],
             role=p.role_name() if p.role in E.ROLES else "", job=p.job_name() if p.job in JOBS else "",
             traits={E.TRAITS[t]: round(p.traits.get(t, 0), 1) for t in p.top_traits()},
-            skills={k: round(p.skills.get(k, 0)) for k in E.SKILLS}, jailed=p.jailed, pending=None,
+            skills={k: round(p.skills.get(k, 0)) for k in E.SKILLS}, jailed=p.jailed, jail_left=p.jail_left(),
+            jail=_sentence(p), pending=None,
             genes=sprites.describe(p.genome), dna=sprites.dna_code(p.genome), rarity=sprites.rarity(p.genome)[1],
             rank=B.rank(p), elo=int(p.flags.get("elo", 1000)),
             gen=p.gen, dynasty=p.dynasty, achievements=[p.ach_name(a) for a in p.achievements[-12:]], ach_total=len(p.achievements), heir=bool(p.heir), look=_look_key(p),
