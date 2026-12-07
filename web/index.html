@@ -501,16 +501,16 @@ function renderDock() {  // phones: the main action is always one thumb away
   const p = S.pet, el = $("#dock"), on = !!p && p.state === "alive";
   document.body.classList.toggle("has-dock", on);
   if (!on) { el.innerHTML = ""; return; }
-  const healthy = p.stats.health >= 90;
+  const sick = p.stats.health < 60;   // the doctor lives in «Ще…»; it comes to the dock only when the pet needs one
   el.innerHTML = `<button class="primary" id="dockGo">${p.pending ? "▶ Вирішити" : "▶ Пригода"}</button>
-    <button id="dockHeal" title="${healthy ? "Здоровий: лікар не потрібен" : "Лікувати"}" ${healthy ? "disabled" : ""}>Лікар</button><button id="dockPet" title="Розгорнути картку пета: речі, базар, дім, робота">Пет</button>`;
+    ${sick ? `<button id="dockHeal" title="Лікувати">🩺 Лікар</button>` : ""}<button id="dockPet" title="Розгорнути картку пета: речі, базар, дім, робота">Пет</button>`;
   const toView = () => $("#view").scrollIntoView({block: "end"});  // choices right above the dock
   $("#dockGo").onclick = async () => {
     if (tab !== "adv") { tab = "adv"; store.set("ks-tab", tab); battle = null; renderTabs(); }
     if (!S.pet.pending) { lastResult = null; await act("adventure"); }
     toView();
   };
-  $("#dockHeal").onclick = () => act("care", "heal");
+  if (sick) $("#dockHeal").onclick = () => act("care", "heal");
   $("#dockPet").onclick = () => { store.set("ks-fold", "0"); renderPet(); window.scrollTo(0, 0); };
 }
 const statsOpen = () => store.get("ks-stats") === "1";
@@ -526,7 +526,7 @@ function renderPet() {
   else {
     const tags = [`💰 ${p.money} ₴`, `рів. ${p.level}`, p.rarity, p.role, p.job].filter(Boolean).map(esc).join(" · ");
     let h = `<div class="pet-head"><canvas class="sprite${swapFlash()}" id="petCv" role="img" aria-label="${esc(p.name)}"></canvas>
-      <div><div class="name">${esc(p.name)}<span class="sex" title="${p.gender === "f" ? "дівчинка" : "хлопчик"}">${p.gender === "f" ? "♀" : "♂"}</span></div><div class="meta">${p.state === "egg" ? esc(p.stage) : `${esc(p.stage)} · ${p.years} р. · ${tags}`}</div>${p.swap ? `<div class="meta swap-label">${esc(p.swap)}</div>` : ""}</div></div>`;
+      <div><div class="name">${esc(p.name)}<span class="sex" title="${p.gender === "f" ? "дівчинка" : "хлопчик"}">${p.gender === "f" ? "♀" : "♂"}</span></div><div class="meta">${p.state === "egg" ? esc(p.stage) : `${esc(p.stage)} · ${p.years} р. · ${tags}`}</div>${p.swap ? `<div class="meta swap-label">${esc(p.swap)}</div>` : ""}${p.jail ? `<div class="meta jail-label" title="Кожна пригода за ґратами скорочує строк">${esc(p.jail)}</div>` : ""}</div></div>`;
     if (p.state === "egg") h += `<p class="muted">🎭 ${esc(p.persona.temper)} · мріє ${esc(p.persona.dream)}</p><button class="primary" id="hatch" style="width:100%">🐣 Вилупити</button>`;
     if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? " (від пари)" : ""}</button>
       <details style="margin-top:8px"><summary class="muted">або новий рід</summary>${speciesGrid}</details>`;
@@ -545,7 +545,7 @@ function renderPet() {
         <div class="meta">${esc(p.money_tier)}</div>
         <div class="life">${p.life.map(l => `<span class="stat" title="${esc(l.tier)}">${esc(l.name)} <b>${l.value}</b> <small>${esc(l.tier)}</small></span>`).join("")}</div>
         ${p.cast.length ? `<div class="life" title="Люди, з якими ${esc(p.name)} живе пліч-о-пліч: що ближчі стосунки, то частіше вони допомагають">${p.cast.map(c => `<span class="stat" title="${esc(c.who)}">${c.icon} ${esc(c.name)} <small>${c.state === "here" ? esc(c.word) : c.state === "away" ? "далеко" : "лише спогад"}</small></span>`).join("")}</div>` : ""}</div></div>
-        <div class="care"><button data-care="heal" title="${s.health >= 90 ? "Здоровий: лікар не потрібен" : "Лікувати"}" ${s.health >= 90 ? "disabled" : ""}>Лікар</button><button data-more="casino" title="${p.casino.length ? "Казино" : "Казино — лише для дорослих при грошах"}" ${p.casino.length ? "" : "disabled"}>Казино</button>
+        <div class="care"><button data-more="casino" title="${p.casino.length ? "Казино" : "Казино — лише для дорослих при грошах"}" ${p.casino.length ? "" : "disabled"}>Казино</button>
           <button data-more="menu" title="Речі, базар, дім, робота…">Ще…</button></div>
         <div id="more"></div></div>`;
     }
@@ -596,7 +596,7 @@ function renderMore() {
   const el = $("#more"); if (!el) return;
   if (!more) { el.innerHTML = ""; return; }
   const row = (l, r, btn, pic) => `<div class="row">${pic || ""}<span>${l}${r ? ` <small class="muted">${r}</small>` : ""}</span>${btn || ""}</div>`;
-  const opts = [["wardrobe", "👗 Речі"], ["shop", "🛒 Базар"], ["homes", "🏠 Дім"], ["jobs", "💼 Робота"], ["witch", "🔮 Ворожка"], ["dna", "🧬 Гени"], ["name", "✏️ Ім'я"]];
+  const opts = [["doctor", "🩺 Лікар"], ["wardrobe", "👗 Речі"], ["shop", "🛒 Базар"], ["homes", "🏠 Дім"], ["jobs", "💼 Робота"], ["witch", "🔮 Ворожка"], ["dna", "🧬 Гени"], ["name", "✏️ Ім'я"]];
   const head = more === "casino" ? "" : `<div class="seg">${opts.map(([k, n]) => `<button data-sec="${k}" class="${more === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
   let list = "";
   if (more === "casino") list = S.pet.casino.length ? S.pet.casino.map(v => `<div class="row"><span>${esc(v.name)} <small class="muted">${v.lo}–${v.hi} ₴</small></span>
@@ -608,6 +608,8 @@ function renderMore() {
   if (more === "jobs") list = (S.pet.job ? row("Зараз: " + esc(S.pet.job), esc(S.pet.income.replace(/^💼 [^·]*· /, "")), `<button data-quit>Звільнитися</button>`) : "") +
     `<p class="muted" style="margin:2px 0">Зарплата росте: +2% за кожен день стажу (до +60%).</p>` +
     (L.jobs.length ? L.jobs.map(j => row(esc(j.name), (j.range.length ? j.range[0] + "…" + j.range[1] : j.pay) + " ₴/день", `<button data-job="${j.id}">Спробувати</button>`)).join("") : `<p class="muted">Вакансій нема — підрости або вляпайся в історію.</p>`);
+  if (more === "doctor") list = `<p class="muted" style="margin:2px 0">Здоров'я само відновлюється повільно, а з роками дедалі повільніше. Хворий пет гірше проходить перевірки, занедбана хвороба може стати останньою.</p>` +
+    row(`❤️ Здоров'я ${Math.round(S.pet.stats.health)}`, S.pet.stats.health >= 90 ? "лікар не потрібен" : "візит +25 ❤️ · 150 ₴ дорослим", `<button data-care="heal" ${S.pet.stats.health >= 90 ? "disabled" : ""}>Лікуватися</button>`);
   if (more === "witch") list = `<p class="muted" style="margin:2px 0">Знімає надприродні ролі й повертає власне тіло. Злим не допомагає, доки не зроблять три добрі справи.${S.pet.penance ? ` Лишилося добрих справ: <b>${S.pet.penance}</b>.` : ""}</p>` +
     (S.pet.witch.length ? S.pet.witch.map(w => row(esc(w.name), w.price + " ₴" + (w.why ? " · " + esc(w.why) : ""), `<button data-witch="${w.id}">Попросити</button>`)).join("") : `<p class="muted">Зараз ворожці нема з чим працювати: ні ролі, ні чужого тіла.</p>`);
   if (more === "dna") list = `<p class="muted">🧬 ${esc(S.pet.dna)}</p>` + S.pet.genes.map(g => row(esc(g))).join("") +

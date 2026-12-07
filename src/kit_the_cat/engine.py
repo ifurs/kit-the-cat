@@ -21,7 +21,8 @@ from .grammar import CASES, GENDERS, inflect, pick
 from .content import events as event_content
 from .content.dsl import years as parse_years
 from .content.cast import BOND_MAX, BOND_MIN, CAST, bond_word
-from .content.dsl import AGE_MILESTONES, CAST_STATES, FINAL_SCENES, FIRST_CHILD, KNOWN_REQ, Choice, Event, Out, ch, ev, o
+from .content.dsl import (AGE_MILESTONES, CAST_STATES, FINAL_SCENES, FIRST_CHILD, JAIL_START, KNOWN_REQ, RELEASE_SCENES, Choice,
+                          Event, Out, ch, ev, o)
 from .content.economy import (BACKGROUND_PRICES, EDUCATION, FOOD, HOME_UPKEEP, ITEM_SKILL, ITEM_SKILL_CAP, JOBS,
                               MYSTERY_BOX, PENSION, POCKET, POTION, PRICES, ROLE_FOOD, WEALTH_TAX, WELFARE)
 from .content.series import SERIES
@@ -94,7 +95,13 @@ LEAN_OUT = 1.6           # weight × for outcomes that feed the pet's lean trait
 LOCK_REQ = ("skill", "has", "money")   # the only requirements a locked button may reveal; any other one stays hidden
 LOCK_MAX = 2             # locked buttons shown under one event (Pet.locked_why)
 LOCK_HINT = 1 / 3        # chance of the «🔒 З 🧠 40 тут був би ще один варіант» line after an event that showed locked buttons
-HEAL_PER_H = 0.3         # natural recovery per game hour (hospital: 3): damage from choices lasts
+HEAL_PER_H = 0.3         # natural recovery per game hour for a kid or a teen (hospital: 3)
+HEAL_BY_STAGE = {3: 0.3, 4: 0.12}   # × for grown-ups and the old: damage lasts for years, the doctor is worth the money
+AILMENT = {3: (0.25, 5, 10), 4: (0.6, 8, 16)}   # per game day by stage: (chance, min, max health lost) — from 40 years
+AILMENT_FATAL = 15       # an ailment can kill only a pet whose health is already this low (the «при смерті» warning comes at 30)
+AILMENT_FROM = 40        # years: before that nothing aches by itself
+AILMENTS = ["прихопило спину", "підскочив тиск", "занило коліно на погоду", "продуло на протязі", "серце нагадало про себе",
+            "зуб розболівся саме на вихідні", "поперек сказав «досить»"]
 HEAL_PRICE = 150         # 💊 a doctor's visit
 LETHAL_HIT = 30          # a choice kills (health → 0) only if it takes at least this much health at once
 DONE_ACH = "Мрія збулася"  # content/dreams.py gives it when a dream comes true
@@ -152,6 +159,10 @@ RETIRE_YEARS = 72        # a pet still at work retires by itself (the farewell e
 FINAL_YEARS = 2.0        # the closing scene (dsl.FINAL_SCENES) is scheduled this long before the lifespan ends
 CHILD_FIRST = 2.0        # years after the first child when the «our child grows» chain starts (dsl.FIRST_CHILD)
 AGELESS = {"cyborg"}     # roles that do not grow old (no old age, no pension)
+JAIL_STEP = 12           # game hours of a sentence each decision behind bars serves (24 h ≈ 2 adventures, 96 h ≈ 8)
+JAIL_TIME = 1 / 12       # years of life a decision behind bars costs at most: the sentence years were charged at once
+RECORD_HOURS = 24        # a stint this long leaves a criminal record (flags["record"]) and a release scene; less is a night in a cell
+ADULT_STAGE = 3          # younger pets are never jailed: a minor is put «на облік» instead (flags["oblik"])
 TAIL_MIN_YEARS = 12      # no random tail («податкова все бачила») under an event of a small kid
 KIND_TRAITS = ("love", "patriot")   # an outcome that grows one of these is a good deed
 PENANCE = 3              # good deeds the witch asks of an unkind pet before she helps (engine.witch)
@@ -748,6 +759,21 @@ class Pet:
     def in_hospital(self) -> bool:
         return self.hospital_until > now()
 
+    def jail_left(self) -> int:
+        """Decisions left until the sentence ends (each serves JAIL_STEP game hours); 0 when the pet is free."""
+        return math.ceil((self.jail_until - now()) / (JAIL_STEP * hour()) - 1e-9) if self.jailed else 0
+
+    def release(self) -> None:
+        """Out of jail. A stint of RECORD_HOURS or more leaves a criminal record (flags["record"]: convictions)
+        and queues the release scene (dsl.RELEASE_SCENES: the first whose req holds)."""
+        self.jail_until = 0.0
+        if self.flags.pop("_stint", 0) < RECORD_HOURS or not self.alive:
+            return
+        self.flags["record"] = self.flags.get("record", 0) + 1
+        fid = next((i for i in RELEASE_SCENES if i in EVENTS and self.meets(EVENTS[i].req, None)), "")
+        if fid and all(f[0] not in RELEASE_SCENES for f in self.followups):
+            self.followups = (self.followups + [[fid, self.years, 3.0]])[-8:]
+
     @property
     def rarity(self) -> tuple[int, str]:
         return sprites.rarity(self.genome)
@@ -1083,7 +1109,7 @@ class Pet:
             self.health -= 0.5 * h
         elif role != "zombie":
             self.health = min(100.0, self.health + HEAL_PER_H * h * (1.5 if role == "angel" else 1)
-                              * (0.5 if self.stage == 4 else 1) * (1.5 if self.mood > 70 else 1))
+                              * HEAL_BY_STAGE.get(self.stage, 1) * (1.5 if self.mood > 70 else 1))
         if self.health <= 0:
             self.die(self.g("не витримав", "не витримала") + " боргів і дзвінків колекторів" if broke
                      else self.g("згас", "згасла") + " від туги й самотності", rng)
@@ -1091,7 +1117,7 @@ class Pet:
         if not self._age_checks(rng):
             return
         if self.jail_until and at >= self.jail_until:
-            self.jail_until = 0.0
+            self.release()
             self.note("jail", f"🔓 {self.called()} {self.g('вийшов', 'вийшла')} на волю")
         if self.hospital_until and at >= self.hospital_until:
             self.hospital_until = 0.0
@@ -1102,7 +1128,7 @@ class Pet:
             self.flags.pop("_warned", None)
         if self.health < 30 and not self.flags.get("_dying"):
             self.flags["_dying"] = 1
-            self.note("hungry", f"❗ {self.called()} при смерті (здоров'я {self.health:.0f}). Лікування — у ⋯ меню.")
+            self.note("hungry", f"❗ {self.called()} при смерті (здоров'я {self.health:.0f}). Лікар — у меню «Ще…».")
         elif self.health > 50:
             self.flags.pop("_dying", None)
         d = game_day(at)
@@ -1196,7 +1222,9 @@ class Pet:
                 self._add(k, v)
             risk = j.get("risk")
             if risk and rng.random() < risk[1]:
-                self.jail_until = now() + 24 * hour()
+                fresh = not self.jailed
+                self.jail_until = max(self.jail_until, now()) + 24 * hour()
+                self.flags["_stint"] = (0 if fresh else self.flags.get("_stint", 0)) + 24
                 self.flags["jailed_times"] = self.flags.get("jailed_times", 0) + 1
                 self.note("jail", f"⛓ {self.called()} {self.g('спалився', 'спалилася')} на роботі ({self.job_name()}) і {self.g('сів', 'сіла')} на добу")
             if self.job_days == 30:
@@ -1209,6 +1237,17 @@ class Pet:
         self.note("money", f"💰 {why or 'без доходу'}" + "".join(f" + {w}" for w, _ in extra)
                   + f": {inc:+d} ₴, побут −{cost} ₴" + (f", податок −{tax} ₴" if tax else ""))
         self._life_daily(rng)
+        ail = AILMENT.get(self.stage)
+        if ail and self.years >= AILMENT_FROM and self.role not in UNDEAD | AGELESS and rng.random() < ail[0]:
+            hit = rng.randint(ail[1], ail[2])   # age: something aches; it does not kill by itself, it wears down
+            self.health = max(0.0 if self.health <= AILMENT_FATAL else 1.0, self.health - hit)   # only a neglected pet dies of it
+            self.flags["_ailing"] = 1
+            if self.health <= 0:
+                self.die(self.g("занедбав", "занедбала") + " здоров'я й до лікаря так і не " + self.g("дійшов", "дійшла"), rng)
+                return
+            self.note("life", f"🤒 {self.called()}: {rng.choice(AILMENTS)} (−{hit} ❤️)")
+        elif self.health > 80:
+            self.flags.pop("_ailing", None)
         # role passives
         role, r = self.role, ROLES.get(self.role)
         if role == "vampire":
@@ -1469,9 +1508,32 @@ class Pet:
                     self.home = v
                     notes.append(f"🏠 {bg_name(v)}")
             elif k == "jail":
+                if self.stage < ADULT_STAGE:   # minors are not jailed: the juvenile police put them on its list
+                    self.flags["oblik"] = self.flags.get("oblik", 0) + 1
+                    notes.append("🚨 на облік у ювенальній поліції")
+                    self.note("jail", f"🚨 {self.called_in('acc')} поставили на облік у ювенальній поліції. Батьки в курсі.")
+                    continue
+                inside = self.jailed
+                if v < 0:       # good behaviour, a lawyer, an angel: the sentence gets shorter
+                    if inside:
+                        self.jail_until += v * hour()
+                        notes.append(f"⛓ строк коротший на {-v} год.")
+                        if self.jail_until <= now():
+                            self.release()
+                            notes.append("🔓 на волі")
+                    continue
                 self.jail_until = max(self.jail_until, now()) + v * hour()
                 self.years += v / 48  # a sentence eats years of life (48 h behind bars ≈ a year)
+                self.flags["_stint"] = (self.flags.get("_stint", 0) if inside else 0) + v
+                if inside:      # more time on the same stint: not a new conviction
+                    notes.append(f"⛓ +{v} год. до строку")
+                    self.note("jail", f"⛓ {self.called_in('dat')} додали {v} год. до строку")
+                    continue
                 self.flags["jailed_times"] = self.flags.get("jailed_times", 0) + 1
+                if v >= RECORD_HOURS:   # the first day: a court by video link, a duty lawyer or the first night
+                    fid = JAIL_START[(self.flags["jailed_times"] - 1) % len(JAIL_START)]
+                    if fid in EVENTS and all(f[0] != fid for f in self.followups):
+                        self.followups = (self.followups + [[fid, self.years, 1.0]])[-8:]
                 notes.append(f"⛓ {v} год. за ґратами")
                 self.note("jail", f"⛓ {self.called()} {self.g('сів', 'сіла')} на {v} год.")
                 if self.flags["jailed_times"] >= 3:
@@ -1482,7 +1544,7 @@ class Pet:
                 notes.append(f"🏥 {v} год. у лікарні")
             elif k == "free":
                 if v and self.jail_until:
-                    self.jail_until = 0.0
+                    self.release()
                     notes.append("🔓 на волі")
             elif k == "achievement":
                 n = self.ach(v)
@@ -1904,7 +1966,7 @@ class Pet:
                 if self.years >= f[1] and self.eligible(e, None, fresh=False):
                     self.followups.remove(f)
                     return e, None
-        pool = [x for x in others if x.alive and x.pid != self.pid and x.stage >= 1 and not x.jailed]
+        pool = [x for x in others if x.alive and x.pid != self.pid and x.stage >= 1 and x.jailed == self.jailed]  # cellmates meet only each other
         twist = kind == "twist" or (not kind and self.flags.get("_twist"))
         other = None
         if kind in ("social", "date", "fight") and pool:
@@ -2151,9 +2213,18 @@ class Pet:
         if e.series:  # one more episode of a serial
             self.series_state(e.series)["ep"] += 1
         y0 = self.years
+        inside = self.jailed
         res.time = self.choice_time(e, c)
+        if inside:      # the sentence years were charged when it began: a day inside is not years of life
+            res.time = min(res.time, JAIL_TIME)
         self.years += res.time
         res.notes = self.apply(fx, other, rng)
+        if inside and self.jail_until:   # every decision serves part of the sentence
+            self.jail_until -= JAIL_STEP * hour()
+            if self.jail_until <= now():
+                self.release()
+                res.notes.append("🔓 строк скінчився: на волі")
+                self.note("jail", f"🔓 {self.called()} {self.g('відсидів', 'відсиділа')} своє й {self.g('вийшов', 'вийшла')} на волю")
         self.counters["dec_years"] = round(self.counters.get("dec_years", 0) + self.years - y0, 3)
         if self.tale:
             self.tale["path"].append(res.label)
@@ -3262,7 +3333,8 @@ def card(p: Pet, names: dict[str, str]) -> str:
     if p.achievements:
         lines.append(f"🏆 {len(p.achievements)}: " + ", ".join(_esc(p.ach_name(a)) for a in p.achievements[-3:]))
     if p.jailed:
-        lines.append(f"⛓ За ґратами ще {(p.jail_until - now()) / hour():.0f} год.")
+        n = p.jail_left()
+        lines.append(f"⛓ За ґратами ще ~{n} {plural(n, 'пригода', 'пригоди', 'пригод')} (≈ {(p.jail_until - now()) / hour():.0f} год.)")
     if p.in_hospital:
         lines.append(f"🏥 У лікарні ще {(p.hospital_until - now()) / hour():.0f} год.")
     if p.pending:

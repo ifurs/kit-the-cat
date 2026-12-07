@@ -361,3 +361,125 @@ def test_an_expelled_pet_has_no_graduation_and_no_university():
     p.flags["expelled"] = 1
     for eid in ("ms_graduation", "st_university_choice", "teen_uni"):
         assert not p.eligible(E.EVENTS[eid], None), eid
+
+
+# --- health ----------------------------------------------------------------------------------
+def _day(p, rng, days=1):
+    t = p.last_tick or E.now()
+    for _ in range(days):
+        t += 24 * E.hour()
+        p.tick(t, rng)
+
+
+def test_recovery_slows_with_age():
+    got = {}
+    for stage, years in ((2, 14.0), (3, 30.0), (4, 62.0)):
+        p = _pet(1, "Мурчик", stage, years)
+        p.lifespan, p.health, p.money, p.last_tick = 200, 40.0, 5000, E.now()
+        p.mood = 50
+        E_AIL, E.AILMENT = E.AILMENT, {}            # no aches: only the recovery
+        try:
+            _day(p, random.Random(1))
+        finally:
+            E.AILMENT = E_AIL
+        got[stage] = p.health - 40
+    assert got[2] > got[3] > got[4] > 0 and got[3] < got[2] * 0.5, got
+
+
+def test_age_brings_ailments_and_a_neglected_one_can_be_the_last():
+    young = _pet(1, "Мурчик", 3, 25.0)
+    young.lifespan, young.money, young.last_tick = 200, 5000, E.now()
+    _day(young, random.Random(1), 5)
+    assert young.health == 100 and not young.flags.get("_ailing")       # nothing aches before forty
+    old = _pet(2, "Дід", 4, 62.0)
+    old.lifespan, old.money, old.last_tick = 200, 5000, E.now()
+    rng = random.Random(1)
+    lows = []
+    for _ in range(40):
+        _day(old, rng)
+        lows.append(old.health)
+        if not old.alive:
+            break
+    assert min(lows) < 60 and any("🤒" in x[2] for x in old.log)
+    assert not old.alive and "до лікаря" in old.cause                     # nobody took it to the doctor
+    robot = _pet(3, "Робот", 3, 70.0)
+    robot.role, robot.lifespan, robot.money, robot.last_tick = "cyborg", 300, 5000, E.now()
+    _day(robot, random.Random(1), 20)
+    assert robot.health == 100
+
+
+def test_a_doctor_keeps_an_old_pet_alive():
+    old = _pet(1, "Дід", 4, 62.0)
+    old.lifespan, old.money, old.last_tick = 200, 50000, E.now()
+    rng = random.Random(1)
+    visits = 0
+    for _ in range(25):
+        _day(old, rng)
+        if old.alive and old.health < 40:
+            E.care(old, "heal", rng)
+            visits += 1
+    assert old.alive and visits >= 2
+
+
+def _yard(p: E.Pet, n: int) -> None:
+    """`n` quiet decisions behind bars (pigeon-watching in the yard: no jail, no free in the outcome)."""
+    rng = random.Random(7)
+    for _ in range(n):
+        p.resolve(E.EVENTS["jail_yard"], 0, None, rng)
+
+
+def test_a_sentence_is_served_in_decisions_and_does_not_eat_years():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 48}, None, random.Random(1))
+    assert p.jailed and p.jail_left() == 48 // E.JAIL_STEP
+    y0 = p.years
+    _yard(p, 48 // E.JAIL_STEP - 1)
+    assert p.jailed and p.jail_left() == 1
+    _yard(p, 1)
+    assert not p.jailed
+    assert p.years - y0 <= 48 / E.JAIL_STEP * E.JAIL_TIME + 1e-9   # the sentence years were charged at once
+
+
+def test_release_leaves_a_record_and_queues_the_release_scene():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 24}, None, random.Random(1))
+    assert [f[0] for f in p.followups] == [E.JAIL_START[0]]        # the first day: the court by video link
+    p.followups = []
+    _yard(p, 2)
+    assert not p.jailed and p.flags["record"] == 1 and p.meets(dict(flag="record"))
+    assert [f[0] for f in p.followups] == ["jail_out_gate"]
+    e, _ = p.pick_event([], random.Random(2))
+    assert e.id == "jail_out_gate"
+
+
+def test_a_night_in_a_cell_is_not_a_record():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 12}, None, random.Random(1))
+    _yard(p, 1)
+    assert not p.jailed and not p.flags.get("record") and not p.followups
+
+
+def test_a_minor_is_put_on_the_list_instead_of_jail():
+    p = _pet(1, "Мурчик", stage=2, years=15.0)
+    p.apply({"jail": 48}, None, random.Random(1))
+    assert not p.jailed and p.flags["oblik"] == 1 and not p.flags.get("jailed_times")
+
+
+def test_good_behaviour_shortens_the_sentence_and_extensions_are_not_new_convictions():
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 48}, None, random.Random(1))
+    p.apply({"jail": -24}, None, random.Random(1))
+    assert p.jail_left() == 2
+    p.apply({"jail": 24}, None, random.Random(1))
+    assert p.jail_left() == 4 and p.flags["jailed_times"] == 1
+
+
+def test_cellmates_meet_only_each_other():
+    a, b, c = _pet(1, "Мурчик"), _pet(2, "Барсик"), _pet(3, "Рудик")
+    for p in (a, b):
+        p.apply({"jail": 96}, None, random.Random(1))
+        p.followups = []
+    rng = random.Random(3)
+    seen = {getattr(a.pick_event([a, b, c], rng)[1], "pid", None) for _ in range(40)}
+    assert c.pid not in seen and b.pid in seen
+    assert all(c.pick_event([a, b, c], rng)[1] is None for _ in range(20))
