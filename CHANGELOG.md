@@ -6,8 +6,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 ## [Unreleased]
 
 ### Added
+- **Life in jail.** 29 new events as a short arc: the first day (a court by video link that freezes, a duty lawyer,
+  the first night — convictions take turns, `dsl.JAIL_START`), life inside (visiting day with the owner or the
+  partner, a smuggled phone, a choir and prison radio, bread chess, the workshop, a ПТУ diploma inside, an amnesty
+  rumour, a fake «юрист», a parcel check, a complaint to the ombudsman, the yard cat Вахта, a snorer, the cell's
+  «Директор», a vampire and an angel behind bars), Шрам's story across sentences (the cell → a bakery «Шрам і Булочка»
+  or the cell again), the release (who meets the pet at the gate, the first shawarma, a job interview with a record,
+  the old crew calling back) and two cellmate events for two jailed pets of one chat.
+- `Pet.jail_left()` (decisions left of a sentence) and `Pet.release()`; the sandbox and browser cards show
+  «⛓ за ґратами ще ~2 пригоди». New public names: `engine.JAIL_STEP`, `JAIL_TIME`, `RECORD_HOURS`, `ADULT_STAGE`,
+  `RELEASE_SCENES`, `JAIL_START` (a minor bump).
 - 10 пригод: прогалини «зварювальник» і «вчитель» (по 5 подій): вхід у професію, ворота для сусіда з трьома наслідками
   (дружня послуга, кіт-вартовий, зварка без маски) і диктант у 7-Б з трьома наслідками (`arcs_week_20261130.py`).
+
+### Changed
+- **A sentence is measured in decisions.** Each decision behind bars serves 12 game hours of it (24 h ≈ 2 adventures,
+  96 h ≈ 8) and costs at most a month of life: the sentence years are charged once, when it begins (before: a 24 h
+  sentence could take 12+ decisions and 4–6 extra years). The real-time expiry still works for pets left alone.
+  `jail=-12` shortens a sentence; more time on the same stint is not a new conviction.
+- A stint of 24 h or more leaves a criminal record (`flags["record"]`, read with `flag="record"`) and queues the
+  release scene (`dsl.RELEASE_SCENES`).
+- **Minors are never jailed**: a teen is put «на облік у ювенальній поліції» (`flags["oblik"]`) instead.
+- The crime line is reachable: a failed exchange-office heist now makes the pet «наш на районі» (crime 3) and the
+  old crew can call after a release, so `crime_boss` → `job_bandit` → `crime_retire` happen in simulated lives.
+- `job_taxi` and `job_farmer_debt` no longer mention a «дружина».
+- `scripts/event_coverage.py` walks the choices of jail events (it skipped them all before) and knows the record flag.
 
 ## [0.24.1] — 2026-11-28
 
