@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.25.0] — 2026-12-07
+
 ### Added
 - **Life in jail.** 29 new events as a short arc: the first day (a court by video link that freezes, a duty lawyer,
   the first night — convictions take turns, `dsl.JAIL_START`), life inside (visiting day with the owner or the
@@ -900,7 +902,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/ifurs/kit-the-cat/compare/v0.23.1...v0.23.2

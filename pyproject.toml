@@ -1,6 +1,6 @@
 [project]
 name = "kit-the-cat"
-version = "0.24.1"
+version = "0.25.0"
 description = "Kit the Cat: pet life-sim engine — genomes & pixel art, 313 life events, roles, battles"
 readme = "README.md"
 license = "MIT"
