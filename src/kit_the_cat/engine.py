@@ -159,7 +159,8 @@ RETIRE_YEARS = 72        # a pet still at work retires by itself (the farewell e
 FINAL_YEARS = 2.0        # the closing scene (dsl.FINAL_SCENES) is scheduled this long before the lifespan ends
 CHILD_FIRST = 2.0        # years after the first child when the «our child grows» chain starts (dsl.FIRST_CHILD)
 AGELESS = {"cyborg"}     # roles that do not grow old (no old age, no pension)
-JAIL_STEP = 12           # game hours of a sentence each decision behind bars serves (24 h ≈ 2 adventures, 96 h ≈ 8)
+JAIL_STEP = 12           # game hours of a sentence each decision behind bars serves, the wait since the previous one
+                         # included: an adventure that came 8 h later takes only 4 h more off (24 h ≈ 2 adventures, 96 h ≈ 8)
 JAIL_TIME = 1 / 12       # years of life a decision behind bars costs at most: the sentence years were charged at once
 RECORD_HOURS = 24        # a stint this long leaves a criminal record (flags["record"]) and a release scene; less is a night in a cell
 ADULT_STAGE = 3          # younger pets are never jailed: a minor is put «на облік» instead (flags["oblik"])
@@ -767,6 +768,7 @@ class Pet:
         """Out of jail. A stint of RECORD_HOURS or more leaves a criminal record (flags["record"]: convictions)
         and queues the release scene (dsl.RELEASE_SCENES: the first whose req holds)."""
         self.jail_until = 0.0
+        self.flags.pop("_jail_at", None)
         if self.flags.pop("_stint", 0) < RECORD_HOURS or not self.alive:
             return
         self.flags["record"] = self.flags.get("record", 0) + 1
@@ -1128,7 +1130,7 @@ class Pet:
             self.flags.pop("_warned", None)
         if self.health < 30 and not self.flags.get("_dying"):
             self.flags["_dying"] = 1
-            self.note("hungry", f"❗ {self.called()} при смерті (здоров'я {self.health:.0f}). Лікар — у меню «Ще…».")
+            self.note("hungry", f"❗ {self.called()} при смерті (здоров'я {self.health:.0f}). Потрібен лікар.")
         elif self.health > 50:
             self.flags.pop("_dying", None)
         d = game_day(at)
@@ -1225,6 +1227,8 @@ class Pet:
                 fresh = not self.jailed
                 self.jail_until = max(self.jail_until, now()) + 24 * hour()
                 self.flags["_stint"] = (0 if fresh else self.flags.get("_stint", 0)) + 24
+                if fresh:
+                    self.flags["_jail_at"] = now()
                 self.flags["jailed_times"] = self.flags.get("jailed_times", 0) + 1
                 self.note("jail", f"⛓ {self.called()} {self.g('спалився', 'спалилася')} на роботі ({self.job_name()}) і {self.g('сів', 'сіла')} на добу")
             if self.job_days == 30:
@@ -1530,6 +1534,7 @@ class Pet:
                     self.note("jail", f"⛓ {self.called_in('dat')} додали {v} год. до строку")
                     continue
                 self.flags["jailed_times"] = self.flags.get("jailed_times", 0) + 1
+                self.flags["_jail_at"] = now()   # the clock of the first decision behind bars starts here
                 if v >= RECORD_HOURS:   # the first day: a court by video link, a duty lawyer or the first night
                     fid = JAIL_START[(self.flags["jailed_times"] - 1) % len(JAIL_START)]
                     if fid in EVENTS and all(f[0] != fid for f in self.followups):
@@ -2092,12 +2097,12 @@ class Pet:
         return t
 
     def chance(self, c: Choice, items: bool = True) -> float | None:
-        """Success chance of a choice with a check (None without one): 0.5 + v/50 clamped to 0.2…0.95, where v is
+        """Success chance of a choice with a check (None without one): 0.5 + v/50 clamped to 0.2…0.9, where v is
         the sum of `_chance_terms`. `items=False` is what it would be without the worn items."""
         if not c.check:
             return None
         v = _plain_sum(x for _, x in self._chance_terms(c, items))
-        return max(0.2, min(0.95, 0.5 + v / 50))
+        return max(0.2, min(0.9, 0.5 + v / 50))
 
     def chance_parts(self, c: Choice) -> list[tuple[str, int]]:
         """What `chance` added up, as [(label, n)] for a tooltip: base skill, items, temperament, role, health/mood,
@@ -2219,8 +2224,10 @@ class Pet:
             res.time = min(res.time, JAIL_TIME)
         self.years += res.time
         res.notes = self.apply(fx, other, rng)
-        if inside and self.jail_until:   # every decision serves part of the sentence
-            self.jail_until -= JAIL_STEP * hour()
+        if inside and self.jail_until:   # every decision serves JAIL_STEP hours, the wait for it included
+            waited = now() - self.flags.get("_jail_at", now())
+            self.jail_until -= max(0.0, JAIL_STEP * hour() - waited)
+            self.flags["_jail_at"] = now()
             if self.jail_until <= now():
                 self.release()
                 res.notes.append("🔓 строк скінчився: на волі")

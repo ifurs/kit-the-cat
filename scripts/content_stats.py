@@ -29,7 +29,7 @@ def typical_chance(skill: str, diff: int, stage: int) -> float:
     sk, luck, level = TYPICAL[stage]
     scale = {1: 0.6, 2: 0.8}.get(stage, 1.0)
     v = sk + (luck * 0.15 if skill != "luck" else 0) + (level - 1) * 1.5 - diff * scale
-    return max(0.2, min(0.95, 0.5 + v / 50))
+    return max(0.2, min(0.9, 0.5 + v / 50))
 GAP = dict(species=4, job=2, role=3, stage=25, trait_auto=60)
 
 
