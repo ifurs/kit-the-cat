@@ -53,7 +53,7 @@ Effects (o(..., **fx)):
   edu="kpi"                            diploma
   home="palace"                        move (background)
   jail=48 | hospital=24                hours (outfit + background while there)
-                                       jail: each decision behind bars serves 12 h of it and costs at most a month
+                                       jail: each decision behind bars serves 12 h of it (waiting included) and costs at most a month
                                        of life; a stint of 24 h+ sets flags["record"] (read it with flag="record")
                                        and queues the release scene; a minor (stage < 3) is put «на облік» instead
                                        (flags["oblik"]); jail=-12 behind bars shortens the sentence by 12 h

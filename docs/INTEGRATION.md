@@ -40,7 +40,7 @@ Progress you can show (0.20):
   game day: «💰 Зарплата: +432 ₴ · побут −60 ₴ → 💰 {pet.money} ₴» and remember the shown `game_day` in the host.
 - `Pet.chance_parts(choice) -> [(label, n)]` — what the success chance adds up from (skill, items, temperament, role,
   health/mood, luck, level, «🎭 у своїй стихії», difficulty); the ints sum to the pre-clamp value `v` of
-  `chance = 0.5 + v/50` (clamped to 0.2…0.95). Good for a button tooltip; `chance(choice)` stays the number to show.
+  `chance = 0.5 + v/50` (clamped to 0.2…0.9). Good for a button tooltip; `chance(choice)` stays the number to show.
   `Pet.chance(choice, items=False)` is the chance without the worn items.
 - `Result.check = {skill, value, item, diff, parts}` (a skill check: skill 💪 `value` with `item` bonus against difficulty
   `diff`) and `Result.helped` (non-empty, and repeated in `Result.notes`, when the check passed only thanks to a worn item).
@@ -62,8 +62,9 @@ Progress you can show (0.20):
   `Pet.item_bonus(s)`); `engine.item_skill(item)` is one item's bonus. `battle.item_stats(item)` →
   `{"atk", "dfn", "skills"}` and `battle.item_label(item)` → «🗡️+6 · 💪+3» for a wardrobe or shop row. Every worn item also
   lifts the floor of «стиль» (`attr`) by 2.
-- **Jail (Unreleased).** A sentence is served in decisions: each `resolve` behind bars takes `engine.JAIL_STEP` (12)
-  game hours off `pet.jail_until` and costs at most `engine.JAIL_TIME` of life; the real-time expiry still works for
+- **Jail.** A sentence is served in decisions: each `resolve` behind bars serves `engine.JAIL_STEP` (12) game hours
+  of `pet.jail_until`, the wait since the previous decision included (`flags["_jail_at"]`: an adventure that came 8 h
+  later takes 4 h more off), and costs at most `engine.JAIL_TIME` of life; the real-time expiry still works for
   pets left alone. `Pet.jail_left() -> int` is how many decisions are left (0 when free): show «⛓ ще ~2 пригоди» on the
   card (`engine.card` and the sandbox view `pet.jail` already do). `Pet.release()` ends a sentence: a stint of
   `RECORD_HOURS` (24) or more sets `flags["record"]` (convictions) and queues the release scene (`dsl.RELEASE_SCENES`);

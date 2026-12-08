@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.25.1] — 2026-12-08
+
+### Changed
+- **No check is a sure thing.** The success chance of a check is capped at 90 % (before: 95 %). Old pets with high
+  skills hit the cap on more than half of their checks and passed 86 % of them; over a whole neighbourhood the share
+  of passed checks goes from 72 % to about 69 % (target 45–70 %). Hosts that show `Pet.chance` need no change.
+
+### Fixed
+- **A sentence shows the adventures it promises.** A decision behind bars served 12 h on top of the hours the pet
+  had already waited for it, so a 24 h sentence usually ended after one scene and most of the jail events never came
+  up. Now the wait counts as served time (`flags["_jail_at"]`): an adventure that came 8 h into the sentence takes
+  4 h more off, and a 24 h sentence holds its two adventures. How often pets go to jail is unchanged: that stays the
+  player's choice.
+- The «при смерті» note no longer points to the «Ще…» menu, which only the sandbox has: it says «Потрібен лікар».
+
 ## [0.25.0] — 2026-12-07
 
 ### Added
@@ -902,7 +917,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.25.1...HEAD
+[0.25.1]: https://github.com/ifurs/kit-the-cat/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...v0.24.0

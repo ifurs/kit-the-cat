@@ -440,6 +440,20 @@ def test_a_sentence_is_served_in_decisions_and_does_not_eat_years():
     assert p.years - y0 <= 48 / E.JAIL_STEP * E.JAIL_TIME + 1e-9   # the sentence years were charged at once
 
 
+def test_the_wait_for_an_adventure_counts_as_served_time(monkeypatch):
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 24}, None, random.Random(1))
+    t0 = E.now()
+    monkeypatch.setattr(E, "clock", lambda: t0 + 8 * E.hour())      # the adventure came 8 h into the sentence
+    _yard(p, 1)
+    assert p.jailed and abs((p.jail_until - E.now()) / E.hour() - 12) < 1e-6   # 8 h waited + 4 h more, not 8 + 12
+    assert p.jail_left() == 1                                       # the second adventure still happens behind bars
+    monkeypatch.setattr(E, "clock", lambda: t0 + 16 * E.hour())
+    assert p.jailed                                                 # (before: free at 12 h, with one adventure seen)
+    _yard(p, 1)
+    assert not p.jailed and "_jail_at" not in p.flags
+
+
 def test_release_leaves_a_record_and_queues_the_release_scene():
     p = _pet(1, "Мурчик")
     p.apply({"jail": 24}, None, random.Random(1))
