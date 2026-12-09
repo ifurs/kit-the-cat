@@ -50,6 +50,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - `Pet.jail_left()` (decisions left of a sentence) and `Pet.release()`; the sandbox and browser cards show
   «⛓ за ґратами ще ~2 пригоди». New public names: `engine.JAIL_STEP`, `JAIL_TIME`, `RECORD_HOURS`, `ADULT_STAGE`,
   `RELEASE_SCENES`, `JAIL_START` (a minor bump).
+- 10 пригод: прогалини «зварювальник» і «вчитель» (по 5 подій): вхід у професію, ворота для сусіда з трьома наслідками
+  (дружня послуга, кіт-вартовий, зварка без маски) і диктант у 7-Б з трьома наслідками (`arcs_week_20261130.py`).
 
 ### Changed
 - **A sentence is measured in decisions.** Each decision behind bars serves 12 game hours of it (24 h ≈ 2 adventures,
