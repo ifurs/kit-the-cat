@@ -40,6 +40,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 ## [0.25.0] — 2026-12-07
 
 ### Added
+- 11 пригод: арки про дитинство й дорогу — Миколай уночі проти 19 грудня (засідка, лист, тарілка), профогляд у дитячій
+  поліклініці та електричка на дачу з торговцями; 8 наслідків, що повертаються через роки.
 - **Life in jail.** 29 new events as a short arc: the first day (a court by video link that freezes, a duty lawyer,
   the first night — convictions take turns, `dsl.JAIL_START`), life inside (visiting day with the owner or the
   partner, a smuggled phone, a choir and prison radio, bread chess, the workshop, a ПТУ diploma inside, an amnesty
