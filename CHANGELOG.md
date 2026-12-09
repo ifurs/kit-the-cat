@@ -5,6 +5,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.25.2] — 2026-12-10
+
+### Changed
+- **The first screen is the egg, not the manual.** The rules no longer open by themselves on a first visit; they stay
+  behind «?» (sandbox and browser build).
+- **Neighbours move in by themselves.** Three neighbours appear when the first pet hatches, so «Сусіди» and «Арена» are
+  not empty for a single player; «Меню» → «Заселити ще 3 сусідів» adds more.
+- «Грати за» (several players on one device) moved from the header into «Меню»; on phones the game date sits under the
+  logo row.
+- Tap the line of an outcome («🤬+1 · 😊+10») to read it with names («🤬 токсичність +1 · 😊 настрій +10»).
+
+### Fixed
+- **Choices no longer hide under the bottom bar on phones.** The page scrolled to the choices before the scene was
+  painted, so the last one or two ended up under «Вирішити». It now follows the scene until it is drawn.
+- No «🎲 Пригода!» message over the header for an adventure the player has just asked for.
+- 320 px phones: the tab bar no longer makes the page 10 px wider than the screen.
+
 ## [0.25.1] — 2026-12-08
 
 ### Changed
@@ -917,7 +934,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.25.1...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.25.2...HEAD
+[0.25.2]: https://github.com/ifurs/kit-the-cat/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/ifurs/kit-the-cat/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...v0.24.1
