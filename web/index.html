@@ -310,6 +310,13 @@ a { color: var(--cyan); }
   html:has(body.has-dock) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   body.has-dock #toast { top: calc(8px + env(safe-area-inset-top)); bottom: auto; width: max-content; }  /* above the game, never over a button */
 }
+@media (max-width: 600px) {  /* phones: logo, «?» and «Меню» in one row; the game date goes under them */
+  header .clock { order: 9; flex-basis: 100%; font-size: 12px; margin-top: -4px; }
+}
+@media (max-width: 350px) {  /* 320 px phones: four equal columns are narrower than «Щоденник» */
+  .tabs { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 4px; }
+  .tabs button, .tabs button.on { font-size: 12.5px; padding-left: 12px; }
+}
 </style>
 
 <div id="loader" role="status" aria-live="polite"><div class="box">
@@ -322,15 +329,15 @@ a { color: var(--cyan); }
 <header>
   <h1>Kit the Cat</h1>
   <span class="clock muted" id="clock"></span>
-  <label for="as" class="muted aslbl">Грати за</label>
-  <select id="as" title="Грати за"></select>
   <button id="helpBtn" aria-label="Як грати" title="Як грати">?</button>
   <div class="menu">
     <button id="setBtn" aria-haspopup="true" title="Пісочниця">Меню</button>
     <div class="pop" id="setPop" hidden>
-      <button id="npcs">Заселити 3 сусідів</button>
-      <button id="world">Світова подія</button>
       <button id="music" aria-pressed="false">🎵 Музика: вимкнена</button>
+      <button id="npcs">Заселити ще 3 сусідів</button>
+      <button id="world">Світова подія</button>
+      <label for="as" class="muted" style="padding:2px;font-size:13px">Кілька гравців на одному пристрої: грати за</label>
+      <select id="as" title="Грати за"></select>
       <small class="muted" style="padding:2px">Гра зберігається лише в цьому браузері.</small>
       <button id="exportSave">💾 Зберегти сейв у файл</button>
       <button id="importSave">📂 Відновити з файлу</button>
@@ -479,7 +486,7 @@ async function act(action, x, extra = {}) {
     const r = await api("/api/do", {action, x, ...extra});
     if (r.result) { lastResult = r.result.error ? null : r.result; toast(r.result.error); if (lastResult && lastResult.swap) swapBust = Date.now(); }
     else if (r.battle) { if (r.battle.error) toast(r.battle.error); else if (r.battle.log) { battle = r.battle; if (battle.duel) battle.maxRounds = battle.rounds; } else if (r.battle.champion) toast("👑 " + r.battle.champion.name); }
-    else toast(r.message);
+    else if (action !== "adventure" || !/^🎲/.test(r.message || "")) toast(r.message);  // the scene itself is the answer to «Пригода»
     await refresh();
     if (!wide.matches && (r.result || r.battle) && !(r.result || r.battle).error) $("#tabs").scrollIntoView({block: "start"});
   } catch (e) { toast("Помилка: " + e.message); } finally { busy = false; }
@@ -504,7 +511,11 @@ function renderDock() {  // phones: the main action is always one thumb away
   const sick = p.stats.health < 60;   // the doctor lives in «Ще…»; it comes to the dock only when the pet needs one
   el.innerHTML = `<button class="primary" id="dockGo">${p.pending ? "▶ Вирішити" : "▶ Пригода"}</button>
     ${sick ? `<button id="dockHeal" title="Лікувати">🩺 Лікар</button>` : ""}<button id="dockPet" title="Розгорнути картку пета: речі, базар, дім, робота">Пет</button>`;
-  const toView = () => $("#view").scrollIntoView({block: "end"});  // choices right above the dock
+  const toView = () => {  // choices right above the dock; the scene paints later and makes the page taller, so follow it for a moment
+    const v = $("#view"), go = () => v.scrollIntoView({block: "end"});
+    go();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(go); ro.observe(v); setTimeout(() => ro.disconnect(), 1200); }
+  };
   $("#dockGo").onclick = async () => {
     if (tab !== "adv") { tab = "adv"; store.set("ks-tab", tab); battle = null; renderTabs(); }
     if (!S.pet.pending) { lastResult = null; await act("adventure"); }
@@ -522,7 +533,7 @@ function renderPet() {
   const speciesGrid = `<div class="seg sexpick" role="group" aria-label="Стать">${[["m", "♂ Хлопчик"], ["f", "♀ Дівчинка"]]
     .map(([g, n]) => `<button data-g="${g}" class="${adoptGender === g ? "on" : ""}" aria-pressed="${adoptGender === g}">${n}</button>`).join("")}</div>`
     + `<div class="species">${S.species.map(([id, e, n]) => `<button data-sp="${id}">${e}<br><small>${esc(n)}</small></button>`).join("")}</div>`;
-  if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати.</p>${speciesGrid}`;
+  if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати. Правила — за кнопкою «?» вгорі, але можна й без них.</p>${speciesGrid}`;
   else {
     const tags = [`💰 ${p.money} ₴`, `рів. ${p.level}`, p.rarity, p.role, p.job].filter(Boolean).map(esc).join(" · ");
     let h = `<div class="pet-head"><canvas class="sprite${swapFlash()}" id="petCv" role="img" aria-label="${esc(p.name)}"></canvas>
@@ -579,7 +590,12 @@ function renderPet() {
       cb.style.display = "none";
     } catch (e) { toast("Помилка: " + e.message); } finally { cb.disabled = false; }
   };
-  const hb = $("#hatch"); if (hb) hb.onclick = () => act("hatch");
+  const hb = $("#hatch"); if (hb) hb.onclick = async () => {
+    await act("hatch");
+    if (S.pet && S.pet.state === "alive" && !S.players.some(x => x.owner !== S.owner) && !store.get("ks-nb")) {  // a first pet gets neighbours: dates, rivals, the arena
+      store.set("ks-nb", "1"); await act("npcs", 3);
+    }
+  };
   renderMore();
   if (p) frames("pet_frames", S.owner).then(pk => draw($("#petCv"), pk, 6));
 }
@@ -644,13 +660,23 @@ function renderTabs() {
   ({adv: renderAdv, arena: renderArena, nb: renderNb, log: renderLog})[tab]();
 }
 
+const ICONS = {"🤬": "токсичність", "🎰": "азарт", "💀": "темрява", "🌙": "тусовки", "🇺🇦": "патріотизм", "🍔": "ненажерливість", "💖": "ніжність", "🔮": "містика",
+  "💪": "сила", "🧠": "розум", "😎": "харизма", "🍀": "удача", "🍖": "ситість", "😊": "настрій", "🧼": "чистота", "❤️": "здоров'я", "⚡": "енергія",
+  "📈": "популярність", "🕶": "авторитет", "🤝": "зв'язки", "📊": "фінграмотність", "✨": "привабливість"};
+function legend(notes) {  // «🤬+1 · 😊+10» → «🤬 токсичність +1 · 😊 настрій +10»; notes that already have words stay as they are
+  return notes.map(n => { const m = /^(\S+?)([+\-−]\d.*)$/.exec(n); return m && ICONS[m[1]] ? `${m[1]} ${ICONS[m[1]]} ${m[2]}` : n; }).join(" · ");
+}
+document.addEventListener("click", e => {
+  const n = e.target.closest(".notes[data-legend]"); if (!n) return;
+  const t = n.dataset.legend; n.dataset.legend = n.textContent; n.textContent = t;
+});
 function resultHtml(r) {
   if (!r) return "";
   const verdict = r.ok === null ? "" : (r.crit === "win" ? "🌟 Критичний успіх" : r.crit === "fail" ? "💥 Критичний провал" : r.ok ? "✅ Успіх" : "❌ Провал");
   const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null;
   const how = r.ok === null ? "" : ` <small class="muted" title="${esc(ck ? partsTip(ck.parts) : "")}">(🎲 ${r.roll} · шанс ${Math.round(r.chance * 100)}% → ${r.ok ? "вдалося" : "не вийшло"}${ck ? ` · ${SK[ck.skill]} ${SKN[ck.skill]} ${ck.value}${ck.item ? ` (річ +${ck.item})` : ""} проти складності ${ck.diff}` : ""})</small>`;
   return `<div class="result">${r.twist ? "🌀 <b>Сюжетний поворот!</b>\n" : ""}<b>${esc(r.label)}</b>${verdict ? ` — ${verdict}${how}` : ""}
-${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${notes.length ? `<div class="notes">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>`;
+${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>`;
 }
 const resultMood = r => r.died ? "" : r.ok === true ? "happy" : r.ok === false ? "sad" : "";  // the pet reacts to how it went
 function swapBanner() {  // a body swap is loud: the avatar changed, and the player must see why
@@ -898,7 +924,6 @@ async function refresh() {
   if (!$("#as").options.length) $("#as").innerHTML = Object.entries(L.humans).map(([id, n]) => `<option value="${id}">👤 ${esc(n)}</option>`).join("");
   $("#clock").textContent = `🕰 ${S.clock}`;
   renderPet(); renderTabs(); renderDock(); payToast();
-  if (!S.pet && !store.get("ks-intro") && !refresh.shown) { refresh.shown = 1; showHelp(); }  // first visit: explain once
 }
 function place(pop) {  // keep the dropdown inside the screen (on phones the header wraps and buttons move left)
   pop.style.left = ""; pop.style.right = "0";
