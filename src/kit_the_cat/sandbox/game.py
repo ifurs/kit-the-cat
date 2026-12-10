@@ -19,7 +19,7 @@ from .. import engine as E
 from .. import sprites
 from ..grammar import inflect
 from ..content.economy import FOOD, JOBS
-from ..storage import MemoryStore
+from ..storage import MemoryStore, life_summary
 
 SANDBOX = -777
 FIGHT_TTL, FIGHT_CAP = 600, 32   # an unfinished duel waits this long (s) / at most this many of them
@@ -163,7 +163,7 @@ class Sandbox:
             genes=sprites.describe(p.genome), dna=sprites.dna_code(p.genome), rarity=sprites.rarity(p.genome)[1],
             rank=B.rank(p), elo=int(p.flags.get("elo", 1000)),
             gen=p.gen, dynasty=p.dynasty, achievements=[p.ach_name(a) for a in p.achievements[-12:]], ach_total=len(p.achievements), heir=bool(p.heir), look=_look_key(p),
-            quests=_quests(p), ancestors=self._ancestors(owner), idle=_idle(p),
+            quests=_quests(p), ancestors=self._ancestors(owner), album=self.album(owner, p), idle=_idle(p),
             persona=dict(temper=p.temper_name(), dream=p.dream_text(), fear=p.persona.get("fear", "")), emoji=E.SPECIES_EMOJI.get(p.species, "🐾"),
             swap=p.swap_label(names), news=self.news.pop(owner, []),
             cast=p.cast_list(), perk=E.perk_text(p), goal_step=p.goal_step(), dream_done=bool(p.flags.get("dream_done")),
@@ -181,6 +181,7 @@ class Sandbox:
                 voice=p.inner_voice(e, other), twist=E.is_twist_event(e), mode=p.pending.get("mode", ""),
                 story=dict(title=p.fmt(e.story), step=len(p.tale.get("path", [])) + 1 if e.followup else 1) if e.story else None,
                 series=dict(title=E.SERIES[e.series]["title"], ep=p.series.get(e.series, {}).get("ep", 0) + 1) if e.series else None,
+                dream=int(e.id.rsplit("_", 1)[1]) if e.id.startswith("dr_") and e.id.rsplit("_", 1)[1].isdigit() else 0,
                 choices=[dict(i=i, label=p.button(e, i, other), chance=p.chance(c), skill=c.check[0] if c.check else "",
                               parts=p.chance_parts(c)) for i, c in p.options(e, other)],
                 locked=[dict(i=i, label=p.button(e, i, other), why=why) for i, why in p.locked_why(e, other)])
@@ -1012,6 +1013,26 @@ class Sandbox:
     async def tryon_png(self, owner: int, item: str = "", bg: str = "") -> bytes | None:
         look = await self.tryon(owner, item, bg)
         return await asyncio.to_thread(sprites.render_png, look) if look else None
+
+    def album(self, owner: int, p: "E.Pet | None" = None) -> dict:
+        """The family album: what this player has collected over all the lives of the dynasty (finished ones from the
+        graves, plus the pet that lives now). Counted, not scored: dreams come true, species, roles, achievements, records."""
+        lives = [r.get("life") or {} for r in self.db.graves if r["chat_id"] == SANDBOX and r["owner_id"] == owner]
+        if p and p.state != "dead" and p.state != "egg":
+            lives.append(life_summary(p.to_dict()))
+        lives = [x for x in lives if x]
+        dreams = {x["goal"] for x in lives if x.get("dream") and x.get("goal") in E.GOALS}
+        species = {x["species"] for x in lives if x.get("species") in E.SPECIES_EMOJI}
+        roles = {r for x in lives for r in x.get("roles", ()) if r in E.ROLES}
+        ach = {a for x in lives for a in x.get("ach", ())}
+        return dict(
+            lives=len(lives),
+            dreams=dict(got=len(dreams), of=len(E.GOALS), items=[dict(name=E.GOALS[g], done=g in dreams) for g in sorted(E.GOALS)]),
+            species=dict(got=len(species), of=len(E.SPECIES_EMOJI), items=[dict(name=f"{e} {E.species_name(k)}", done=k in species) for k, e in E.SPECIES_EMOJI.items()]),
+            roles=dict(got=len(roles), of=len(E.ROLES), items=[dict(name=v["name"], done=k in roles) for k, v in E.ROLES.items()]),
+            achievements=len(ach),
+            records=dict(years=max((x.get("years", 0) for x in lives), default=0), money=max((x.get("money", 0) for x in lives), default=0),
+                         adventures=max((x.get("adventures", 0) for x in lives), default=0)))
 
     def _ancestors(self, owner: int) -> list[dict]:
         rows = [r for r in self.db.graves if r["chat_id"] == SANDBOX and r["owner_id"] == owner]

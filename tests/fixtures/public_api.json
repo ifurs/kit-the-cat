@@ -240,6 +240,9 @@
   "DEBT_SOFT",
   "DONE_ACH",
   "DREAM_F",
+  "DREAM_FROM",
+  "DREAM_GRACE",
+  "DREAM_WAIT",
   "EDUCATION",
   "EGG_HOURS",
   "EPITAPHS",
@@ -847,7 +850,8 @@
   "stage"
  ],
  "storage": [
-  "MemoryStore"
+  "MemoryStore",
+  "life_summary"
  ],
  "storage.MemoryStore": [
   "chat_pets",

@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+### Added
+- **The family album.** «Щоденник» shows what the player has collected over all the lives of the dynasty: dreams come
+  true (of 12), species lived (of 7), supernatural roles (of 8), different achievements and the records (longest
+  life, most money, most adventures). `Sandbox.album(owner, pet)`; a grave keeps `life` (`storage.life_summary`).
+- **«📤 Поділитися карткою»** next to the life card on devices with a system share sheet.
+- A dream step is marked in the adventure («🌟 Крок до мрії · 2 з 3», `pending.dream` in the sandbox view), and the pet
+  card says how the dream moves on.
+
+### Changed
+- **Every life gets its dream.** The first step of the pet's dream is queued once the pet is 22 (`engine.DREAM_FROM`,
+  `DREAM_WAIT`, `DREAM_GRACE`) instead of coming only by chance: about half of the lives never saw it. Dreams come true
+  in 46–57 % of lives (before: 31–39 %; three seeds of 40 pets).
+- **Couples get further.** The proposal, the wedding and the talk about a child come up more often (weights 3, 6, 3):
+  a neighbourhood of 40 pets had no wedding and no child in 45 days, now 1–3 children and the «our child grows» chain.
+
 ## [0.25.2] — 2026-12-10
 
 ### Changed

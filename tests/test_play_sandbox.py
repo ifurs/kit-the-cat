@@ -198,6 +198,14 @@ async def test_dead_pet_has_life_summary(client):
     assert r.status == 200 and r.content_type == "image/png"
     assert (await r.read())[:8] == b"\x89PNG\r\n\x1a\n"
     assert (await client.get("/img/card/3.png")).status == 404  # nobody there
+    a = p["album"]                                              # the family album counts the finished life
+    assert a["lives"] == 1 and a["records"]["years"] == p["years"] and a["records"]["adventures"] > 0
+    assert [i["name"] for i in a["species"]["items"] if i["done"]] == ["🐷 Свинка"] and a["species"]["of"] == 7
+    assert a["dreams"]["of"] == len(E.GOALS) and a["roles"]["of"] == len(E.ROLES)
+    await do(client, "heir")
+    await do(client, "hatch")
+    a = (await state(client))["pet"]["album"]
+    assert a["lives"] == 2 and a["species"]["got"] >= 1         # the heir that lives now is in it too
 
 
 async def test_no_time_button_hatch_once_and_actions_move_time(client):

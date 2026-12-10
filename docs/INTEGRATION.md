@@ -62,6 +62,11 @@ Progress you can show (0.20):
   `Pet.item_bonus(s)`); `engine.item_skill(item)` is one item's bonus. `battle.item_stats(item)` →
   `{"atk", "dfn", "skills"}` and `battle.item_label(item)` → «🗡️+6 · 💪+3» for a wardrobe or shop row. Every worn item also
   lifts the floor of «стиль» (`attr`) by 2.
+- **Dream.** The first step of a pet's dream (`dr_<goal>_1`) is queued by `Pet.tick` once the pet is `engine.DREAM_FROM`
+  (22) and the step's `req` holds (`flags["_dream_q"]`); nothing to call. `Pet.goal_step()` is 0…3.
+- **Album.** `storage.life_summary(doc)` is what a finished life leaves behind (years, species, adventures, peak money,
+  goal, dream, achievements, roles); `MemoryStore` keeps it as `life` on a grave and `Sandbox.album(owner, pet)` counts
+  them. A host with its own storage may keep the same dict.
 - **Jail.** A sentence is served in decisions: each `resolve` behind bars serves `engine.JAIL_STEP` (12) game hours
   of `pet.jail_until`, the wait since the previous decision included (`flags["_jail_at"]`: an adventure that came 8 h
   later takes 4 h more off), and costs at most `engine.JAIL_TIME` of life; the real-time expiry still works for

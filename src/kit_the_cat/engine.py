@@ -157,6 +157,10 @@ TWIST_DAILY = 0.04       # chance per pet per game day to queue a twist event
 RESURRECT = 0.10         # dead → zombie
 RETIRE_YEARS = 72        # a pet still at work retires by itself (the farewell event `old_retire` comes from 60)
 FINAL_YEARS = 2.0        # the closing scene (dsl.FINAL_SCENES) is scheduled this long before the lifespan ends
+DREAM_FROM = 22.0        # from this age the first step of the pet's dream (dr_<goal>_1) is queued as soon as its req holds…
+DREAM_WAIT = 1.0         # …to come this many years later (before: only by chance, and about half of the lives never saw it;
+                         # at 14 it was pushed too early: teens failed the first steps and fewer dreams came true)
+DREAM_GRACE = 15.0       # …and it may wait this long for a free moment
 CHILD_FIRST = 2.0        # years after the first child when the «our child grows» chain starts (dsl.FIRST_CHILD)
 AGELESS = {"cyborg"}     # roles that do not grow old (no old age, no pension)
 JAIL_STEP = 12           # game hours of a sentence each decision behind bars serves, the wait since the previous one
@@ -1160,6 +1164,13 @@ class Pet:
                 self.flags["_ms"] = [*self.flags.get("_ms", ()), mid]
                 if not self.seen.get(mid):
                     self.followups = (self.followups + [[mid, self.years, wait]])[-8:]
+        goal = self.persona.get("goal", "") if self.persona else ""
+        first = EVENTS.get(f"dr_{goal}_1")
+        if first and not self.flags.get("_dream_q") and self.stage < 4 and not self.jailed and self.years >= DREAM_FROM and not self.flags.get(f"dr_{goal}") \
+                and self.meets(first.req, None):
+            self.flags["_dream_q"] = 1          # every life gets its chance: the first step of the dream comes for sure
+            if not self.seen.get(first.id):
+                self.followups = (self.followups + [[first.id, self.years + DREAM_WAIT, DREAM_GRACE]])[-8:]
         if self.job and self.years >= RETIRE_YEARS and not self.flags.get("retired") and self.role not in AGELESS:
             self.job, self.job_days = "", 0     # nobody answered the farewell party (old_retire): the pension comes anyway
             self.flags["retired"] = 1
