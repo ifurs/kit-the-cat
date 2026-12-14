@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+### Added
+- 10 пригод для старих петів: арки про смартфон від онуків, лавку біля під'їзду й північну ходьбу (7 наслідків, що повертаються через роки).
+
 ## [0.25.2] — 2026-12-10
 
 ### Changed
