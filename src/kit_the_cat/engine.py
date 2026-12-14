@@ -10,6 +10,7 @@ The clock is pluggable (engine.clock) so scripts/simulate.py can run 40 days in 
 """
 import inspect
 import math
+import re
 import random
 import time
 from dataclasses import dataclass, field
@@ -26,6 +27,7 @@ from .content.dsl import (AGE_MILESTONES, CAST_STATES, FINAL_SCENES, FIRST_CHILD
 from .content.economy import (BACKGROUND_PRICES, EDUCATION, FOOD, HOME_UPKEEP, ITEM_SKILL, ITEM_SKILL_CAP, JOBS,
                               MYSTERY_BOX, PENSION, POCKET, POTION, PRICES, ROLE_FOOD, WEALTH_TAX, WELFARE)
 from .content.series import SERIES
+from .content.scars import SCARS
 from .content.persona import (EPITAPHS, FEARS, FOOD_CASES, FOODS, GOALS, NAME_SUFFIX, NAMES, PERKS, QUIRKS, TEMPER_F,
                               short_name,
                               TEMPERAMENTS, food_in)
@@ -37,6 +39,19 @@ NOBODY = dict(gen="когось", dat="комусь", acc="когось", ins="�
 SPEED = 1.0          # >1 = game time runs faster (set from PET_SPEED)
 DAY = 86400
 clock = time.time    # replaced by the simulator
+
+
+ON_LIFE = None   # host hook: ON_LIFE(kind, pet) on "born" / "heir" (a new egg), "hatched", "died" (docs/INTEGRATION.md § Metrics)
+
+
+def life_hook(kind: str, p: "Pet") -> None:
+    """Tell the host about a moment of a life (metrics: how many reach the first death and start a second life).
+    A failing hook never breaks the game."""
+    if ON_LIFE is not None:
+        try:
+            ON_LIFE(kind, p)
+        except Exception:
+            pass
 
 
 def now() -> float:
@@ -161,6 +176,15 @@ DREAM_FROM = 22.0        # from this age the first step of the pet's dream (dr_<
 DREAM_WAIT = 1.0         # …to come this many years later (before: only by chance, and about half of the lives never saw it;
                          # at 14 it was pushed too early: teens failed the first steps and fewer dreams came true)
 DREAM_GRACE = 15.0       # …and it may wait this long for a free moment
+# how a life can end, for the family album: (name, how it happens — the hint for a kind not seen yet)
+DEATH_KINDS = {"old": ("🕯 Від старості", "дожити до кінця відміряного віку"),
+               "risk": ("🎲 Ризикована пригода", "сміливий вибір, коли здоров'я вже мало"),
+               "event": ("🌀 Раптово в пригоді", "деякі пригоди закінчуються несподівано"),
+               "ill": ("🤒 Занедбане здоров'я", "буває, коли після сорока не ходити до лікаря"),
+               "debt": ("📞 Борги", "глибокі борги й колектори"),
+               "sad": ("🌧 Туга", "довго жити без настрою")}
+SCAR_MAX = 3             # scars a life can get (content/scars.py), at most one per life phase
+SCAR_TITLE = 3           # …and this many give the life title «Життя пішло шкереберть»
 CHILD_FIRST = 2.0        # years after the first child when the «our child grows» chain starts (dsl.FIRST_CHILD)
 AGELESS = {"cyborg"}     # roles that do not grow old (no old age, no pension)
 JAIL_STEP = 12           # game hours of a sentence each decision behind bars serves, the wait since the previous one
@@ -607,6 +631,83 @@ def fx_note(k: str, v: float) -> str:
     return f"{icon}{'+' if v > 0 else ''}{round(v, 1):g}"
 
 
+NOTE_NAMES = {"hunger": "ситість", "mood": "настрій", "clean": "чистота", "health": "здоров'я", "energy": "енергія",
+              **SKILL_NAMES}
+# how much one point of a note weighs when the biggest changes of a decision are picked (key_changes); ₴ by /25
+NOTE_WEIGHT = {"health": 1.0, "mood": 0.5, "hunger": 0.3, "clean": 0.3, "energy": 0.3, **{k: 4.0 for k in SKILLS},
+               **{k: 3.0 for k in TRAITS}, **{k: 1.5 for k in LIFE}}
+KEY_WORDED = ("☠️", "🌟", "🥚", "⛓", "🩹", "📉", "💔", "🗞", "🕯", "🔥", "💼", "🎓", "🏠", "🎁", "💨", "🧬", "💸", "🏥", "🚨")
+KEY_MIN = 4.0            # a numeric change lighter than this is not «the biggest» (😊+5 is 2.5)
+
+
+def _note_key(icon: str) -> str:
+    """The stat key of a note's icon («❤️» → "health"), "" if it is not a number note."""
+    for k in (*STATS, *SKILLS):
+        if (STATS.get(k) or SKILLS.get(k)) == icon:
+            return k
+    for k, v in TRAITS.items():
+        if v.split()[0] == icon:
+            return k
+    for k, v in LIFE.items():
+        if v[0] == icon:
+            return k
+    return ""
+
+
+def key_changes(notes: list[str], n: int = 3) -> list[str]:
+    """The `n` biggest changes among the notes of a decision, named: worded notes that change a life first (a death,
+    a dream, an egg, jail, a scar, a job, a thing), then numbers by weight («❤️ здоров'я −20», «💰 +300 ₴»)."""
+    worded, nums = [], []
+    for x in notes:
+        if x.startswith(KEY_WORDED):
+            worded.append(x)
+            continue
+        m = re.match(r"^([+-]?\d+(?:\.\d+)?) ₴$", x)
+        if m:
+            v = float(m.group(1))
+            nums.append((abs(v) / 25, f"💰 {'+' if v > 0 else '−'}{abs(v):g} ₴"))
+            continue
+        m = re.match(r"^(\S+?)([+-]\d+(?:\.\d+)?)$", x)
+        k = _note_key(m.group(1)) if m else ""
+        if k:
+            v = float(m.group(2))
+            name = NOTE_NAMES.get(k) or (LIFE[k][1].lower() if k in LIFE else TRAITS[k].split(maxsplit=1)[1].lower())
+            nums.append((abs(v) * NOTE_WEIGHT.get(k, 1.0), f"{m.group(1)} {name} {'+' if v > 0 else '−'}{abs(v):g}"))
+    nums.sort(key=lambda t: -t[0])
+    return (worded + [t for w, t in nums if w >= KEY_MIN])[:n]
+
+
+# what a choice can cost at worst (Pet.stake): level 3 can end or scar a life, 2 hurts for long, 1 stings
+STAKE_ICONS = {"die": "⚰️", "scar": "🩹", "health": "❤️", "jail": "⛓", "lose_item": "💨", "money": "💸", "lifespan": "🕯",
+               "job": "🔥"}
+
+
+def out_stake(fx: dict) -> dict[str, int]:
+    """Stake of one outcome: {what: level 1..3}."""
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else 0  # noqa: E731
+    got: dict[str, int] = {}
+    if fx.get("die"):
+        got["die"] = 3
+    if fx.get("scar"):
+        got["scar"] = 3
+    h = num(fx.get("health", 0))
+    if h <= -8:
+        got["health"] = 3 if h <= -LETHAL_HIT else 2 if h <= -15 else 1
+    j = num(fx.get("jail", 0))
+    if j > 0:
+        got["jail"] = 2 if j >= RECORD_HOURS else 1
+    if fx.get("lose_item"):
+        got["lose_item"] = 2
+    m = num(fx.get("money", 0))
+    if m <= -300 or (num(fx.get("money_mult", 1)) < 1 and "money_mult" in fx):
+        got["money"] = 2 if m <= -1000 or "money_mult" in fx else 1
+    if num(fx.get("lifespan", 0)) < 0:
+        got["lifespan"] = 2
+    if fx.get("job") == "":
+        got["job"] = 1
+    return got
+
+
 @dataclass
 class Result:
     text: str
@@ -628,6 +729,7 @@ class Result:
     check: dict = field(default_factory=dict)   # a skill check: {skill, value, item, diff, parts}; empty without one
     helped: str = ""             # the check passed only thanks to a worn item: «🗡 Шабля — дуже до речі»
     hint: str = ""               # sometimes: «🔒 З 🧠 40 тут був би ще один варіант» (the event had a locked choice)
+    key: list = field(default_factory=list)     # the 2–3 biggest changes with their names: «❤️ здоров'я −20» (key_changes)
 
 
 def _plain_sum(xs) -> float:
@@ -1025,9 +1127,11 @@ class Pet:
         self.state, self.stage, self.hatched, self.last_tick, self.gday = "alive", 1, t, t, game_day(t)
         self.next_ev = t + (rng or random).uniform(1, 3) * hour()
         self.note("hatched", f"🐣 {self.g('Вилупився', 'Вилупилася')} {self.name} ({species_name(self.species, self.gender)})!")
+        life_hook("hatched", self)
 
-    def die(self, cause: str, rng: random.Random | None = None, natural: bool = False) -> bool:
-        """Returns True if the pet really died (quantum and zombie twists can cancel it)."""
+    def die(self, cause: str, rng: random.Random | None = None, natural: bool = False, kind: str = "") -> bool:
+        """Returns True if the pet really died (quantum and zombie twists can cancel it). `kind` (DEATH_KINDS) is kept
+        for the family album; left out, it is "old" for a natural death and "event" otherwise."""
         rng = rng or random.Random()
         if not self.alive:
             return False
@@ -1045,13 +1149,53 @@ class Pet:
             self.note("twist", f"🧟 СЮЖЕТНИЙ ПОВОРОТ! {self.called()} {cause}… а на третю ніч {self.g('виліз', 'вилізла')} з могили. Тепер це зомбі.")
             return False
         self.state, self.cause, self.died = "dead", cause, now()
+        self.flags["_death"] = kind if kind in DEATH_KINDS else "old" if natural else "event"
         if natural:
             self.counters["natural"] = 1
         self.epitaph = self.fmt(rng.choice(EPITAPHS))
         self.pending, self.tale = {}, {}
         self.jail_until = self.hospital_until = 0.0
+        life_hook("died", self)
         self.note("died", f"⚰️ {self.name} {cause}. {self.g('Прожив', 'Прожила')} {int(self.years)} {plural(int(self.years), 'рік', 'роки', 'років')}, рівень {self.level}.")
         return True
+
+    def scars(self) -> list[str]:
+        """The scars this life carries now (content/scars.py ids), oldest first."""
+        got = [(self.flags[f"scar_{k}"], k) for k in SCARS if self.flags.get(f"scar_{k}")]
+        return [k for _, k in sorted(got)]
+
+    def scar(self, sid: str, rng: random.Random | None = None) -> str:
+        """A lasting mark (content/scars.py): its one-off effect, a line in the life story and its follow-up later.
+        Capped: one per life phase, SCAR_MAX per life; a scar the pet already has is not given twice. Returns the note."""
+        s = SCARS.get(sid)
+        if not s or self.flags.get(f"scar_{sid}") or self.counters.get("scars", 0) >= SCAR_MAX \
+                or self.flags.get("_scar_ph") == self.phase():
+            return ""
+        self.flags[f"scar_{sid}"] = round(max(self.years, 0.01), 2)
+        self.flags["_scar_ph"] = self.phase()
+        self.counters["scars"] = self.counters.get("scars", 0) + 1
+        self.counters[f"scar_{sid}"] = 1        # ever had it (the album): the flag goes when the scar heals
+        self.apply(dict(s["fx"]), None, rng)
+        self.note("life", f"{s['name']}: {self.called()} {self.g('отримав', 'отримала')} рубець на все життя")
+        if s.get("fu") in EVENTS:
+            self.apply({"then": (s["fu"], s.get("after", "3y"))}, None, rng)
+        return s["name"]
+
+    def adopt(self, v, rng: random.Random | None = None) -> str:
+        """A child without a partner: an egg of any species (`True` = a random one) becomes the heir and counts as a
+        child. A biological heir already waiting stays the heir; the adopted one is then a brother or a sister."""
+        if self.stage < ROMANCE_MIN_STAGE["partner"]:
+            return ""
+        rng = rng or random.Random()
+        species = v if isinstance(v, str) and v in sprites.SPECIES else rng.choice(sprites.SPECIES)
+        if not self.heir:
+            self.heir = sprites.unique_genome(species, [], rng).to_dict()
+        self.children += 1
+        self.flags["adopted"] = self.flags.get("adopted", 0) + 1
+        if self.children == 1 and FIRST_CHILD in EVENTS:
+            self.followups = (self.followups + [[FIRST_CHILD, self.years + CHILD_FIRST, 6.0]])[-8:]
+        self.note("heir", f"🥚 {self.called()} {self.g('взяв', 'взяла')} у родину прийомне яйце {SPECIES_EMOJI.get(species, '🐾')}. Тепер є кому передати рід.")
+        return f"🥚 у родині прийомне яйце ({SPECIES_EMOJI.get(species, '🐾')})"
 
     def set_role(self, role: str) -> str | None:
         if role == self.role or (role and role not in ROLES):
@@ -1118,7 +1262,7 @@ class Pet:
                               * HEAL_BY_STAGE.get(self.stage, 1) * (1.5 if self.mood > 70 else 1))
         if self.health <= 0:
             self.die(self.g("не витримав", "не витримала") + " боргів і дзвінків колекторів" if broke
-                     else self.g("згас", "згасла") + " від туги й самотності", rng)
+                     else self.g("згас", "згасла") + " від туги й самотності", rng, kind="debt" if broke else "sad")
             return
         if not self._age_checks(rng):
             return
@@ -1258,7 +1402,7 @@ class Pet:
             self.health = max(0.0 if self.health <= AILMENT_FATAL else 1.0, self.health - hit)   # only a neglected pet dies of it
             self.flags["_ailing"] = 1
             if self.health <= 0:
-                self.die(self.g("занедбав", "занедбала") + " здоров'я й до лікаря так і не " + self.g("дійшов", "дійшла"), rng)
+                self.die(self.g("занедбав", "занедбала") + " здоров'я й до лікаря так і не " + self.g("дійшов", "дійшла"), rng, kind="ill")
                 return
             self.note("life", f"🤒 {self.called()}: {rng.choice(AILMENTS)} (−{hit} ❤️)")
         elif self.health > 80:
@@ -1571,6 +1715,14 @@ class Pet:
                     notes += self.apply(dict(flag={f"dr_{v}": 3, "dream_done": 1}, achievement="Мрія збулася", mood=30, xp=40),
                                         None, rng)
                     notes.append(f"🌟 Мрія збулася: {self.dream_text()}")
+            elif k == "scar":
+                n = self.scar(v, rng)
+                if n:
+                    notes.append(n)
+            elif k == "adopt":
+                n = self.adopt(v, rng)
+                if n:
+                    notes.append(n)
             elif k == "die":
                 if self.die(pick(v, self.gender), rng):
                     notes.append(f"☠️ {self.g('помер', 'померла')}")
@@ -2030,6 +2182,19 @@ class Pet:
             worst = max(worst, -m)
         return round(worst * (1 - self.life.get("fin", 0) / 300))
 
+    def stake(self, c: Choice) -> dict:
+        """What a choice puts at risk, read from its worst outcome: a failed check's outcomes (or the default
+        failure), or the outcomes of a choice that has several. A choice with one sure outcome is a price, not a
+        stake (level 0). {level: 0..3, icons: [...]} — icons, never numbers (hosts show «на кону ⛓💸»)."""
+        outs = (c.fail or [o("", mood=-6)]) if c.check else c.outs if len(c.outs) > 1 else []
+        got: dict[str, int] = {}
+        for x in outs:
+            for k, lv in out_stake(x.fx).items():
+                got[k] = max(got.get(k, 0), lv)
+        order = [k for k in STAKE_ICONS if got.get(k)]
+        order.sort(key=lambda k: -got[k])
+        return dict(level=max(got.values(), default=0), icons=[STAKE_ICONS[k] for k in order[:3]])
+
     def can_pay(self, c: Choice) -> bool:
         price = self.price(c)
         return price == 0 or self.money >= price
@@ -2164,6 +2329,9 @@ class Pet:
         opts = self.options(e, other)
         if not opts:
             return 0, "self"
+        safe = [(i, c) for i, c in opts if self.stake(c)["level"] < 3]
+        if safe:   # left alone, a pet never takes the choice that can end or scar its life: only the owner's tap can
+            opts = safe
         allowed = {i for i, _ in opts}
         if votes:
             tally: dict[int, int] = {}
@@ -2252,7 +2420,7 @@ class Pet:
             res.notes.insert(0, res.helped)
         if self.alive and self.health <= 0:
             if -fx.get("health", 0) >= LETHAL_HIT:  # only a really risky choice kills
-                self.die(f"{self.g('не пережив', 'не пережила')} пригоду «{res.label}»", rng)
+                self.die(f"{self.g('не пережив', 'не пережила')} пригоду «{res.label}»", rng, kind="risk")
             else:
                 self.health = 1.0
                 res.notes.append(f"❤️ ледь {self.g('живий', 'жива')}: ще один ризик — і кінець")
@@ -2318,6 +2486,7 @@ class Pet:
         if res.tail:
             line += f" 🌀 {res.tail}"
         self.note(kind, line)
+        res.key = key_changes(res.notes + res.tail_notes)
         return res
 
     def next_step(self, v) -> Event | None:
@@ -2488,6 +2657,7 @@ def new_pet(chat_id: int, owner_id: int, owner_name: str, species: str, others: 
     for k in ("money", *LIFE):
         p.counters[f"tier_{k}"] = p.tier(k)
     p.note("born", f"🥚 Знесено яйце: {p.name}" + (f", покоління {p.gen} ({p.dynasty})" if p.gen > 1 else ""))
+    life_hook("heir" if predecessor else "born", p)
     return p
 
 
@@ -3138,6 +3308,7 @@ def bar(v: float) -> str:
 
 # life summary titles: (test, title) — first match wins; trait titles are the fallback
 LIFE_TITLES = [
+    (lambda p, c: c.get("scars", 0) >= SCAR_TITLE, "Життя пішло шкереберть, але було {його|її} власним"),
     (lambda p, c: p.flags.get("dream_done"), "{Той, хто здійснив|Та, що здійснила} свою мрію"),
     (lambda p, c: p.role in ("vampire", "demon") and c.get("natural"), "Безсмертне зло, яке таки здолала старість"),
     (lambda p, c: c.get("dodged", 0) >= 2, "{Кіт|Кішка} Шредінгера: {помирав|помирала} частіше, ніж {обідав|обідала}"),
@@ -3200,6 +3371,8 @@ def life_summary(p: Pet, names: dict[str, str] | None = None) -> dict:
     roles = [p.role_name(k[5:]) for k in c if k.startswith("role_") and k[5:] in ROLES]
     if roles or p.flags.get("jailed_times"):
         facts.append(" · ".join(roles + ([f"⛓ відсидок: {p.flags['jailed_times']}"] if p.flags.get("jailed_times") else [])))
+    if p.scars():
+        facts.append("Рубці: " + " · ".join(SCARS[k]["name"] for k in p.scars()))
     peaks = [p.tier_name(k, c[f"tier_{k}"]) for k in LIFE if c.get(f"tier_{k}", 0) >= 2]
     if peaks:
         facts.append("Досяг: " + " · ".join(peaks))

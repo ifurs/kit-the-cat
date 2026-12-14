@@ -14,7 +14,7 @@ from kit_the_cat.sandbox.game import SANDBOX, Sandbox
 from kit_the_cat.storage import MemoryStore
 
 DB = MemoryStore()
-SB = Sandbox(DB)
+SB = Sandbox(DB, locks=True)
 _cache: OrderedDict = OrderedDict()
 
 
@@ -44,7 +44,33 @@ async def call(kind: str, owner: int, body: str = "{}") -> str:
 
 
 def dump() -> str:
-    return DB.dump()
+    """The save of the game being played now (the dynasty, or the life of the day while it is open)."""
+    return SB.db.dump()
+
+
+async def daily(date: str, saved: str = "") -> bool:
+    """Open the life of the day for `date` ("YYYY-MM-DD", the Kyiv date): its own store (the page keeps it under its
+    own key), so the dynasty is not touched. Returns True if a saved life of that day was restored."""
+    global SB
+    store = MemoryStore()
+    restored = bool(saved) and store.load(saved)
+    SB = Sandbox(store, daily=date)
+    await SB.init()
+    _cache.clear()
+    return restored
+
+
+async def dynasty() -> None:
+    """Back from the life of the day to the player's own game (its clock comes back with it)."""
+    global SB
+    SB = Sandbox(DB, locks=True)
+    await SB.init()
+    _cache.clear()
+
+
+def mode() -> str:
+    """"" for the dynasty, the date while the life of the day is open."""
+    return SB.daily
 
 
 MAX_SAVE = 5 * 1024 * 1024
@@ -71,7 +97,7 @@ async def restore(text: str) -> bool:
     except Exception:
         return False
     DB.load(text)
-    SB = Sandbox(DB)
+    SB = Sandbox(DB, locks=True)
     await SB.init()
     _cache.clear()
     return True

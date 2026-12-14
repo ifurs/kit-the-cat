@@ -144,6 +144,29 @@ graves, and remove their id from other pets' `rel`/`status`.
   event and owner server-side; never trust amounts or ids from a button.
 - Rate limits: `BUDGET` caps how many adventures a chat sees per day; DM adventures don't count against it.
 
+## Metrics (how many reach the first death and start a second life)
+
+The package sends nothing anywhere. A host that wants to measure sets one callback:
+
+```python
+from kit_the_cat import engine as E
+
+def on_life(kind: str, pet: E.Pet) -> None:   # kind: "born" | "heir" | "hatched" | "died"
+    ...                                        # never raise; errors are swallowed so the game goes on
+E.ON_LIFE = on_life
+```
+
+`born` is a new egg without a predecessor, `heir` an egg of the next generation (`new_pet(predecessor=…)`), `died` a
+real death (a quantum dodge or a zombie rising is not one). The metric of roadmap GG-8 is
+**second-life starts = owners with a `born`/`heir` after their first `died` ÷ owners with a first `died`**, read over
+a window (e.g. 7 days after the death). The browser sandbox keeps the same counts in its chat state
+(`metrics`: `born`, `died`, `heir`, `new_after_death` and the first time of each) in the player's own save.
+
+What the bot (koshenyat) would need, on its side: set `E.ON_LIFE` at start-up; write `(ts, chat_id, owner_id, gen,
+kind)` rows into its own SQLite (a `pet_events` table, no texts, no names); a weekly query: owners whose first `died`
+is older than the window, and how many of them have a later `born`/`heir`. Retention by user id falls under the bot's
+privacy rules (forgetting a user deletes their rows too).
+
 ## Upgrading
 
 Read [CHANGELOG.md](../CHANGELOG.md), bump the pin, run your test suite and a simulation. Pet documents are

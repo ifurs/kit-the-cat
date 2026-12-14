@@ -200,7 +200,8 @@ async def test_dead_pet_has_life_summary(client):
     assert (await client.get("/img/card/3.png")).status == 404  # nobody there
     a = p["album"]                                              # the family album counts the finished life
     assert a["lives"] == 1 and a["records"]["years"] == p["years"] and a["records"]["adventures"] > 0
-    assert [i["name"] for i in a["species"]["items"] if i["done"]] == ["🐷 Свинка"] and a["species"]["of"] == 7
+    done = [i["name"] for i in a["species"]["items"] if i["done"]]   # the species the life ended in (a twist may change it)
+    assert len(done) == 1 and done[0].startswith(p["emoji"]) and a["species"]["of"] == 7
     assert a["dreams"]["of"] == len(E.GOALS) and a["roles"]["of"] == len(E.ROLES)
     await do(client, "heir")
     await do(client, "hatch")
@@ -353,8 +354,10 @@ async def _png(c, url):
 
 
 async def test_result_screen_keeps_the_picture_of_the_adventure(client):
-    await _adult(client)
+    await do(client, "create", "cat")
+    await do(client, "hatch")
     assert (await _png(client, "/img/event/1.png"))[0] == 404  # no adventure yet
+    await do(client, "advance", 24 * 30, care=True)   # the autopilot may leave a story step pending: then it is shown
     await do(client, "adventure")
     assert (await _png(client, "/img/event/1.png")) == (200, b"\x89PNG")
     await do(client, "choose", None)

@@ -46,6 +46,7 @@ header h1 { font-size: 16px; margin: 0; margin-right: auto; }
 @media (pointer: coarse) {  /* fingers, not cursors: bigger tap targets */
   button, select { min-height: 40px; }
   .pop label { min-height: 40px; }
+  .who-head { min-height: 40px; align-items: center; }
   input[type=checkbox] { width: 20px; height: 20px; }
 }
 
@@ -101,6 +102,12 @@ main > * { min-width: 0; }
 .result { border-left: 3px solid var(--accent); padding: 8px 12px; margin-top: 12px; background: var(--chip); border-radius: 8px; white-space: pre-wrap; }
 .notes { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--muted); margin-top: 6px; white-space: normal; }
 .empty { text-align: center; padding: 26px 10px; }
+.key { font-weight: 600; margin-top: 6px; white-space: normal; }
+.stake { color: var(--bad); }
+.mine { margin: 4px 0 0; font-size: 13px; }
+.chapter { border: 2px solid var(--accent); padding: 8px 12px; margin: 12px 0; white-space: normal; }
+.chapter .ch-title { margin-bottom: 4px; }
+.lived { margin: 10px 0; font-size: 13.5px; } .lived summary { cursor: pointer; }
 .story-head { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
 .prev { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--line); padding: 4px 10px; margin-top: 10px; }
 .recap { margin: 4px 0 0; padding-left: 22px; font-size: 13.5px; white-space: normal; }
@@ -332,7 +339,7 @@ a { color: var(--cyan); }
     <h2 id="helpTitle">Як це працює</h2>
     <ol>
       <li><b>Заведи пета.</b> Обери стать і вид: з яйця вилупиться пет із власним характером і мрією.</li>
-      <li><b>Тисни «▶ Пригода».</b> З'явиться ситуація й 2–4 варіанти. Вирішуй або натисни «Хай вирішить пет»: пет вчинить за характером.</li>
+      <li><b>Тисни «▶ Пригода».</b> З'явиться ситуація й 2–4 варіанти. Вирішуй або натисни «Хай вирішить пет»: пет вчинить за характером. Важливі рішення (крок до мрії, «на кону» під кнопкою) — тільки твої, а «⏩ Прожити розділ» пропускає буденне до наступного важливого.</li>
       <li><b>Кожне рішення забирає частину життя</b> (скільки саме, гра не каже). Світ іде далі: зарплати, свята, сусіди. Одне життя — 150–200 пригод.</li>
       <li><b>Пет колись помирає</b>, але спадкоємець продовжує рід. Якщо здоров'я падає до нуля, це може статися раніше.</li>
     </ol>
@@ -379,6 +386,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let S, L, T, tab = store.get("ks-tab") || "adv", more = "", lastResult = null, battle = null, openNb = 0, busy = false;
+let lastLived = null;  // «⏩ Прожити розділ»: the adventures the pet lived by itself
 let swapNews = [], swapBust = 0;  // body swap: notices from a neighbour / the autopilot; bust = reload the avatar now
 const me = () => +($("#as").value || 1);
 const SK = {str: "💪", int: "🧠", cha: "😎", luck: "🍀"}, SKN = {str: "сила", int: "розум", cha: "харизма", luck: "удача"};
@@ -398,6 +406,7 @@ async function act(action, x, extra = {}) {
   if (busy) return; busy = true; swapNews = [];
   try {
     const r = await api("/api/do", {action, x, ...extra});
+    lastLived = r.lived || null;
     if (r.result) { lastResult = r.result.error ? null : r.result; toast(r.result.error); if (lastResult && lastResult.swap) swapBust = Date.now(); }
     else if (r.battle) { if (r.battle.error) toast(r.battle.error); else if (r.battle.log) { battle = r.battle; if (battle.duel) battle.maxRounds = battle.rounds; } else if (r.battle.champion) toast("👑 " + r.battle.champion.name); }
     else if (action !== "adventure" || !/^🎲/.test(r.message || "")) toast(r.message);  // the scene itself is the answer to «Пригода»
@@ -593,7 +602,17 @@ function resultHtml(r) {
   const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null;
   const how = r.ok === null ? "" : ` <small class="muted" title="${esc(ck ? partsTip(ck.parts) : "")}">(🎲 ${r.roll} · шанс ${Math.round(r.chance * 100)}% → ${r.ok ? "вдалося" : "не вийшло"}${ck ? ` · ${SK[ck.skill]} ${SKN[ck.skill]} ${ck.value}${ck.item ? ` (річ +${ck.item})` : ""} проти складності ${ck.diff}` : ""})</small>`;
   return `<div class="result">${r.twist ? "🌀 <b>Сюжетний поворот!</b>\n" : ""}<b>${esc(r.label)}</b>${verdict ? ` — ${verdict}${how}` : ""}
-${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>`;
+${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
+}
+function chapterHtml(c) {  // a phase of life has ended: what it amounted to
+  if (!c) return "";
+  return `<div class="chapter" role="status"><div class="ch-title">📖 Розділ завершено: <b>${esc(c.title)}</b> · ${esc(c.years)} р.</div>
+    ${c.lines.map(x => `<div class="q">${esc(x)}</div>`).join("")}${c.best.length ? `<ul class="obit-story">${c.best.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${c.waiting ? `<div class="muted">⏳ Наслідків попереду: ${c.waiting}</div>` : ""}<div class="muted">Далі: <b>${esc(c.next)}</b></div></div>`;
+}
+function livedHtml() {  // what the pet lived through by itself
+  if (!lastLived || !lastLived.length) return "";
+  return `<details class="lived"><summary>⏩ Прожито на автоматі: ${lastLived.length}</summary><ol class="recap">${lastLived.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>`;
 }
 const resultMood = r => r.died ? "" : r.ok === true ? "happy" : r.ok === false ? "sad" : "";  // the pet reacts to how it went
 function swapBanner() {  // a body swap is loud: the avatar changed, and the player must see why
@@ -621,14 +640,15 @@ function renderAdv() {
       ${ev.story && lastResult && lastResult.next === ev.id ? `<div class="prev">«${esc(lastResult.label)}» — ${esc(lastResult.text)}</div>` : ""}
       <p>${ev.twist ? "🌀 " : ""}${ev.other ? `👥 <b>${esc(ev.other)}</b> · ` : ""}${esc(ev.text)}</p>
       ${ev.voice ? `<p class="voice" title="Голос характеру">🎭 <b>${esc(p.persona.temper)}</b>: «${esc(ev.voice)}»</p>` : ""}
-      <div class="choices">${ev.choices.map(c => `<button data-ch="${c.i}"${c.chance != null ? ` title="${esc(partsTip(c.parts))}"` : ""}><span>${esc(c.label)}</span>${c.chance != null ? `<small class="muted">${SK[c.skill] || ""} ${Math.round(c.chance * 100)}%</small>` : ""}</button>`).join("")}${(ev.locked || []).map(c => `<button class="ghost" disabled title="${esc(c.why)}"><span>🔒 ${esc(c.label)}</span><small class="muted">${esc(c.why)}</small></button>`).join("")}
-        <button data-ch="auto" class="ghost muted">Хай вирішить пет</button></div></div>`;
+      <div class="choices">${ev.choices.map(c => `<button data-ch="${c.i}"${c.chance != null ? ` title="${esc(partsTip(c.parts))}"` : ""}><span>${esc(c.label)}</span>${c.chance != null ? `<small class="muted">${SK[c.skill] || ""} ${Math.round(c.chance * 100)}%</small>` : ""}${c.stake && c.stake.level >= 2 ? `<small class="stake" title="Що можна втратити">на кону ${esc(c.stake.icons.join(""))}</small>` : ""}</button>`).join("")}${(ev.locked || []).map(c => `<button class="ghost" disabled title="${esc(c.why)}"><span>🔒 ${esc(c.label)}</span><small class="muted">${esc(c.why)}</small></button>`).join("")}
+        ${ev.auto === false ? `<p class="muted mine">✋ Це рішення — тільки твоє</p>` : `<button data-ch="auto" class="ghost muted">Хай вирішить пет</button>`}</div></div>`;
     el.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => act("choose", b.dataset.ch === "auto" ? null : +b.dataset.ch));
     return;
   }
   const scene = lastResult ? `<img class="event-img" src="/img/event/${S.owner}.png?mood=${resultMood(lastResult)}&t=${Date.now()}" alt="">` : "";
-  el.innerHTML = `${scene}${swapBanner()}${resultHtml(lastResult) || `<div class="dialog"><p>${esc(p.idle)}</p></div>`}<div class="empty"><button class="primary" id="go">▶ Нова пригода</button></div>`;
+  el.innerHTML = `${scene}${swapBanner()}${livedHtml()}${resultHtml(lastResult) || `<div class="dialog"><p>${esc(p.idle)}</p></div>`}<div class="empty"><button class="primary" id="go">▶ Нова пригода</button></div><div class="empty go-chapter"><button class="ghost" id="goChapter" title="Пет живе сам до важливого рішення або до кінця розділу">⏩ Прожити розділ</button></div>`;
   $("#go").onclick = () => { lastResult = null; act("adventure"); };
+  $("#goChapter").onclick = () => { lastResult = null; act("chapter"); };
 }
 
 const roundName = n => n === 1 ? "Фінал" : n === 2 ? "Півфінал" : n === 4 ? "Чвертьфінал" : `1/${n}`;
@@ -815,10 +835,12 @@ function renderLog() {
 }
 function albumHtml(p) {  // what the player has collected over all the lives of the dynasty
   const a = p && p.album; if (!a || !a.lives) return "";
-  const part = (icon, title, x) => `<details class="alb"><summary>${icon} ${title} <b>${x.got}/${x.of}</b></summary><div class="chips">${x.items.map(i => `<span class="${i.done ? "" : "muted"}">${i.done ? "✅" : "▫️"} ${esc(i.name)}</span>`).join("")}</div></details>`;
+  const part = (icon, title, x) => x ? `<details class="alb"><summary>${icon} ${title} <b>${x.got}/${x.of}</b></summary><div class="chips">${x.items.map(i => `<span class="${i.done ? "" : "muted"}"${i.hint ? ` title="${esc(i.hint)}"` : ""}>${i.done ? "✅" : "▫️"} ${esc(i.name)}${i.hint ? ` <small>· ${esc(i.hint)}</small>` : ""}</span>`).join("")}</div></details>` : "";
   const r = a.records;
   return `<div class="legacy album"><h3>📒 Альбом роду · життів: ${a.lives}</h3>
     ${part("🌟", "Мрії, що збулися", a.dreams)}${part("🐾", "Ким довелося побути", a.species)}${part("🌀", "Перевтілення", a.roles)}
+    ${part("📖", "Фінали", a.finals)}${part("⚰️", "Як закінчувалися життя", a.deaths)}${part("🩹", "Рубці", a.scars)}
+    ${(a.unseen || []).length ? `<div class="q">🔭 <b>Чого ще не бачив рід:</b></div><ul class="obit-story">${a.unseen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     <div class="q">🏆 Різних досягнень: <b>${a.achievements}</b></div>
     <div class="q">📅 Найдовше життя: <b>${r.years} р.</b> · 💰 найбільше грошей: <b>${r.money.toLocaleString("uk")} ₴</b> · 🎲 найбільше пригод: <b>${r.adventures}</b></div></div>`;
 }

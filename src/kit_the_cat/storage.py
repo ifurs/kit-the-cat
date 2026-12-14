@@ -6,6 +6,8 @@ server can keep it in a file. The Telegram bot uses its own SQLite storage with 
 import json
 import time
 
+from .content.dsl import FINAL_SCENES
+
 _LOG_CAP = 4000
 
 
@@ -15,11 +17,14 @@ def _copy(d):
 
 def life_summary(d: dict) -> dict:
     """What a finished life leaves in the family album (sandbox.game.Sandbox.album), from a pet document."""
-    counters, flags = d.get("counters") or {}, d.get("flags") or {}
+    counters, flags, seen = d.get("counters") or {}, d.get("flags") or {}, d.get("seen") or {}
     return dict(years=int(d.get("years") or 0), species=(d.get("genes") or {}).get("species", ""),
                 adventures=int(d.get("events_done") or 0), money=int(counters.get("money_max", d.get("money") or 0)),
                 goal=(d.get("persona") or {}).get("goal", ""), dream=bool(flags.get("dream_done")),
-                ach=list(d.get("achievements") or []), roles=sorted(k[5:] for k in counters if k.startswith("role_")))
+                ach=list(d.get("achievements") or []), roles=sorted(k[5:] for k in counters if k.startswith("role_")),
+                final=next((i for i in FINAL_SCENES if seen.get(i)), ""), death=flags.get("_death", ""),
+                scars=sorted(k[5:] for k in counters if k.startswith("scar_")), kids=int(d.get("children") or 0),
+                adopted=int(flags.get("adopted") or 0), daily=flags.get("daily", ""))
 
 
 class MemoryStore:

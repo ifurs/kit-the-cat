@@ -42,6 +42,7 @@ header h1 { font-size: 16px; margin: 0; margin-right: auto; }
 @media (pointer: coarse) {  /* fingers, not cursors: bigger tap targets */
   button, select { min-height: 40px; }
   .pop label { min-height: 40px; }
+  .who-head { min-height: 40px; align-items: center; }
   input[type=checkbox] { width: 20px; height: 20px; }
 }
 
@@ -97,6 +98,13 @@ main > * { min-width: 0; }
 .result { border-left: 3px solid var(--accent); padding: 8px 12px; margin-top: 12px; background: var(--chip); border-radius: 8px; white-space: pre-wrap; }
 .notes { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--muted); margin-top: 6px; white-space: normal; }
 .empty { text-align: center; padding: 26px 10px; }
+.banner.daily { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.key { font-weight: 600; margin-top: 6px; white-space: normal; }
+.stake { color: var(--bad); }
+.mine { margin: 4px 0 0; font-size: 13px; }
+.chapter { border: 2px solid var(--accent); padding: 8px 12px; margin: 12px 0; white-space: normal; }
+.chapter .ch-title { margin-bottom: 4px; }
+.lived { margin: 10px 0; font-size: 13.5px; } .lived summary { cursor: pointer; }
 .story-head { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
 .prev { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--line); padding: 4px 10px; margin-top: 10px; }
 .recap { margin: 4px 0 0; padding-left: 22px; font-size: 13.5px; white-space: normal; }
@@ -335,6 +343,7 @@ a { color: var(--cyan); }
     <button id="setBtn" aria-haspopup="true" title="Пісочниця">Меню</button>
     <div class="pop" id="setPop" hidden>
       <button id="music" aria-pressed="false">🎵 Музика: вимкнена</button>
+      <button id="dailyBtn">🌅 Життя дня</button>
       <button id="npcs">Заселити ще 3 сусідів</button>
       <button id="world">Світова подія</button>
       <label for="as" class="muted" style="padding:2px;font-size:13px">Кілька гравців на одному пристрої: грати за</label>
@@ -356,7 +365,8 @@ a { color: var(--cyan); }
     <h2 id="helpTitle">Як це працює</h2>
     <ol>
       <li><b>Заведи пета.</b> Обери стать і вид: з яйця вилупиться пет із власним характером і мрією.</li>
-      <li><b>Тисни «▶ Пригода».</b> З'явиться ситуація й 2–4 варіанти. Вирішуй або натисни «Хай вирішить пет»: пет вчинить за характером.</li>
+      <li><b>Тисни «▶ Пригода».</b> З'явиться ситуація й 2–4 варіанти. Вирішуй або натисни «Хай вирішить пет»: пет вчинить за характером. Важливі рішення (крок до мрії, «на кону» під кнопкою) — тільки твої, а «⏩ Прожити розділ» пропускає буденне до наступного важливого.</li>
+      <li><b>🌅 Життя дня</b> (у «Меню») — однакове для всіх яйце на сьогодні: проживи й порівняй зірки з друзями.</li>
       <li><b>Кожне рішення забирає частину життя</b> (скільки саме, гра не каже). Світ іде далі: зарплати, свята, сусіди. Одне життя — 150–200 пригод.</li>
       <li><b>Пет колись помирає</b>, але спадкоємець продовжує рід. Якщо здоров'я падає до нуля, це може статися раніше.</li>
     </ol>
@@ -409,6 +419,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let S, L, T, tab = store.get("ks-tab") || "adv", more = "", lastResult = null, battle = null, openNb = 0, busy = false;
+let lastLived = null;  // «⏩ Прожити розділ»: the adventures the pet lived by itself
 let swapNews = [], swapBust = 0;  // body swap: notices from a neighbour / the autopilot; bust = reload the avatar now
 const me = () => +($("#as").value || 1);
 const SK = {str: "💪", int: "🧠", cha: "😎", luck: "🍀"}, SKN = {str: "сила", int: "розум", cha: "харизма", luck: "удача"};
@@ -425,8 +436,32 @@ function serial(fn) { const run = queue.then(fn, fn); queue = run.catch(() => {}
 async function pyCall(kind, body) {
   return serial(async () => JSON.parse(await bridge.call(kind, me(), body ? JSON.stringify(body) : "{}")));
 }
+let dailyDate = "";  // the life of the day while it is open: its own save, the dynasty waits under SAVE_KEY
+const DAILY_KEY = d => "kit-daily-" + d;
+const kyivDate = () => new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Kyiv"}).format(new Date());
 function save() {
-  try { localStorage.setItem(SAVE_KEY, bridge.dump()); } catch { /* private mode or quota: the game still works this session */ }
+  try { localStorage.setItem(dailyDate ? DAILY_KEY(dailyDate) : SAVE_KEY, bridge.dump()); } catch { /* private mode or quota: the game still works this session */ }
+}
+async function toggleDaily() {  // the same life for everybody today ↔ the player's own dynasty
+  if (busy) return; busy = true;
+  try {
+    save();
+    if (!dailyDate) {
+      const d = kyivDate();
+      let saved = "";
+      try {
+        saved = localStorage.getItem(DAILY_KEY(d)) || "";
+        for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith("kit-daily-") && k !== DAILY_KEY(d)) localStorage.removeItem(k); }
+      } catch { saved = ""; }
+      await serial(() => bridge.daily(d, saved));
+      dailyDate = d;
+    } else {
+      await serial(() => bridge.dynasty());
+      dailyDate = "";
+    }
+    lastResult = null; lastLived = null; battle = null; more = ""; tab = "adv";
+    await refresh();
+  } catch (e) { toast("Помилка: " + e.message); } finally { busy = false; }
 }
 async function api(path, body) {
   const kind = {"/api/state": "state", "/api/lists": "lists", "/api/tour": "tour", "/api/do": "do"}[path];
@@ -485,6 +520,7 @@ async function act(action, x, extra = {}) {
   if (busy) return; busy = true; swapNews = [];
   try {
     const r = await api("/api/do", {action, x, ...extra});
+    lastLived = r.lived || null;
     if (r.result) { lastResult = r.result.error ? null : r.result; toast(r.result.error); if (lastResult && lastResult.swap) swapBust = Date.now(); }
     else if (r.battle) { if (r.battle.error) toast(r.battle.error); else if (r.battle.log) { battle = r.battle; if (battle.duel) battle.maxRounds = battle.rounds; } else if (r.battle.champion) toast("👑 " + r.battle.champion.name); }
     else if (action !== "adventure" || !/^🎲/.test(r.message || "")) toast(r.message);  // the scene itself is the answer to «Пригода»
@@ -495,6 +531,16 @@ async function act(action, x, extra = {}) {
 const bar = (icon, v, k = "") => `<span>${icon}</span><div class="bar ${k} ${v < 25 ? "low" : ""}" title="${v}"><i style="width:${v}%"></i></div><small class="muted">${v}</small>`;
 
 /* ---------- pet card (always visible) ---------- */
+function dailyHtml(d) {  // the end of the life of the day: five stars and a line to send to friends
+  return `<div class="chapter"><div class="ch-title">🌅 Життя дня ${esc(d.label)} · <b>${"⭐".repeat(d.n)}${"☆".repeat(5 - d.n)}</b></div>
+    ${d.stars.map(x => `<div class="q ${x.got ? "" : "muted"}">${x.got ? "⭐" : "☆"} ${x.icon} ${esc(x.text)}</div>`).join("")}
+    <button class="primary" id="dailyShare" style="width:100%;margin-top:6px">📤 Поділитися результатом</button>
+    <button class="ghost" id="dailyBack" style="width:100%;margin-top:6px">↩ До свого роду</button><p class="muted">Нове життя дня — завтра.</p></div>`;
+}
+function dailyBanner() {  // while the life of the day is open: which day, the stars so far, the way back
+  const d = S.daily; if (!d || (S.pet && S.pet.state === "dead")) return "";
+  return `<div class="banner daily">🌅 <b>Життя дня ${esc(d.label)}</b>${d.stars.length ? ` · ${"⭐".repeat(d.n)}${"☆".repeat(5 - d.n)}` : ""} <button class="ghost" id="dailyBack">↩ До свого роду</button></div>`;
+}
 function obit(p) {
   const s = p.summary;
   if (!s) return `<p>🪦 ${esc(p.cause)}</p>`;
@@ -528,19 +574,22 @@ function renderDock() {  // phones: the main action is always one thumb away
 const statsOpen = () => store.get("ks-stats") === "1";
 const folded = () => store.get("ks-fold") !== "0" && !more;  // phones: folded unless opened, or a menu of the card is open
 
+const ORD = {1: "перша", 2: "друга", 3: "третя", 4: "четверта"};  // the album opens species by fulfilled dreams
 let adoptGender = Math.random() < 0.5 ? "m" : "f";  // preselected by a coin flip; the player can switch
 function renderPet() {
   const el = $("#pet"), p = S.pet;
   const speciesGrid = `<div class="seg sexpick" role="group" aria-label="Стать">${[["m", "♂ Хлопчик"], ["f", "♀ Дівчинка"]]
     .map(([g, n]) => `<button data-g="${g}" class="${adoptGender === g ? "on" : ""}" aria-pressed="${adoptGender === g}">${n}</button>`).join("")}</div>`
-    + `<div class="species">${S.species.map(([id, e, n]) => `<button data-sp="${id}">${e}<br><small>${esc(n)}</small></button>`).join("")}</div>`;
-  if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати. Правила — за кнопкою «?» вгорі, але можна й без них.</p>${speciesGrid}`;
+    + `<div class="species">${S.species.map(([id, e, n]) => (S.locked || {})[id] ? `<button disabled title="Відкриється, коли в роду збудеться ${ORD[S.locked[id]]} мрія">🔒<br><small>${ORD[S.locked[id]]} мрія</small></button>` : `<button data-sp="${id}">${e}<br><small>${esc(n)}</small></button>`).join("")}</div>`;
+  if (!p && S.daily) el.innerHTML = dailyBanner() + `<div class="name">🌅 Життя дня ${esc(S.daily.label)}</div><p class="muted">Сьогодні в усіх однакове яйце, однаковий характер і мрія. Однаковий вибір на тому самому кроці кидає той самий кубик. Одне життя на день: порівняй зірки з друзями.</p><button class="primary" id="dailyNew" style="width:100%">🥚 Отримати яйце дня</button>`;
+  else if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати. Правила — за кнопкою «?» вгорі, але можна й без них.</p>${speciesGrid}`;
   else {
     const tags = [`💰 ${p.money} ₴`, `рів. ${p.level}`, p.rarity, p.role, p.job].filter(Boolean).map(esc).join(" · ");
     let h = `<div class="pet-head"><canvas class="sprite${swapFlash()}" id="petCv" role="img" aria-label="${esc(p.name)}"></canvas>
       <div><div class="name">${esc(p.name)}<span class="sex" title="${p.gender === "f" ? "дівчинка" : "хлопчик"}">${p.gender === "f" ? "♀" : "♂"}</span></div><div class="meta">${p.state === "egg" ? esc(p.stage) : `${esc(p.stage)} · ${p.years} р. · ${tags}`}</div>${p.swap ? `<div class="meta swap-label">${esc(p.swap)}</div>` : ""}${p.jail ? `<div class="meta jail-label" title="Кожна пригода за ґратами скорочує строк">${esc(p.jail)}</div>` : ""}</div></div>`;
     if (p.state === "egg") h += `<p class="muted">🎭 ${esc(p.persona.temper)} · мріє ${esc(p.persona.dream)}</p><button class="primary" id="hatch" style="width:100%">🐣 Вилупити</button>`;
-    if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? " (від пари)" : ""}</button>
+    if (p.state === "dead" && S.daily) h += `${obit(p)}${dailyHtml(S.daily)}`;
+    else if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? " (від пари)" : ""}</button>
       <details style="margin-top:8px"><summary class="muted">або новий рід</summary>${speciesGrid}</details>`;
     if (p.state === "alive") {
       const s = p.stats;
@@ -561,7 +610,7 @@ function renderPet() {
           <button data-more="menu" title="Речі, базар, дім, робота…">Ще…</button></div>
         <div id="more"></div></div>`;
     }
-    el.innerHTML = h;
+    el.innerHTML = dailyBanner() + h;
     el.classList.toggle("fold", p.state === "alive" && folded());
   }
   const ft = el.querySelector(".fold-toggle");  // phones only: the card is a strip until asked for
@@ -580,6 +629,12 @@ function renderPet() {
     renderMore();
   });
   const h = $("#heir"); if (h) h.onclick = () => { lastResult = null; act("heir"); };
+  const dn = $("#dailyNew"); if (dn) dn.onclick = () => act("create", "cat");
+  const ds = $("#dailyShare"); if (ds) ds.onclick = async () => {
+    const text = S.daily.share;
+    try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); toast("Скопійовано: встав у чат"); } } catch { /* the sheet was closed */ }
+  };
+  const db = $("#dailyBack"); if (db) db.onclick = toggleDaily;
   const cb = $("#cardBtn");
   if (cb) cb.onclick = async () => {
     cb.disabled = true;
@@ -593,7 +648,7 @@ function renderPet() {
   };
   const hb = $("#hatch"); if (hb) hb.onclick = async () => {
     await act("hatch");
-    if (S.pet && S.pet.state === "alive" && !S.players.some(x => x.owner !== S.owner) && !store.get("ks-nb")) {  // a first pet gets neighbours: dates, rivals, the arena
+    if (S.pet && S.pet.state === "alive" && !S.daily && !S.players.some(x => x.owner !== S.owner) && !store.get("ks-nb")) {  // a first pet gets neighbours: dates, rivals, the arena
       store.set("ks-nb", "1"); await act("npcs", 3);
     }
   };
@@ -688,7 +743,17 @@ function resultHtml(r) {
   const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null;
   const how = r.ok === null ? "" : ` <small class="muted" title="${esc(ck ? partsTip(ck.parts) : "")}">(🎲 ${r.roll} · шанс ${Math.round(r.chance * 100)}% → ${r.ok ? "вдалося" : "не вийшло"}${ck ? ` · ${SK[ck.skill]} ${SKN[ck.skill]} ${ck.value}${ck.item ? ` (річ +${ck.item})` : ""} проти складності ${ck.diff}` : ""})</small>`;
   return `<div class="result">${r.twist ? "🌀 <b>Сюжетний поворот!</b>\n" : ""}<b>${esc(r.label)}</b>${verdict ? ` — ${verdict}${how}` : ""}
-${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>`;
+${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
+}
+function chapterHtml(c) {  // a phase of life has ended: what it amounted to
+  if (!c) return "";
+  return `<div class="chapter" role="status"><div class="ch-title">📖 Розділ завершено: <b>${esc(c.title)}</b> · ${esc(c.years)} р.</div>
+    ${c.lines.map(x => `<div class="q">${esc(x)}</div>`).join("")}${c.best.length ? `<ul class="obit-story">${c.best.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${c.waiting ? `<div class="muted">⏳ Наслідків попереду: ${c.waiting}</div>` : ""}<div class="muted">Далі: <b>${esc(c.next)}</b></div></div>`;
+}
+function livedHtml() {  // what the pet lived through by itself
+  if (!lastLived || !lastLived.length) return "";
+  return `<details class="lived"><summary>⏩ Прожито на автоматі: ${lastLived.length}</summary><ol class="recap">${lastLived.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>`;
 }
 const resultMood = r => r.died ? "" : r.ok === true ? "happy" : r.ok === false ? "sad" : "";  // the pet reacts to how it went
 function swapBanner() {  // a body swap is loud: the avatar changed, and the player must see why
@@ -716,16 +781,17 @@ function renderAdv() {
       ${ev.story && lastResult && lastResult.next === ev.id ? `<div class="prev">«${esc(lastResult.label)}» — ${esc(lastResult.text)}</div>` : ""}
       <p>${ev.twist ? "🌀 " : ""}${ev.other ? `👥 <b>${esc(ev.other)}</b> · ` : ""}${esc(ev.text)}</p>
       ${ev.voice ? `<p class="voice" title="Голос характеру">🎭 <b>${esc(p.persona.temper)}</b>: «${esc(ev.voice)}»</p>` : ""}
-      <div class="choices">${ev.choices.map(c => `<button data-ch="${c.i}"${c.chance != null ? ` title="${esc(partsTip(c.parts))}"` : ""}><span>${esc(c.label)}</span>${c.chance != null ? `<small class="muted">${SK[c.skill] || ""} ${Math.round(c.chance * 100)}%</small>` : ""}</button>`).join("")}${(ev.locked || []).map(c => `<button class="ghost" disabled title="${esc(c.why)}"><span>🔒 ${esc(c.label)}</span><small class="muted">${esc(c.why)}</small></button>`).join("")}
-        <button data-ch="auto" class="ghost muted">Хай вирішить пет</button></div></div>`;
+      <div class="choices">${ev.choices.map(c => `<button data-ch="${c.i}"${c.chance != null ? ` title="${esc(partsTip(c.parts))}"` : ""}><span>${esc(c.label)}</span>${c.chance != null ? `<small class="muted">${SK[c.skill] || ""} ${Math.round(c.chance * 100)}%</small>` : ""}${c.stake && c.stake.level >= 2 ? `<small class="stake" title="Що можна втратити">на кону ${esc(c.stake.icons.join(""))}</small>` : ""}</button>`).join("")}${(ev.locked || []).map(c => `<button class="ghost" disabled title="${esc(c.why)}"><span>🔒 ${esc(c.label)}</span><small class="muted">${esc(c.why)}</small></button>`).join("")}
+        ${ev.auto === false ? `<p class="muted mine">✋ Це рішення — тільки твоє</p>` : `<button data-ch="auto" class="ghost muted">Хай вирішить пет</button>`}</div></div>`;
     frames("event_frames", S.owner).then(pk => draw($("#evCv"), pk, pk && pk.w > 48 ? 4 : 6));
     el.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => act("choose", b.dataset.ch === "auto" ? null : +b.dataset.ch));
     return;
   }
   const scene = lastResult ? `<canvas class="event-img" id="evCv" role="img" aria-label="Сцена пригоди"></canvas>` : "";
-  el.innerHTML = `${scene}${swapBanner()}${resultHtml(lastResult) || `<div class="dialog"><p>${esc(p.idle)}</p></div>`}<div class="empty"><button class="primary" id="go">▶ Нова пригода</button></div>`;
+  el.innerHTML = `${scene}${swapBanner()}${livedHtml()}${resultHtml(lastResult) || `<div class="dialog"><p>${esc(p.idle)}</p></div>`}<div class="empty"><button class="primary" id="go">▶ Нова пригода</button></div><div class="empty go-chapter"><button class="ghost" id="goChapter" title="Пет живе сам до важливого рішення або до кінця розділу">⏩ Прожити розділ</button></div>`;
   if (scene) frames("event_frames", S.owner, resultMood(lastResult)).then(pk => draw($("#evCv"), pk, pk && pk.w > 48 ? 4 : 6));
   $("#go").onclick = () => { lastResult = null; act("adventure"); };
+  $("#goChapter").onclick = () => { lastResult = null; act("chapter"); };
 }
 
 const roundName = n => n === 1 ? "Фінал" : n === 2 ? "Півфінал" : n === 4 ? "Чвертьфінал" : `1/${n}`;
@@ -912,10 +978,12 @@ function renderLog() {
 }
 function albumHtml(p) {  // what the player has collected over all the lives of the dynasty
   const a = p && p.album; if (!a || !a.lives) return "";
-  const part = (icon, title, x) => `<details class="alb"><summary>${icon} ${title} <b>${x.got}/${x.of}</b></summary><div class="chips">${x.items.map(i => `<span class="${i.done ? "" : "muted"}">${i.done ? "✅" : "▫️"} ${esc(i.name)}</span>`).join("")}</div></details>`;
+  const part = (icon, title, x) => x ? `<details class="alb"><summary>${icon} ${title} <b>${x.got}/${x.of}</b></summary><div class="chips">${x.items.map(i => `<span class="${i.done ? "" : "muted"}"${i.hint ? ` title="${esc(i.hint)}"` : ""}>${i.done ? "✅" : "▫️"} ${esc(i.name)}${i.hint ? ` <small>· ${esc(i.hint)}</small>` : ""}</span>`).join("")}</div></details>` : "";
   const r = a.records;
   return `<div class="legacy album"><h3>📒 Альбом роду · життів: ${a.lives}</h3>
     ${part("🌟", "Мрії, що збулися", a.dreams)}${part("🐾", "Ким довелося побути", a.species)}${part("🌀", "Перевтілення", a.roles)}
+    ${part("📖", "Фінали", a.finals)}${part("⚰️", "Як закінчувалися життя", a.deaths)}${part("🩹", "Рубці", a.scars)}
+    ${(a.unseen || []).length ? `<div class="q">🔭 <b>Чого ще не бачив рід:</b></div><ul class="obit-story">${a.unseen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     <div class="q">🏆 Різних досягнень: <b>${a.achievements}</b></div>
     <div class="q">📅 Найдовше життя: <b>${r.years} р.</b> · 💰 найбільше грошей: <b>${r.money.toLocaleString("uk")} ₴</b> · 🎲 найбільше пригод: <b>${r.adventures}</b></div></div>`;
 }
@@ -944,6 +1012,7 @@ async function refresh() {
   if (S.pet && S.pet.news && S.pet.news.length) { swapNews = S.pet.news; swapBust = Date.now(); }
   if (!$("#as").options.length) $("#as").innerHTML = Object.entries(L.humans).map(([id, n]) => `<option value="${id}">👤 ${esc(n)}</option>`).join("");
   $("#clock").textContent = `🕰 ${S.clock}`;
+  $("#dailyBtn").textContent = S.daily ? "↩ До свого роду" : "🌅 Життя дня";
   renderPet(); renderTabs(); renderDock(); payToast();
 }
 function place(pop) {  // keep the dropdown inside the screen (on phones the header wraps and buttons move left)
@@ -1122,6 +1191,7 @@ function offline() {  // after the boot: the worker's precache then reuses what 
     });
   }).catch(() => {});
 }
+$("#dailyBtn").onclick = () => { $("#setPop").hidden = true; toggleDaily(); };
 $("#as").onchange = () => { lastResult = null; swapNews = []; battle = null; more = ""; openNb = 0; refresh(); };
 /* ---------- boot ---------- */
 function step(n, state) { const li = $("#st" + n); if (li) li.className = state; }

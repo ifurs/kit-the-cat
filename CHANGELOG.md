@@ -6,6 +6,34 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 ## [Unreleased]
 
 ### Added
+- **The stake on the button** (roadmap GG-1). A choice that can cost a lot says so before the tap: «на кону ⛓💸»,
+  read from its worst outcome (`Pet.stake(c)`: level 0–3 and icons; `engine.out_stake`). Icons, never numbers.
+- **Scars** (`scar=` effect, `content/scars.py`): a bold choice that fails can leave a lasting mark (a ruined credit
+  history, broken trust, a scandal, a hurt back, burnout, burnt bridges). It changes stats once, stays in the life
+  story and on the card, and comes back years later as a «Пам'ятаєш, як…» follow-up with a slow way to heal it.
+  One per life phase, three per life at most; three scars name the life «Життя пішло шкереберть».
+  8 risky events (`content/risks.py`) and 6 scar follow-ups.
+- **Adoption** (`adopt=` effect, GG-4): a single grown-up pet can take an egg nobody came for — from лікар Остап,
+  from Гаврик, from the shelter (`content/adoption.py`). The egg is the heir, of any species, and counts as a child;
+  the «our child grows» chain starts by itself. In the sandbox баба Галя introduces a single pet of 24–45 with
+  nobody single of its age around to a new neighbour, once in a life.
+- **The consequences line** (GG-6): `Result.key` — the 2–3 biggest changes of a decision with their names
+  («❤️ здоров'я −20 · 💰 +300 ₴»), shown at once above the compact notes (`engine.key_changes`).
+- **Chapters of life** (GG-5): when a phase ends the sandbox shows its card (years, tiers up and down, skills grown,
+  dice, highlights, consequences still waiting). «⏩ Прожити розділ» lives on autopilot until a key decision or the
+  end of the chapter (`Sandbox.live_chapter`, action `chapter`). Key decisions — dream steps, story steps, high
+  stakes, the closing scene — have no «Хай вирішить пет» button (`pending.auto`, `sandbox.game.key_decision`).
+- **Життя дня** (GG-2, browser game): the same egg for everybody on a date — species, genes, name, character,
+  dream — no neighbours, a virtual clock from noon and dice seeded by the date and the step. It ends with five
+  stars (dream, 80 years, a child, no scars, more wins than losses) and a line to share. Its own save; the dynasty
+  waits (`Sandbox(daily=…)`, `bridge.daily` / `bridge.dynasty`).
+- **The album as a goal** (GG-3): in the browser game the fox, the horse, the axolotl and the bird open with the
+  1st–4th fulfilled dream (species a player has already lived stay open); every fulfilled dream leaves a thing that
+  the next pets start with. The album also shows the endings, the kinds of death and the scars, with a hint for what
+  is missing, and «Чого ще не бачив рід» (three hints). A grave keeps `final`, `death`, `scars`, `kids`, `adopted`.
+- **A metric hook** (GG-8): `engine.ON_LIFE(kind, pet)` on born / heir / hatched / died; the sandbox counts them in
+  its chat state (`metrics`). docs/INTEGRATION.md § Metrics says what the bot needs for «second-life starts».
+- `docs/ROADMAP.md` (the good-game plan with IDs, statuses and decisions) and `docs/CHECKPOINTS.md`.
 - **The family album.** «Щоденник» shows what the player has collected over all the lives of the dynasty: dreams come
   true (of 12), species lived (of 7), supernatural roles (of 8), different achievements and the records (longest
   life, most money, most adventures). `Sandbox.album(owner, pet)`; a grave keeps `life` (`storage.life_summary`).
@@ -14,11 +42,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   card says how the dream moves on.
 
 ### Changed
+- **A pet left alone never ruins its own life:** `auto_choice` (the bot's timeout, «Хай вирішить пет») skips a
+  choice with a level-3 stake (it can kill or scar) when another one is open. 41 of 3 750 choices are level 3.
+- `Pet.die(..., kind=)` keeps how a life ended (`flags["_death"]`) for the album.
 - **Every life gets its dream.** The first step of the pet's dream is queued once the pet is 22 (`engine.DREAM_FROM`,
   `DREAM_WAIT`, `DREAM_GRACE`) instead of coming only by chance: about half of the lives never saw it. Dreams come true
   in 46–57 % of lives (before: 31–39 %; three seeds of 40 pets).
 - **Couples get further.** The proposal, the wedding and the talk about a child come up more often (weights 3, 6, 3):
   a neighbourhood of 40 pets had no wedding and no child in 45 days, now 1–3 children and the «our child grows» chain.
+
+### Fixed
+- A tournament bet on a corner that does not exist (a crafted request) took the money and then crashed; it is
+  refused before anything is paid. «Ти вже поставив» is «Ставку на цей бій уже зроблено» (it was masculine for every
+  pet), and «зараз у лікарні» instead of «в лікарні».
+- Phones: a neighbour's row in «Сусіди» was a 23 px tap target; it is at least 40 px high on a touch screen.
 
 ## [0.25.2] — 2026-12-10
 
