@@ -119,6 +119,7 @@ AILMENTS = ["прихопило спину", "підскочив тиск", "з�
             "зуб розболівся саме на вихідні", "поперек сказав «досить»"]
 HEAL_PRICE = 150         # 💊 a doctor's visit
 LETHAL_HIT = 30          # a choice kills (health → 0) only if it takes at least this much health at once
+CRIT_FAIL_HEALTH = 10    # a natural 1 on a check costs this much more health (and mood) on top of the failure
 DONE_ACH = "Мрія збулася"  # content/dreams.py gives it when a dream comes true
 STAGE_YEARS = {2: 12, 3: 18, 4: 60}
 # life phases by age in years (req phase=…): finer than stages, so a 22-year-old and a 48-year-old live different lives
@@ -205,7 +206,8 @@ STATUS_NAMES = {"friend": "🤝 друг", "bestie": "💛 найкращий д
 STATUS_NAMES_F = {**STATUS_NAMES, "friend": "🤝 подруга", "bestie": "💛 найкраща подруга", "rival": "😤 суперниця",
                   "enemy": "⚔️ ворогиня", "partner": "💍 партнерка", "ex": "💔 колишня"}  # of the pet it is about
 # journal kinds worth a place in the chronicle / notices (importance 1..3)
-IMPORTANCE = {"died": 3, "twist": 3, "role": 3, "heir": 2, "ach": 2, "love": 2, "jail": 2, "tier": 2, "series": 2, "world": 1,
+IMPORTANCE = {"died": 3, "twist": 3, "role": 3, "heir": 2, "ach": 2, "love": 2, "jail": 2, "tier": 2, "series": 2, "scar": 2,
+              "world": 1,
               "job": 1,
               "casino": 1,
               "grew": 1, "hatched": 1, "social": 1, "hungry": 1}
@@ -682,8 +684,9 @@ STAKE_ICONS = {"die": "⚰️", "scar": "🩹", "health": "❤️", "jail": "⛓
                "job": "🔥"}
 
 
-def out_stake(fx: dict) -> dict[str, int]:
-    """Stake of one outcome: {what: level 1..3}."""
+def out_stake(fx: dict, crit: bool = False) -> dict[str, int]:
+    """Stake of one outcome: {what: level 1..3}. `crit`: the outcome of a failed check, which a natural 1 makes
+    CRIT_FAIL_HEALTH worse — when that extra hit makes it lethal, the health stake is level 3."""
     num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else 0  # noqa: E731
     got: dict[str, int] = {}
     if fx.get("die"):
@@ -691,14 +694,16 @@ def out_stake(fx: dict) -> dict[str, int]:
     if fx.get("scar"):
         got["scar"] = 3
     h = num(fx.get("health", 0))
-    if h <= -8:
+    if crit and h - CRIT_FAIL_HEALTH <= -LETHAL_HIT:
+        got["health"] = 3
+    elif h <= -8:
         got["health"] = 3 if h <= -LETHAL_HIT else 2 if h <= -15 else 1
     j = num(fx.get("jail", 0))
     if j > 0:
         got["jail"] = 2 if j >= RECORD_HOURS else 1
     if fx.get("lose_item"):
         got["lose_item"] = 2
-    m = num(fx.get("money", 0))
+    m = num(fx.get("money", 0)) + num(fx.get("credit", 0))   # a loan gone wrong is lost money too
     if m <= -300 or (num(fx.get("money_mult", 1)) < 1 and "money_mult" in fx):
         got["money"] = 2 if m <= -1000 or "money_mult" in fx else 1
     if num(fx.get("lifespan", 0)) < 0:
@@ -1176,7 +1181,7 @@ class Pet:
         self.counters["scars"] = self.counters.get("scars", 0) + 1
         self.counters[f"scar_{sid}"] = 1        # ever had it (the album): the flag goes when the scar heals
         self.apply(dict(s["fx"]), None, rng)
-        self.note("life", f"{s['name']}: {self.called()} {self.g('отримав', 'отримала')} рубець на все життя")
+        self.note("scar", f"{s['name']}: {self.called()} {self.g('отримав', 'отримала')} рубець на все життя")
         if s.get("fu") in EVENTS:
             self.apply({"then": (s["fu"], s.get("after", "3y"))}, None, rng)
         return s["name"]
@@ -1190,6 +1195,7 @@ class Pet:
         species = v if isinstance(v, str) and v in sprites.SPECIES else rng.choice(sprites.SPECIES)
         if not self.heir:
             self.heir = sprites.unique_genome(species, [], rng).to_dict()
+            self.flags["heir_adopted"] = 1      # the egg the next generation hatches from is the adopted one
         self.children += 1
         self.flags["adopted"] = self.flags.get("adopted", 0) + 1
         if self.children == 1 and FIRST_CHILD in EVENTS:
@@ -1808,6 +1814,7 @@ class Pet:
                         heir = dict(self.genes)
                     for p in (self, other):
                         p.heir, p.children = heir, p.children + 1
+                        p.flags.pop("heir_adopted", None)
                         if p.children == 1 and FIRST_CHILD in EVENTS:   # the first child grows: first word, school, leaving home
                             p.followups = (p.followups + [[FIRST_CHILD, p.years + CHILD_FIRST, 6.0]])[-8:]
                         p.note("heir", f"🥚 У {self.called_in('gen', other)} і {other.called_in('gen', self)} з'явилося яйце-спадкоємець!")
@@ -2184,13 +2191,15 @@ class Pet:
 
     def stake(self, c: Choice) -> dict:
         """What a choice puts at risk, read from its worst outcome: a failed check's outcomes (or the default
-        failure), or the outcomes of a choice that has several. A choice with one sure outcome is a price, not a
-        stake (level 0). {level: 0..3, icons: [...]} — icons, never numbers (hosts show «на кону ⛓💸»)."""
-        outs = (c.fail or [o("", mood=-6)]) if c.check else c.outs if len(c.outs) > 1 else []
+        failure, both with the extra hit of a natural 1), or the outcomes of a choice that has several. A choice with
+        one sure outcome is a price, not a stake — unless that outcome can end or scar the life: level 3 is read
+        from every outcome, sure or not. {level: 0..3, icons: [...]} — icons, never numbers («на кону ⛓💸»)."""
+        fails = (c.fail or [o("", mood=-6)]) if c.check else []
         got: dict[str, int] = {}
-        for x in outs:
-            for k, lv in out_stake(x.fx).items():
-                got[k] = max(got.get(k, 0), lv)
+        for x, crit in [(x, True) for x in fails] + [(x, False) for x in c.outs]:
+            for k, lv in out_stake(x.fx, crit).items():
+                if lv >= 3 or c.check and crit or not c.check and len(c.outs) > 1:
+                    got[k] = max(got.get(k, 0), lv)
         order = [k for k in STAKE_ICONS if got.get(k)]
         order.sort(key=lambda k: -got[k])
         return dict(level=max(got.values(), default=0), icons=[STAKE_ICONS[k] for k in order[:3]])
@@ -2390,7 +2399,7 @@ class Pet:
             if fx.get("money", 0) > 0:
                 fx["money"] = fx["money"] * 2
         elif res.crit == "fail":
-            fx["health"] = fx.get("health", 0) - 10
+            fx["health"] = fx.get("health", 0) - CRIT_FAIL_HEALTH
             fx["mood"] = fx.get("mood", 0) - 10
         res.text = self.fmt(out.text, other)
         deed = self.flags.get("penance", 0) > 0 and any(fx.get(t, 0) > 0 for t in KIND_TRAITS)
@@ -3472,6 +3481,11 @@ def income_line(p: Pet) -> str:
     return f"💶 {INCOME_KIND.get(kind, 'доходи')} {amount} ₴/день{tail}"
 
 
+def heir_label(p: Pet, adopted: str, pair: str) -> str:
+    """The words for a waiting heir: an adopted egg or a couple's one; "" when there is no heir."""
+    return "" if not p.heir else adopted if p.flags.get("heir_adopted") else pair
+
+
 def card(p: Pet, names: dict[str, str]) -> str:
     """Status caption (<1024 chars). names: pid -> pet name for relations."""
     _, tier = p.rarity
@@ -3482,7 +3496,7 @@ def card(p: Pet, names: dict[str, str]) -> str:
                 f"Вилупиться приблизно через {left:.0f} хв. Рідкість: {tier}"
                 + (f"\n👑 {_esc(p.dynasty)}, покоління {p.gen}" if p.gen > 1 else ""))
     if p.state == "dead":
-        return obituary(p, names, 1020, f"\n🥚 «Нове яйце» — покоління {p.gen + 1}" + (" (є спадкоємець від пари!)" if p.heir else ""))
+        return obituary(p, names, 1020, f"\n🥚 «Нове яйце» — покоління {p.gen + 1}" + (heir_label(p, " (є прийомний спадкоємець!)", " (є спадкоємець від пари!)")))
     lines = [
         f"{emoji} <b>{_esc(p.name)}</b> · {phase_name(p.phase(), p.gender)} · {int(p.years)} р. · рів. {p.level}",
         *([_esc(sw)] if (sw := p.swap_label(names)) else []),

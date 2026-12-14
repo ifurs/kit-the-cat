@@ -43,7 +43,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ### Changed
 - **A pet left alone never ruins its own life:** `auto_choice` (the bot's timeout, «Хай вирішить пет») skips a
-  choice with a level-3 stake (it can kill or scar) when another one is open. 41 of 3 750 choices are level 3.
+  choice with a level-3 stake (it can kill or scar) when another one is open. 56 of 3 769 choices are level 3.
 - `Pet.die(..., kind=)` keeps how a life ended (`flags["_death"]`) for the album.
 - **Every life gets its dream.** The first step of the pet's dream is queued once the pet is 22 (`engine.DREAM_FROM`,
   `DREAM_WAIT`, `DREAM_GRACE`) instead of coming only by chance: about half of the lives never saw it. Dreams come true
@@ -56,6 +56,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   refused before anything is paid. «Ти вже поставив» is «Ставку на цей бій уже зроблено» (it was masculine for every
   pet), and «зараз у лікарні» instead of «в лікарні».
 - Phones: a neighbour's row in «Сусіди» was a 23 px tap target; it is at least 40 px high on a touch screen.
+- Codex review of the good-game rows (GG-9):
+  - **Autopilot and lethal choices.** `Pet.stake` read only failures and gambles, so a sure outcome that can kill
+    (the grandmother's tincture for appendicitis, −35 ❤️) was level 0 and `auto_choice` could take it with a weak pet.
+    Level 3 is now read from every outcome, and a failed check counts the extra hit of a natural 1
+    (`engine.CRIT_FAIL_HEALTH`): 56 of 3 769 choices are level 3 (was 41).
+  - **A loan is a money stake**: `credit=` counts like `money=` in `out_stake`, so «вкласти в крипту» (−3 000 ₴ in
+    debt) shows «на кону 💸» and is a key decision of a chapter.
+  - Browser game: the dynasty and «Життя дня» no longer overwrite each other — the host snapshot and the save file
+    are always the dynasty (`bridge.dump_dynasty`), `bridge.boot` never takes a save of the day for the dynasty, an
+    import during the day replaces the dynasty and goes back to it, and the day and the dynasty's sandbox (with a
+    paused duel and its clock) stay in memory across switches. When the browser cannot save, the player is told once.
+  - «Життя дня» has one player: the switcher is off and a second egg is refused.
+  - A pet that died while time passed was not counted in the sandbox `metrics` (an older chat state overwrote it).
+  - The chapter recap stays above a key decision and after it (both front-ends); баба Галя's introduction is shown
+    in the result and in the recap.
+  - A scar is a `scar` journal entry that goes into the life story, so it stays there after it heals.
+  - An adopted heir is «прийомний», not «від пари» (`flags["heir_adopted"]`, `engine.heir_label`; the view sends
+    `heir_from`). Old saves: an heir without the flag is a couple's, as before.
 
 ## [0.25.2] — 2026-12-10
 

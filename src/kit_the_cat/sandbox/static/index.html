@@ -406,7 +406,7 @@ async function act(action, x, extra = {}) {
   if (busy) return; busy = true; swapNews = [];
   try {
     const r = await api("/api/do", {action, x, ...extra});
-    lastLived = r.lived || null;
+    if (action !== "choose") lastLived = r.lived || null;  // the recap of «Прожити розділ» stays over the key decision
     if (r.result) { lastResult = r.result.error ? null : r.result; toast(r.result.error); if (lastResult && lastResult.swap) swapBust = Date.now(); }
     else if (r.battle) { if (r.battle.error) toast(r.battle.error); else if (r.battle.log) { battle = r.battle; if (battle.duel) battle.maxRounds = battle.rounds; } else if (r.battle.champion) toast("👑 " + r.battle.champion.name); }
     else if (action !== "adventure" || !/^🎲/.test(r.message || "")) toast(r.message);  // the scene itself is the answer to «Пригода»
@@ -462,7 +462,7 @@ function renderPet() {
     let h = `<div class="pet-head"><img class="sprite${swapFlash()}" src="/img/pet/${S.owner}.gif?k=${p.look}${swapBust ? "&t=" + swapBust : ""}" alt="${esc(p.name)}">
       <div><div class="name">${esc(p.name)}<span class="sex" title="${p.gender === "f" ? "дівчинка" : "хлопчик"}">${p.gender === "f" ? "♀" : "♂"}</span></div><div class="meta">${p.state === "egg" ? esc(p.stage) : `${esc(p.stage)} · ${p.years} р. · ${tags}`}</div>${p.swap ? `<div class="meta swap-label">${esc(p.swap)}</div>` : ""}${p.jail ? `<div class="meta jail-label" title="Кожна пригода за ґратами скорочує строк">${esc(p.jail)}</div>` : ""}</div></div>`;
     if (p.state === "egg") h += `<p class="muted">🎭 ${esc(p.persona.temper)} · мріє ${esc(p.persona.dream)}</p><button class="primary" id="hatch" style="width:100%">🐣 Вилупити</button>`;
-    if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? " (від пари)" : ""}</button>
+    if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? (p.heir_from === "adopt" ? " (прийомний)" : " (від пари)") : ""}</button>
       <details style="margin-top:8px"><summary class="muted">або новий рід</summary>${speciesGrid}</details>`;
     if (p.state === "alive") {
       const s = p.stats;
@@ -602,7 +602,7 @@ function resultHtml(r) {
   const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null;
   const how = r.ok === null ? "" : ` <small class="muted" title="${esc(ck ? partsTip(ck.parts) : "")}">(🎲 ${r.roll} · шанс ${Math.round(r.chance * 100)}% → ${r.ok ? "вдалося" : "не вийшло"}${ck ? ` · ${SK[ck.skill]} ${SKN[ck.skill]} ${ck.value}${ck.item ? ` (річ +${ck.item})` : ""} проти складності ${ck.diff}` : ""})</small>`;
   return `<div class="result">${r.twist ? "🌀 <b>Сюжетний поворот!</b>\n" : ""}<b>${esc(r.label)}</b>${verdict ? ` — ${verdict}${how}` : ""}
-${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
+${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${r.match ? `<div class="story-head">${esc(r.match)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
 }
 function chapterHtml(c) {  // a phase of life has ended: what it amounted to
   if (!c) return "";
@@ -635,7 +635,7 @@ function renderAdv() {
     return;
   }
   if (ev) {
-    el.innerHTML = swapBanner() + `<img class="event-img" src="/img/event/${S.owner}.png?e=${esc(ev.id)}" alt="">
+    el.innerHTML = swapBanner() + livedHtml() + `<img class="event-img" src="/img/event/${S.owner}.png?e=${esc(ev.id)}" alt="">
       <div class="dialog">${ev.dream ? `<div class="story-head">🌟 <b>Крок до мрії</b> · ${ev.dream} з 3</div>` : ""}${ev.story ? `<div class="story-head"><b>${esc(ev.story.title)}</b> · крок ${ev.story.step}</div>` : ""}${ev.series ? `<div class="story-head">📺 <b>${esc(ev.series.title)}</b> · серія ${ev.series.ep}</div>` : ""}
       ${ev.story && lastResult && lastResult.next === ev.id ? `<div class="prev">«${esc(lastResult.label)}» — ${esc(lastResult.text)}</div>` : ""}
       <p>${ev.twist ? "🌀 " : ""}${ev.other ? `👥 <b>${esc(ev.other)}</b> · ` : ""}${esc(ev.text)}</p>

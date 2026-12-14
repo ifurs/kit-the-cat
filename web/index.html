@@ -421,7 +421,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 let S, L, T, tab = store.get("ks-tab") || "adv", more = "", lastResult = null, battle = null, openNb = 0, busy = false;
 let lastLived = null;  // «⏩ Прожити розділ»: the adventures the pet lived by itself
 let swapNews = [], swapBust = 0;  // body swap: notices from a neighbour / the autopilot; bust = reload the avatar now
-const me = () => +($("#as").value || 1);
+const me = () => dailyDate ? 1 : +($("#as").value || 1);  // the life of the day has one player
 const SK = {str: "💪", int: "🧠", cha: "😎", luck: "🍀"}, SKN = {str: "сила", int: "розум", cha: "харизма", luck: "удача"};
 const num = n => Math.round(n).toLocaleString("uk-UA"), sgn = n => (n < 0 ? "−" : "+") + num(Math.abs(n));
 const partsTip = parts => (parts || []).map(([l, v]) => `${l} ${sgn(v)}`).join("\n");  // what the chance adds up from
@@ -437,10 +437,19 @@ async function pyCall(kind, body) {
   return serial(async () => JSON.parse(await bridge.call(kind, me(), body ? JSON.stringify(body) : "{}")));
 }
 let dailyDate = "";  // the life of the day while it is open: its own save, the dynasty waits under SAVE_KEY
+let dynBattle = null;  // a duel of the dynasty paused while the life of the day is open (Python keeps its sandbox)
 const DAILY_KEY = d => "kit-daily-" + d;
 const kyivDate = () => new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Kyiv"}).format(new Date());
-function save() {
-  try { localStorage.setItem(dailyDate ? DAILY_KEY(dailyDate) : SAVE_KEY, bridge.dump()); } catch { /* private mode or quota: the game still works this session */ }
+let unsaved = false, warnedUnsaved = false;
+function save() {  // the game being played to its own key: the dynasty, or the life of the day while it is open
+  try { localStorage.setItem(dailyDate ? DAILY_KEY(dailyDate) : SAVE_KEY, bridge.dump()); unsaved = false; }
+  catch { unsaved = true; }  // private mode or quota: the game still works this visit (Python keeps both games)
+}
+function warnUnsaved() {  // once a visit, after the action's own message: the browser keeps nothing
+  if (!unsaved || warnedUnsaved) return;
+  warnedUnsaved = true;
+  setTimeout(() => toast("⚠️ Цей браузер не зберігає гру: вона живе, лише поки відкрита сторінка. Збережи сейв у файл (Меню → 💾)."),
+    $("#toast").classList.contains("show") ? 3200 : 0);
 }
 async function toggleDaily() {  // the same life for everybody today ↔ the player's own dynasty
   if (busy) return; busy = true;
@@ -454,14 +463,14 @@ async function toggleDaily() {  // the same life for everybody today ↔ the pla
         for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith("kit-daily-") && k !== DAILY_KEY(d)) localStorage.removeItem(k); }
       } catch { saved = ""; }
       await serial(() => bridge.daily(d, saved));
-      dailyDate = d;
+      dailyDate = d; dynBattle = battle; battle = null; tab = "adv";
     } else {
       await serial(() => bridge.dynasty());
-      dailyDate = "";
+      dailyDate = ""; battle = dynBattle; dynBattle = null; tab = battle ? "arena" : "adv";
     }
-    lastResult = null; lastLived = null; battle = null; more = ""; tab = "adv";
+    lastResult = null; lastLived = null; more = "";
     await refresh();
-  } catch (e) { toast("Помилка: " + e.message); } finally { busy = false; }
+  } catch (e) { toast("Помилка: " + e.message); } finally { busy = false; warnUnsaved(); }
 }
 async function api(path, body) {
   const kind = {"/api/state": "state", "/api/lists": "lists", "/api/tour": "tour", "/api/do": "do"}[path];
@@ -520,13 +529,13 @@ async function act(action, x, extra = {}) {
   if (busy) return; busy = true; swapNews = [];
   try {
     const r = await api("/api/do", {action, x, ...extra});
-    lastLived = r.lived || null;
+    if (action !== "choose") lastLived = r.lived || null;  // the recap of «Прожити розділ» stays over the key decision
     if (r.result) { lastResult = r.result.error ? null : r.result; toast(r.result.error); if (lastResult && lastResult.swap) swapBust = Date.now(); }
     else if (r.battle) { if (r.battle.error) toast(r.battle.error); else if (r.battle.log) { battle = r.battle; if (battle.duel) battle.maxRounds = battle.rounds; } else if (r.battle.champion) toast("👑 " + r.battle.champion.name); }
     else if (action !== "adventure" || !/^🎲/.test(r.message || "")) toast(r.message);  // the scene itself is the answer to «Пригода»
     await refresh();
     if (!wide.matches && (r.result || r.battle) && !(r.result || r.battle).error) $("#tabs").scrollIntoView({block: "start"});
-  } catch (e) { toast("Помилка: " + e.message); } finally { busy = false; }
+  } catch (e) { toast("Помилка: " + e.message); } finally { busy = false; warnUnsaved(); }
 }
 const bar = (icon, v, k = "") => `<span>${icon}</span><div class="bar ${k} ${v < 25 ? "low" : ""}" title="${v}"><i style="width:${v}%"></i></div><small class="muted">${v}</small>`;
 
@@ -589,7 +598,7 @@ function renderPet() {
       <div><div class="name">${esc(p.name)}<span class="sex" title="${p.gender === "f" ? "дівчинка" : "хлопчик"}">${p.gender === "f" ? "♀" : "♂"}</span></div><div class="meta">${p.state === "egg" ? esc(p.stage) : `${esc(p.stage)} · ${p.years} р. · ${tags}`}</div>${p.swap ? `<div class="meta swap-label">${esc(p.swap)}</div>` : ""}${p.jail ? `<div class="meta jail-label" title="Кожна пригода за ґратами скорочує строк">${esc(p.jail)}</div>` : ""}</div></div>`;
     if (p.state === "egg") h += `<p class="muted">🎭 ${esc(p.persona.temper)} · мріє ${esc(p.persona.dream)}</p><button class="primary" id="hatch" style="width:100%">🐣 Вилупити</button>`;
     if (p.state === "dead" && S.daily) h += `${obit(p)}${dailyHtml(S.daily)}`;
-    else if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? " (від пари)" : ""}</button>
+    else if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? (p.heir_from === "adopt" ? " (прийомний)" : " (від пари)") : ""}</button>
       <details style="margin-top:8px"><summary class="muted">або новий рід</summary>${speciesGrid}</details>`;
     if (p.state === "alive") {
       const s = p.stats;
@@ -743,7 +752,7 @@ function resultHtml(r) {
   const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null;
   const how = r.ok === null ? "" : ` <small class="muted" title="${esc(ck ? partsTip(ck.parts) : "")}">(🎲 ${r.roll} · шанс ${Math.round(r.chance * 100)}% → ${r.ok ? "вдалося" : "не вийшло"}${ck ? ` · ${SK[ck.skill]} ${SKN[ck.skill]} ${ck.value}${ck.item ? ` (річ +${ck.item})` : ""} проти складності ${ck.diff}` : ""})</small>`;
   return `<div class="result">${r.twist ? "🌀 <b>Сюжетний поворот!</b>\n" : ""}<b>${esc(r.label)}</b>${verdict ? ` — ${verdict}${how}` : ""}
-${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
+${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${r.match ? `<div class="story-head">${esc(r.match)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
 }
 function chapterHtml(c) {  // a phase of life has ended: what it amounted to
   if (!c) return "";
@@ -776,7 +785,7 @@ function renderAdv() {
     return;
   }
   if (ev) {
-    el.innerHTML = swapBanner() + `<canvas class="event-img" id="evCv" role="img" aria-label="Сцена пригоди"></canvas>
+    el.innerHTML = swapBanner() + livedHtml() + `<canvas class="event-img" id="evCv" role="img" aria-label="Сцена пригоди"></canvas>
       <div class="dialog">${ev.dream ? `<div class="story-head">🌟 <b>Крок до мрії</b> · ${ev.dream} з 3</div>` : ""}${ev.story ? `<div class="story-head"><b>${esc(ev.story.title)}</b> · крок ${ev.story.step}</div>` : ""}${ev.series ? `<div class="story-head">📺 <b>${esc(ev.series.title)}</b> · серія ${ev.series.ep}</div>` : ""}
       ${ev.story && lastResult && lastResult.next === ev.id ? `<div class="prev">«${esc(lastResult.label)}» — ${esc(lastResult.text)}</div>` : ""}
       <p>${ev.twist ? "🌀 " : ""}${ev.other ? `👥 <b>${esc(ev.other)}</b> · ` : ""}${esc(ev.text)}</p>
@@ -1013,6 +1022,7 @@ async function refresh() {
   if (!$("#as").options.length) $("#as").innerHTML = Object.entries(L.humans).map(([id, n]) => `<option value="${id}">👤 ${esc(n)}</option>`).join("");
   $("#clock").textContent = `🕰 ${S.clock}`;
   $("#dailyBtn").textContent = S.daily ? "↩ До свого роду" : "🌅 Життя дня";
+  $("#as").disabled = !!S.daily;  // the life of the day has one player: no second egg, no neighbour of your own
   renderPet(); renderTabs(); renderDock(); payToast();
 }
 function place(pop) {  // keep the dropdown inside the screen (on phones the header wraps and buttons move left)
@@ -1115,7 +1125,7 @@ $("#exportSave").onclick = () => {
   $("#setPop").hidden = true;
   try {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([bridge.dump()], {type: "application/json"}));
+    a.href = URL.createObjectURL(new Blob([bridge.dump_dynasty()], {type: "application/json"}));  // the dynasty, even from the life of the day
     a.download = `kit-the-cat-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -1132,8 +1142,9 @@ $("#importFile").onchange = async e => {
   try {
     const text = await f.text();
     if (!await serial(() => bridge.restore(text))) return toast("Не вдалося прочитати сейв");
-    lastResult = null; swapNews = []; battle = null; more = ""; openNb = 0;
-    save(); await refresh(); toast("Сейв відновлено 🐾");
+    dailyDate = bridge.mode();  // the file replaced the dynasty and the game is back in it: save under its key
+    lastResult = null; lastLived = null; swapNews = []; battle = null; dynBattle = null; more = ""; openNb = 0;
+    save(); await refresh(); toast("Сейв відновлено 🐾"); warnUnsaved();
   } catch { toast("Не вдалося прочитати сейв"); }
 };
 /* ---------- app install + offline (GitHub Pages only: never on the Artifact host) ---------- */
@@ -1212,11 +1223,15 @@ async function start(data) {
     py.runPython("import sys; sys.path.insert(0, '/home/pyodide/game')");
     bridge = py.pyimport("bridge");
     step(2, "done"); step(3, "now");
-    let saved = (data && data.save) || "";
-    if (!saved) { try { saved = localStorage.getItem(SAVE_KEY) || ""; } catch { saved = ""; } }
-    const restored = await bridge.boot(saved);
+    let fallback = "";
+    try { fallback = localStorage.getItem(SAVE_KEY) || ""; } catch { fallback = ""; }
+    const restored = await bridge.boot((data && data.save) || "", fallback);  // a snapshot of the day is never the dynasty
+    if (data && data.daily && data.daily === kyivDate()) {  // a reload while the life of the day was open: back into it
+      await bridge.daily(data.daily, data.dailySave || store.get(DAILY_KEY(data.daily)) || "");
+      dailyDate = data.daily;
+    }
     step(3, "done");
-    window.claude?.hot?.snapshot?.(() => ({save: bridge.dump()}));
+    window.claude?.hot?.snapshot?.(() => ({save: bridge.dump_dynasty(), daily: dailyDate, dailySave: dailyDate ? bridge.dump() : ""}));
     await refresh();
     $("#loader").hidden = true;
     if (restored) toast("З поверненням! Гру відновлено.");

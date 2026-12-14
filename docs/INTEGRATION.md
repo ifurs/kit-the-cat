@@ -67,6 +67,9 @@ Progress you can show (0.20):
 - **Album.** `storage.life_summary(doc)` is what a finished life leaves behind (years, species, adventures, peak money,
   goal, dream, achievements, roles); `MemoryStore` keeps it as `life` on a grave and `Sandbox.album(owner, pet)` counts
   them. A host with its own storage may keep the same dict.
+- **Heir and stakes (GG-9).** `engine.heir_label(pet, adopted, pair)` picks the words for a waiting heir
+  (`flags["heir_adopted"]` marks an adopted egg; an old heir without it is a couple's). `Pet.stake` is level 3 when any
+  outcome, sure or not, can kill or scar, or when a failed check would kill on a natural 1 (`engine.CRIT_FAIL_HEALTH`).
 - **Jail.** A sentence is served in decisions: each `resolve` behind bars serves `engine.JAIL_STEP` (12) game hours
   of `pet.jail_until`, the wait since the previous decision included (`flags["_jail_at"]`: an adventure that came 8 h
   later takes 4 h more off), and costs at most `engine.JAIL_TIME` of life; the real-time expiry still works for

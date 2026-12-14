@@ -116,6 +116,13 @@ class Sandbox:
         self.news: dict[int, list[str]] = {}  # owner -> things that happened to their pet while they were not looking
         self.last_scene: dict[int, tuple] = {}  # owner -> (background, other pet's pid) of the latest adventure
         self._fights: OrderedDict[str, dict] = OrderedDict()   # spars paused at the decision: fight id -> state (in memory)
+        self.epoch = epoch
+        self.use_clock()
+
+    def use_clock(self) -> None:
+        """Make this sandbox's clock the engine's (a host that keeps two sandboxes — the browser game's dynasty and
+        its life of the day — calls it when it switches back to one)."""
+        epoch = self.epoch
         E.clock = (lambda: time.time() + self.offset) if epoch is None else (lambda: epoch + self.offset)
 
     # --- persistence ---------------------------------------------------------------------------
@@ -129,6 +136,9 @@ class Sandbox:
 
     async def _save_state(self, st: dict) -> None:
         st["sandbox_offset"], st["sandbox_feed"] = self.offset, self.world_feed[-30:]
+        cur = (await self.db.pet_chat(SANDBOX)).get("metrics")
+        if cur is not None:     # metric() writes the counts straight to the store: a state read earlier must not undo them
+            st["metrics"] = cur
         await self.db.set_pet_chat(SANDBOX, st)
 
     async def pets(self, tick: bool = True) -> list[E.Pet]:
@@ -206,7 +216,7 @@ class Sandbox:
             jail=_sentence(p), pending=None,
             genes=sprites.describe(p.genome), dna=sprites.dna_code(p.genome), rarity=sprites.rarity(p.genome)[1],
             rank=B.rank(p), elo=int(p.flags.get("elo", 1000)),
-            gen=p.gen, dynasty=p.dynasty, achievements=[p.ach_name(a) for a in p.achievements[-12:]], ach_total=len(p.achievements), heir=bool(p.heir), look=_look_key(p),
+            gen=p.gen, dynasty=p.dynasty, achievements=[p.ach_name(a) for a in p.achievements[-12:]], ach_total=len(p.achievements), heir=bool(p.heir), heir_from=E.heir_label(p, "adopt", "pair"), look=_look_key(p),
             quests=_quests(p), ancestors=self._ancestors(owner), album=self.album(owner, p), idle=_idle(p),
             persona=dict(temper=p.temper_name(), dream=p.dream_text(), fear=p.persona.get("fear", "")), emoji=E.SPECIES_EMOJI.get(p.species, "🐾"),
             swap=p.swap_label(names), news=self.news.pop(owner, []),
@@ -250,6 +260,8 @@ class Sandbox:
             if self.daily:   # everybody gets the same pet that day: species, gender, genes, name, character, dream
                 if old:
                     return "Життя дня вже прожито. Нове — завтра 🌅"
+                if any(x.owner_id < NPC_BASE for x in pets):
+                    return "Життя дня — одне на день, і його вже живе інший гравець на цьому пристрої 🌅"
                 r = random.Random(daily_seed(self.daily) + "|pet")
                 species, gender = r.choice(sorted(sprites.SPECIES)), r.choice(E.GENDERS)
                 p = E.new_pet(SANDBOX, owner, HUMANS.get(owner, f"Гравець {owner}"), species, [], r, gender=gender)
@@ -527,6 +539,8 @@ class Sandbox:
             if last.get("error"):
                 break
             lived.append(f"«{last['label']}»" + (f" → {' · '.join(last['key'])}" if last.get("key") else ""))
+            if last.get("match"):
+                lived.append(last["match"])
             if last.get("died") or last.get("chapter"):
                 break
         if not lived and last is None:

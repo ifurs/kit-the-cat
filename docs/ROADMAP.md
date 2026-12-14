@@ -26,6 +26,7 @@ PR, tag, Pages, the bot's pin) stays with the owner (`kit-release` skill).
 | GG-6 | Consequences line: the 2–3 biggest changes named at once | done |
 | GG-7 | Arena and neighbours: a playtest pass | done |
 | GG-8 | Measure second-life starts: the metric hook (the bot side is the bot's job) | done |
+| GG-9 | Codex review fixes: 12 findings (autopilot stakes, loans, the two web stores, daily owner, metrics, recaps, scars, adopted heir) | done |
 
 ## GG-0 · Step one (done in `feat/good-game`)
 
@@ -85,6 +86,13 @@ a bet on a third corner crashed after taking the money; «в лікарні» �
 **GG-8 · Measure — done.** `engine.ON_LIFE(kind, pet)` (born / heir / hatched / died), sandbox counters in the chat
 state (`metrics`), the metric and the bot's part in `docs/INTEGRATION.md` § Metrics.
 
+**GG-9 · Codex review fixes — done.** All 12 findings were real and are fixed, each with a test that failed
+before (`tests/test_codex_review.py`, 15 tests; `scripts/web_store_check.js`, 17 browser checks, 5 of them fail on the
+old build before it stops). `Pet.stake` reads level 3 from every outcome and the natural-1 hit
+(`CRIT_FAIL_HEALTH`), and `credit=` is money: 56 level-3 choices (was 41). The browser bridge keeps the dynasty
+sandbox and the day in memory; the snapshot and the save file are always the dynasty. Rerun: 100 lives, 12 487
+decisions, `playtest_checks --strict` exit 0; autopilot lives that drank the appendicitis tincture 6 → 0.
+
 ## Verification (2026-12-14)
 
 - `playtest_lives.py build/lives 100 8` → 100 lives, 12 717 decisions; `playtest_checks.py --strict` → exit 0 (the four
@@ -122,6 +130,9 @@ A real phone (only an emulated touch screen), sound, lives with several human pl
 | 2026-12-14 | No engine bias towards check events in `pick_event`; weight comes from new content | The bot's event stream stays as it is |
 | 2026-12-14 | Life of the day: separate slot, no NPCs, virtual clock, per-step seeded dice; five stars, not a score | Determinism without a server; a hidden formula is not comparable at a glance (Fable advisor) |
 | 2026-12-14 | Family: adoption + the matchmaker; no romance between a pet and a cast human | Tasteful; `partner` stays a pet id, so `fix_partners` / `mourn` are untouched (Fable advisor) |
+| 2026-12-14 | GG-9: a sure outcome that can kill or scar is a level-3 stake; a failed check counts the natural 1 only when that extra hit makes it lethal; a sure loan stays a price | Autopilot must not drink the tincture; level 1–2 on every checked button would be noise |
+| 2026-12-14 | GG-9: an import always replaces the dynasty and returns to it; a save of «Життя дня» is refused as a dynasty save; export is the dynasty | One meaning for «сейв»; the day has its own key and is never a file |
+| 2026-12-14 | GG-9: the day is played by player 1 whoever is picked; the switcher is off | One life per device per day keeps the stars comparable |
 | 2026-12-14 | Chapters, «Прожити розділ» and key decisions live in the sandbox only; `choose(None)` still works on a key decision | The bot has its own pacing; scripts and old clients keep working |
 | 2026-12-14 | Species locks only in the browser game (`Sandbox(locks=True)`); the local sandbox, tests and scripts keep all 7 | The album is the browser game's goal; developer tools must reach every species |
 | 2026-12-14 | Album unlocks are sideways (species, relics without skills), from graves only | Never stats; the bot allows every species and has no album |

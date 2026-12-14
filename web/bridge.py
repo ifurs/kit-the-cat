@@ -14,19 +14,39 @@ from kit_the_cat.sandbox.game import SANDBOX, Sandbox
 from kit_the_cat.storage import MemoryStore
 
 DB = MemoryStore()
-SB = Sandbox(DB, locks=True)
+DYN = Sandbox(DB, locks=True)   # the player's own game: kept for the whole visit (its paused duels, news, clock)
+SB = DYN                        # the game being played now: DYN, or the life of the day while it is open
+DAYS: dict[str, Sandbox] = {}   # the life of the day kept in memory, so a detour never loses it (even unsaved)
 _cache: OrderedDict = OrderedDict()
 
 
-async def boot(saved: str = "") -> bool:
-    restored = bool(saved) and DB.load(saved)
+def _is_day(store: MemoryStore) -> bool:
+    """A store of the life of the day (its pet carries flags.daily), never a dynasty."""
+    return any(isinstance(d, dict) and isinstance(d.get("flags"), dict) and d["flags"].get("daily")
+               for d in store.pets.values())
+
+
+def _dynasty_save(text: str) -> bool:
+    probe = MemoryStore()
+    return bool(text) and probe.load(text) and not _is_day(probe)
+
+
+async def boot(saved: str = "", fallback: str = "") -> bool:
+    """Start the dynasty from `saved` (the host's snapshot), else from `fallback` (the browser's save). A save of
+    the life of the day is never taken for the dynasty (an older page snapshotted whatever was open)."""
+    global SB, DYN
+    text = next((t for t in (saved, fallback) if _dynasty_save(t)), "")
+    restored = bool(text) and DB.load(text)
+    DYN = SB = Sandbox(DB, locks=True)
     await SB.init()
+    _cache.clear()
     return restored
 
 
 async def call(kind: str, owner: int, body: str = "{}") -> str:
-    """kind: state | lists | tour | do. Returns JSON (same shapes as the HTTP sandbox)."""
-    owner = owner if owner in (1, 2, 3) else 1
+    """kind: state | lists | tour | do. Returns JSON (same shapes as the HTTP sandbox). The life of the day has one
+    player: whoever is picked in the switcher plays it as player 1."""
+    owner = 1 if SB.daily else owner if owner in (1, 2, 3) else 1
     if kind == "state":
         out = await SB.view(owner)
     elif kind == "lists":
@@ -48,23 +68,38 @@ def dump() -> str:
     return SB.db.dump()
 
 
+def dump_dynasty() -> str:
+    """The dynasty's save whatever is open (the host snapshot and the save file are always the dynasty)."""
+    return DB.dump()
+
+
 async def daily(date: str, saved: str = "") -> bool:
     """Open the life of the day for `date` ("YYYY-MM-DD", the Kyiv date): its own store (the page keeps it under its
-    own key), so the dynasty is not touched. Returns True if a saved life of that day was restored."""
+    own key), so the dynasty is not touched. The day stays in memory for the visit: coming back to it the same day
+    continues it even when the browser could not keep the save. Returns True if a life of that day was restored."""
     global SB
-    store = MemoryStore()
-    restored = bool(saved) and store.load(saved)
-    SB = Sandbox(store, daily=date)
-    await SB.init()
+    sb = DAYS.get(date)
+    restored = sb is not None
+    if sb is None:
+        store = MemoryStore()
+        restored = bool(saved) and store.load(saved) and (not store.pets or _is_day(store))
+        if not restored:
+            store = MemoryStore()
+        DAYS.clear()            # one day at a time
+        sb = DAYS[date] = Sandbox(store, daily=date)
+        await sb.init()
+    sb.use_clock()
+    SB = sb
     _cache.clear()
     return restored
 
 
 async def dynasty() -> None:
-    """Back from the life of the day to the player's own game (its clock comes back with it)."""
+    """Back from the life of the day to the player's own game: the same sandbox, so a paused duel and the news wait
+    there, and its clock comes back with it."""
     global SB
-    SB = Sandbox(DB, locks=True)
-    await SB.init()
+    DYN.use_clock()
+    SB = DYN
     _cache.clear()
 
 
@@ -77,16 +112,19 @@ MAX_SAVE = 5 * 1024 * 1024
 
 
 async def restore(text: str) -> bool:
-    """Replace the game with a save file (untrusted: parsed as JSON, never run). The file is checked on a scratch
-    store first: the format, the shapes and that every pet loads. On any failure the current game is left as it is."""
-    global SB
+    """Replace the dynasty with a save file (untrusted: parsed as JSON, never run). The file is checked on a scratch
+    store first: the format, the shapes, that every pet loads and that it is not a life of the day. On any failure
+    the current game is left as it is. On success the page is back in the dynasty (mode() is ""); a life of the
+    day that was open stays as it was."""
+    global SB, DYN
     if not isinstance(text, str) or len(text) > MAX_SAVE:
         return False
     probe = MemoryStore()
     if not probe.load(text):
         return False
     shapes = ((probe.pets, dict), (probe.logs, list), (probe.graves, list), (probe.chats, dict), (probe.next_id, int))
-    if not all(isinstance(v, t) for v, t in shapes) or not all(isinstance(d, dict) for d in probe.pets.values()):
+    if not all(isinstance(v, t) for v, t in shapes) or not all(isinstance(d, dict) for d in probe.pets.values()) \
+            or _is_day(probe):
         return False
     try:
         for d in probe.pets.values():
@@ -96,8 +134,10 @@ async def restore(text: str) -> bool:
         await sb.view(1)
     except Exception:
         return False
+    finally:
+        SB.use_clock()          # the probe set its own clock
     DB.load(text)
-    SB = Sandbox(DB, locks=True)
+    DYN = SB = Sandbox(DB, locks=True)
     await SB.init()
     _cache.clear()
     return True

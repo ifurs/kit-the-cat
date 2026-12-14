@@ -3,6 +3,24 @@
 Newest first. Each entry: date · title · roadmap rows ([ROADMAP.md](ROADMAP.md)); what changed, numbers, what is open,
 the check result.
 
+## 2026-12-14 · Codex review fixes · GG-9
+
+- 12 findings checked in the code; all real, all fixed with a regression test that failed first
+  (`tests/test_codex_review.py`; browser: `scripts/web_store_check.js` on the Pyodide build, 17/17 ok, fails on the old build).
+- Engine: `Pet.stake` level 3 from every outcome + the natural-1 hit (`CRIT_FAIL_HEALTH`), `credit=` counts as money
+  (level-3 choices 41 → 56, level 2 96 → 86); a scar is a `scar` journal kind (importance 2, goes into the story);
+  `flags["heir_adopted"]` + `engine.heir_label` («прийомний» heir). New public names: `CRIT_FAIL_HEALTH`, `heir_label`.
+- Sandbox: `_save_state` keeps the metrics `metric()` wrote; the day refuses a second player's egg; the matchmaker
+  line goes into the chapter recap; `use_clock()`; the view sends `heir_from`.
+- Web: `bridge` keeps `DYN` and the day (`DAYS`) for the visit, `dump_dynasty`, `boot(saved, fallback)` skips a save
+  of the day, `restore` refuses one and returns to the dynasty; the page snapshots both, restores a paused duel after
+  the day, disables the switcher in the day, warns once when the browser cannot save. Both front-ends: the recap stays
+  over a key decision, the match line is shown, the adopted heir label.
+- Existing pets: survive every change (flags only; old heirs read as from a couple; stake is computed, not stored).
+  Bot behaviour change: autopilot now skips 15 more lethal choices.
+- Playtest: 100 lives, 12 487 decisions, `--strict` exit 0; leads as before (booze<18 5: train samohon / vape offer).
+- Content review: two toasts reworded (agent's fix + nit), the rest ok.
+
 ## 2026-12-14 · Two follow-up fixes after the verification · GG-5 GG-7
 
 - «⏩ Прожити розділ» sat in the same row as «▶ Нова пригода», so the phone rule that hides that duplicate of the
