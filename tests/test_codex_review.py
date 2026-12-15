@@ -135,6 +135,7 @@ def test_the_matchmaker_line_goes_into_the_chapter_recap(clock):
         return [], (await sb.pet(1, tick=False)).flags.get("_matched")
     lived, matched = asyncio.run(go())
     assert matched and any("Баба Галя" in x for x in lived)
+    assert all(x.startswith("«") for x in lived), "R4.8: the introduction is part of its choice, not an adventure"
 
 
 # --- 11 · a healed scar stays in the life story ------------------------------------------------------------------
@@ -181,8 +182,13 @@ def test_a_baby_after_an_adoption_makes_the_heir_from_the_pair():
 
 
 # --- 1, 2, 3, 7 · the browser bridge keeps the dynasty and the life of the day apart -----------------------------
-def _with_pet(text: str) -> bool:
-    return bool(json.loads(text)["pets"])
+EMPTY = json.dumps({"v": 1, "pets": {}, "logs": [], "graves": [], "chats": {}, "next_id": 1})
+
+
+def _fixture(name: str) -> str:
+    """A host snapshot's save made by the page before round 4 (6981f75): no mode tag.
+    dynasty: Мурчик of player 1 · day_no_egg: the day opened, no egg yet · day_player2: player 2 took the day."""
+    return json.loads((ROOT / "tests" / "fixtures" / f"web_pre_r4_{name}.json").read_text())["save"]
 
 
 def test_boot_never_takes_a_life_of_the_day_for_the_dynasty(clock):
@@ -197,7 +203,7 @@ def test_boot_never_takes_a_life_of_the_day_for_the_dynasty(clock):
         day = bridge.dump()
         assert bridge.dump_dynasty() == dyn          # the snapshot takes the dynasty while the day is open
         await bridge.dynasty()
-        bridge.DB.load(json.dumps({"v": 1, "pets": {}, "logs": [], "graves": [], "chats": {}, "next_id": 1}))
+        bridge.DB.load(EMPTY)
         ok = await bridge.boot(day, dyn)             # an old snapshot of the day: the dynasty comes from the fallback
         pets = json.loads(bridge.dump())["pets"]
         return ok, pets, bridge.mode()
@@ -207,20 +213,26 @@ def test_boot_never_takes_a_life_of_the_day_for_the_dynasty(clock):
 
 def test_import_during_the_life_of_the_day_goes_to_the_dynasty(clock):
     import bridge
+    file = _fixture("dynasty")                      # another dynasty: its Мурчик is not in the game being played
 
     async def go():
+        bridge.DB.load(EMPTY)
         await bridge.boot("")
+        await bridge.call("do", 1, json.dumps({"action": "create", "x": "cat"}))
         await bridge.call("do", 1, json.dumps({"action": "npcs", "x": 2}))
-        file = bridge.dump()
+        mine = json.loads(await bridge.call("state", 1))["pet"]["name"]
         await bridge.daily(DAY, "")
         await bridge.call("do", 1, json.dumps({"action": "create", "x": "cat"}))
         day = bridge.dump()
         assert await bridge.restore(file)
-        after = bridge.mode(), bridge.dump_dynasty() == file
+        st = json.loads(await bridge.call("state", 1))
+        after = bridge.mode(), st["pet"]["name"], [x["owner"] for x in st["players"]], bridge.dump_dynasty()
         await bridge.daily(DAY, "")
-        return after, bridge.dump() == day, await bridge.restore(day)
-    (mode, dyn_ok), day_kept, took_day = asyncio.run(go())
-    assert mode == "" and dyn_ok, "the import replaces the dynasty and the page is back in it"
+        return mine, after, bridge.dump() == day, await bridge.restore(day)
+    mine, (mode, name, owners, saved), day_kept, took_day = asyncio.run(go())
+    assert mine != "Мурчик" and mode == "" and name == "Мурчик" and owners == [1], "the file is the dynasty now"
+    names = lambda t: {k: d["name"] for k, d in json.loads(t)["pets"].items()}  # noqa: E731
+    assert names(saved) == names(file), "and it is what the page saves"
     assert day_kept, "the life of the day is untouched"
     assert not took_day, "a life of the day is not a dynasty save"
     asyncio.run(bridge.dynasty())
@@ -249,7 +261,7 @@ def test_a_paused_duel_survives_a_daily_detour(clock):
 
     async def go():
         await bridge.boot("")
-        bridge.DB.load(json.dumps({"v": 1, "pets": {}, "logs": [], "graves": [], "chats": {}, "next_id": 1}))
+        bridge.DB.load(EMPTY)
         await bridge.boot("")
         await bridge.call("do", 1, json.dumps({"action": "create", "x": "cat"}))
         await bridge.call("do", 1, json.dumps({"action": "hatch"}))
@@ -270,3 +282,108 @@ def test_a_paused_duel_survives_a_daily_detour(clock):
         return r["battle"], clock_back
     r, clock_back = asyncio.run(go())
     assert "error" not in r and clock_back
+
+
+# --- round 4 (2026-12-15) -------------------------------------------------------------------------------------------
+async def _reload(snap: dict) -> None:
+    """What the page does after a host reload (web/index.html start()), on a fresh bridge."""
+    import bridge
+    bridge.DAYS.clear()
+    bridge.DB.load(EMPTY)
+    await bridge.boot(snap.get("save", ""), snap.get("local", ""))
+    day = snap.get("day") or snap.get("daily")
+    if day:
+        await bridge.daily(day, snap.get("daySave", ""), snap.get("daily") == day)
+
+
+def test_r4_1_an_old_snapshot_of_the_day_before_its_egg_never_replaces_the_dynasty(clock):
+    import bridge
+
+    async def go():
+        await _reload(dict(save=_fixture("day_no_egg"), local=_fixture("dynasty")))
+        names = [d["name"] for d in json.loads(bridge.dump_dynasty())["pets"].values()]
+        tags = json.loads(bridge.dump_dynasty()).get("mode")
+        await bridge.daily(DAY, "")
+        tags = tags, json.loads(bridge.dump()).get("mode")
+        await bridge.dynasty()
+        reset = json.dumps({"mode": "dynasty", **json.loads(EMPTY)})
+        await _reload(dict(save=reset, local=_fixture("dynasty")))      # a new page's snapshot of a reset dynasty
+        return names, tags, json.loads(bridge.dump_dynasty())["pets"]
+    names, tags, after_reset = asyncio.run(go())
+    assert names == ["Мурчик"], "the dynasty with pets wins over the ambiguous empty snapshot"
+    assert tags == ("dynasty", "day"), "new saves say which game they hold"
+    assert after_reset == {}, "a tagged snapshot is trusted, even an empty one"
+
+
+def test_r4_2_the_day_survives_a_host_reload_after_going_back_to_the_dynasty(clock):
+    import bridge
+
+    async def go():
+        await _reload(dict(save=_fixture("dynasty")))
+        await bridge.daily(DAY, "")
+        await bridge.call("do", 1, json.dumps({"action": "create", "x": "cat"}))
+        await bridge.call("do", 1, json.dumps({"action": "hatch"}))
+        name = json.loads(await bridge.call("state", 1))["pet"]["name"]
+        await bridge.dynasty()                        # the browser keeps nothing; the host snapshot is all there is
+        snap = dict(save=bridge.dump_dynasty(), daily=bridge.mode(), day=bridge.day_date(), daySave=bridge.dump_day())
+        await _reload(snap)
+        mode, pet = bridge.mode(), json.loads(await bridge.call("state", 1))["pet"]["name"]
+        await bridge.daily(DAY, "")                   # the player opens the day again: storage has nothing
+        back = json.loads(await bridge.call("state", 1))["pet"]
+        await bridge.dynasty()
+        return snap, name, mode, pet, back
+    snap, name, mode, pet, back = asyncio.run(go())
+    assert snap["daily"] == "" and snap["day"] == DAY and snap["daySave"], "the snapshot keeps the day while it is closed"
+    assert mode == "" and pet == "Мурчик", "the reload stays in the dynasty"
+    assert back and back["name"] == name, "and today's life is still there"
+
+
+def test_r4_3_a_day_an_older_page_gave_to_player_2_stays_playable(clock):
+    import bridge
+
+    async def go():
+        await _reload(dict(save=_fixture("dynasty")))
+        assert await bridge.daily(DAY, _fixture("day_player2"))
+        st = json.loads(await bridge.call("state", 1))
+        egg = json.loads(await bridge.call("do", 3, json.dumps({"action": "create", "x": "cat"})))["message"]
+        go = json.loads(await bridge.call("do", 1, json.dumps({"action": "adventure"})))
+        played = json.loads(await bridge.call("state", 1))["pet"]
+        png = await bridge.card_png(1)
+        await bridge.dynasty()
+        return st, egg, go, played, png
+    st, egg, go, played, png = asyncio.run(go())
+    assert st["owner"] == 2 and st["pet"]["name"] == "Водичка", "the day's owner is the one who plays"
+    assert "вже" in egg and "одне" not in egg
+    assert played["pending"] or go.get("result"), go
+    assert png, "the life card is the day's pet"
+
+
+@pytest.mark.parametrize("bad", ["null", "[]", "5", '"x"', "{", '{"v": 1}',
+                                 '{"v":1,"pets":[],"logs":[],"graves":[],"chats":{},"next_id":1}',
+                                 '{"v":1,"pets":{"1":5},"logs":[],"graves":[],"chats":{},"next_id":1}',
+                                 '{"v":1,"pets":{"1":{"flags":7}},"logs":[],"graves":[],"chats":{},"next_id":1}',
+                                 '{"v":1,"pets":{},"logs":{},"graves":[],"chats":{},"next_id":"1"}'])
+def test_r4_4_a_broken_host_snapshot_falls_back_to_the_browser_save(clock, bad):
+    import bridge
+
+    async def go():
+        await _reload(dict(save=bad, local=_fixture("dynasty")))
+        dyn = [d["name"] for d in json.loads(bridge.dump_dynasty())["pets"].values()]
+        day = await bridge.daily(DAY, bad)            # a broken save of the day: a fresh day, not a crash
+        st = json.loads(await bridge.call("state", 1))
+        await bridge.dynasty()
+        return dyn, day, st["pet"]
+    dyn, day, pet = asyncio.run(go())
+    assert dyn == ["Мурчик"] and day is False and pet is None
+
+
+def test_r4_5_a_healed_scar_outlives_a_full_story():
+    p = grown()
+    p.note("ach", "🏆 перший спогад")
+    assert p.scar("back", random.Random(1))
+    for i in range(E.STORY_MAX + 4):                # later highlights fill the story past its cap
+        p.note("ach", f"🏆 досягнення {i}")
+    p.flags.pop("scar_back")                        # healed
+    story = E.life_summary(p)["story"]
+    assert len(p.story) == E.STORY_MAX and p.scars() == []
+    assert any("рубець" in x for x in story) and story[0] == "🏆 перший спогад"

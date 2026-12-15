@@ -630,8 +630,9 @@ function recapHtml(st) {  // the end of a multi-step story: every decision and w
 
 function renderAdv() {
   const el = $("#view"), p = S.pet, ev = p && p.pending;
-  if (!p || p.state !== "alive") {
-    el.innerHTML = `<p class="empty muted">${!p ? `Спершу заведи пета ${wide.matches ? "←" : "↑"}` : p.state === "egg" ? `Яйце ще гріється — тисни «🐣 Вилупити» ${wide.matches ? "←" : "↑"}` : "Пригоди — для живих 🪦"}</p>`;
+  if (!p || p.state !== "alive") {  // a death at the key decision: the chapter's recap and the last choice stay
+    const last = p && p.state === "dead" ? livedHtml() + resultHtml(lastResult) : "";
+    el.innerHTML = `${last}<p class="empty muted">${!p ? `Спершу заведи пета ${wide.matches ? "←" : "↑"}` : p.state === "egg" ? `Яйце ще гріється — тисни «🐣 Вилупити» ${wide.matches ? "←" : "↑"}` : "Пригоди — для живих 🪦"}</p>`;
     return;
   }
   if (ev) {
@@ -961,7 +962,7 @@ $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.d
 $("#npcs").onclick = () => { $("#setPop").hidden = true; act("npcs", 3); };
 $("#world").onclick = () => { $("#setPop").hidden = true; act("world", ""); };
 $("#reset").onclick = () => { if (confirm("Стерти всю пісочницю?")) { $("#setPop").hidden = true; lastResult = null; battle = null; act("reset"); } };
-$("#as").onchange = () => { lastResult = null; swapNews = []; battle = null; more = ""; openNb = 0; refresh(); };
+$("#as").onchange = () => { lastResult = null; lastLived = null; swapNews = []; battle = null; more = ""; openNb = 0; refresh(); };
 refresh().catch(e => toast("Сервер не відповідає: " + e.message));
 </script>
 </body>

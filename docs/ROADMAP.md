@@ -27,6 +27,7 @@ PR, tag, Pages, the bot's pin) stays with the owner (`kit-release` skill).
 | GG-7 | Arena and neighbours: a playtest pass | done |
 | GG-8 | Measure second-life starts: the metric hook (the bot side is the bot's job) | done |
 | GG-9 | Codex review fixes: 12 findings (autopilot stakes, loans, the two web stores, daily owner, metrics, recaps, scars, adopted heir) | done |
+| R4 | Codex round 4: 10 findings on the GG-9 fixes (old snapshots, the day after a reload, the day's owner, broken saves, scars, recaps, tests) | done |
 
 ## GG-0 · Step one (done in `feat/good-game`)
 
@@ -93,6 +94,24 @@ old build before it stops). `Pet.stake` reads level 3 from every outcome and the
 sandbox and the day in memory; the snapshot and the save file are always the dynasty. Rerun: 100 lives, 12 487
 decisions, `playtest_checks --strict` exit 0; autopilot lives that drank the appendicitis tincture 6 → 0.
 
+## Codex round 4 (2026-12-15)
+
+Codex reviewed `6981f75..HEAD` (the GG-9 fixes). Each finding was confirmed in the code or by a repro first. Fixture
+snapshots of the page before this round (made by 6981f75's own bridge): `tests/fixtures/web_pre_r4_*.json`.
+
+| ID | Finding | Result |
+|---|---|---|
+| R4.1 | An old host snapshot of the day before its egg (no pet, no `flags.daily`) replaced a dynasty with pets | done: saves carry `"mode"` (`dynasty` / `day`); an untagged empty save gives way to a dynasty with pets; a tagged one is trusted |
+| R4.2 | No browser storage: day played, back to the dynasty, host reload → the day was gone (`dailySave` was "") | done: the snapshot keeps the day in memory (`day`, `daySave`) whichever game is open; the reload puts it back without opening it |
+| R4.3 | A pre-fix day of player 2 or 3: no pet for player 1 and no egg either | done: the day is played by the owner of its pet (`bridge._owner`, also the life card); the switcher shows that owner, locked, and gives the dynasty its player back |
+| R4.4 | `boot("null", …)` raised; a bad `pets` shape crashed `_is_day` | done: every snapshot, browser save and day save goes through `bridge._parse` (JSON object, shapes, every pet loads); a bad one is skipped |
+| R4.5 | A healed scar could be evicted from a full life story | done: story eviction keeps scar entries (3 per life at most) |
+| R4.6 | A death at the key decision after «Прожити розділ» hid the recap and the result | done: the dead branch of `renderAdv` shows both (both front-ends) |
+| R4.7 | The chapter recap of player 1 showed over player 2's decision | done: the switcher clears `lastLived` (both front-ends) |
+| R4.8 | баба Галя's introduction counted as a second adventure | done: it is part of its choice's line in `lived` |
+| R4.9 | The import tests imported the dynasty already loaded | done: both import another dynasty (Мурчик) and check the game and the saved store; the pytest fails on a restore that ignores the file |
+| R4.10 | The duel check stopped after one move | done: the restored duel is played through the page to a winner, checked against the pet's wins/losses |
+
 ## Verification (2026-12-14)
 
 - `playtest_lives.py build/lives 100 8` → 100 lives, 12 717 decisions; `playtest_checks.py --strict` → exit 0 (the four
@@ -133,6 +152,8 @@ A real phone (only an emulated touch screen), sound, lives with several human pl
 | 2026-12-14 | GG-9: a sure outcome that can kill or scar is a level-3 stake; a failed check counts the natural 1 only when that extra hit makes it lethal; a sure loan stays a price | Autopilot must not drink the tincture; level 1–2 on every checked button would be noise |
 | 2026-12-14 | GG-9: an import always replaces the dynasty and returns to it; a save of «Життя дня» is refused as a dynasty save; export is the dynasty | One meaning for «сейв»; the day has its own key and is never a file |
 | 2026-12-14 | GG-9: the day is played by player 1 whoever is picked; the switcher is off | One life per device per day keeps the stars comparable |
+| 2026-12-15 | R4: a day an older page gave to player 2 or 3 stays theirs (the owner of the day's pet plays it); a new day is still player 1's | Their life of the day is not lost; still one life per device per day |
+| 2026-12-15 | R4: saves carry a mode tag; an untagged save without pets is ambiguous and gives way to a dynasty with pets; a tagged one is trusted even empty | Old snapshots cannot be told apart otherwise; a reset dynasty must stay reset |
 | 2026-12-14 | Chapters, «Прожити розділ» and key decisions live in the sandbox only; `choose(None)` still works on a key decision | The bot has its own pacing; scripts and old clients keep working |
 | 2026-12-14 | Species locks only in the browser game (`Sandbox(locks=True)`); the local sandbox, tests and scripts keep all 7 | The album is the browser game's goal; developer tools must reach every species |
 | 2026-12-14 | Album unlocks are sideways (species, relics without skills), from graves only | Never stats; the bot allows every species and has no album |

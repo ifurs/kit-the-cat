@@ -421,7 +421,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 let S, L, T, tab = store.get("ks-tab") || "adv", more = "", lastResult = null, battle = null, openNb = 0, busy = false;
 let lastLived = null;  // «⏩ Прожити розділ»: the adventures the pet lived by itself
 let swapNews = [], swapBust = 0;  // body swap: notices from a neighbour / the autopilot; bust = reload the avatar now
-const me = () => dailyDate ? 1 : +($("#as").value || 1);  // the life of the day has one player
+const me = () => +($("#as").value || 1);  // the life of the day has one player: Python picks it, the switcher shows it
 const SK = {str: "💪", int: "🧠", cha: "😎", luck: "🍀"}, SKN = {str: "сила", int: "розум", cha: "харизма", luck: "удача"};
 const num = n => Math.round(n).toLocaleString("uk-UA"), sgn = n => (n < 0 ? "−" : "+") + num(Math.abs(n));
 const partsTip = parts => (parts || []).map(([l, v]) => `${l} ${sgn(v)}`).join("\n");  // what the chance adds up from
@@ -438,6 +438,8 @@ async function pyCall(kind, body) {
 }
 let dailyDate = "";  // the life of the day while it is open: its own save, the dynasty waits under SAVE_KEY
 let dynBattle = null;  // a duel of the dynasty paused while the life of the day is open (Python keeps its sandbox)
+let dynAs = "";  // the dynasty's player in the switcher while the life of the day locks it to the day's owner
+function leftDay() { if (dynAs) { $("#as").value = dynAs; dynAs = ""; } }  // back in the dynasty: its player again
 const DAILY_KEY = d => "kit-daily-" + d;
 const kyivDate = () => new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Kyiv"}).format(new Date());
 let unsaved = false, warnedUnsaved = false;
@@ -466,7 +468,7 @@ async function toggleDaily() {  // the same life for everybody today ↔ the pla
       dailyDate = d; dynBattle = battle; battle = null; tab = "adv";
     } else {
       await serial(() => bridge.dynasty());
-      dailyDate = ""; battle = dynBattle; dynBattle = null; tab = battle ? "arena" : "adv";
+      dailyDate = ""; leftDay(); battle = dynBattle; dynBattle = null; tab = battle ? "arena" : "adv";
     }
     lastResult = null; lastLived = null; more = "";
     await refresh();
@@ -780,8 +782,9 @@ function recapHtml(st) {  // the end of a multi-step story: every decision and w
 
 function renderAdv() {
   const el = $("#view"), p = S.pet, ev = p && p.pending;
-  if (!p || p.state !== "alive") {
-    el.innerHTML = `<p class="empty muted">${!p ? `Спершу заведи пета ${wide.matches ? "←" : "↑"}` : p.state === "egg" ? `Яйце ще гріється — тисни «🐣 Вилупити» ${wide.matches ? "←" : "↑"}` : "Пригоди — для живих 🪦"}</p>`;
+  if (!p || p.state !== "alive") {  // a death at the key decision: the chapter's recap and the last choice stay
+    const last = p && p.state === "dead" ? livedHtml() + resultHtml(lastResult) : "";
+    el.innerHTML = `${last}<p class="empty muted">${!p ? `Спершу заведи пета ${wide.matches ? "←" : "↑"}` : p.state === "egg" ? `Яйце ще гріється — тисни «🐣 Вилупити» ${wide.matches ? "←" : "↑"}` : "Пригоди — для живих 🪦"}</p>`;
     return;
   }
   if (ev) {
@@ -1023,6 +1026,7 @@ async function refresh() {
   $("#clock").textContent = `🕰 ${S.clock}`;
   $("#dailyBtn").textContent = S.daily ? "↩ До свого роду" : "🌅 Життя дня";
   $("#as").disabled = !!S.daily;  // the life of the day has one player: no second egg, no neighbour of your own
+  if (S.daily) { if (!dynAs) dynAs = $("#as").value; $("#as").value = String(S.owner); }  // …the owner of its pet
   renderPet(); renderTabs(); renderDock(); payToast();
 }
 function place(pop) {  // keep the dropdown inside the screen (on phones the header wraps and buttons move left)
@@ -1142,7 +1146,7 @@ $("#importFile").onchange = async e => {
   try {
     const text = await f.text();
     if (!await serial(() => bridge.restore(text))) return toast("Не вдалося прочитати сейв");
-    dailyDate = bridge.mode();  // the file replaced the dynasty and the game is back in it: save under its key
+    dailyDate = bridge.mode(); leftDay();  // the file replaced the dynasty and the game is back in it: save under its key
     lastResult = null; lastLived = null; swapNews = []; battle = null; dynBattle = null; more = ""; openNb = 0;
     save(); await refresh(); toast("Сейв відновлено 🐾"); warnUnsaved();
   } catch { toast("Не вдалося прочитати сейв"); }
@@ -1203,7 +1207,7 @@ function offline() {  // after the boot: the worker's precache then reuses what 
   }).catch(() => {});
 }
 $("#dailyBtn").onclick = () => { $("#setPop").hidden = true; toggleDaily(); };
-$("#as").onchange = () => { lastResult = null; swapNews = []; battle = null; more = ""; openNb = 0; refresh(); };
+$("#as").onchange = () => { lastResult = null; lastLived = null; swapNews = []; battle = null; more = ""; openNb = 0; refresh(); };
 /* ---------- boot ---------- */
 function step(n, state) { const li = $("#st" + n); if (li) li.className = state; }
 async function start(data) {
@@ -1226,12 +1230,13 @@ async function start(data) {
     let fallback = "";
     try { fallback = localStorage.getItem(SAVE_KEY) || ""; } catch { fallback = ""; }
     const restored = await bridge.boot((data && data.save) || "", fallback);  // a snapshot of the day is never the dynasty
-    if (data && data.daily && data.daily === kyivDate()) {  // a reload while the life of the day was open: back into it
-      await bridge.daily(data.daily, data.dailySave || store.get(DAILY_KEY(data.daily)) || "");
-      dailyDate = data.daily;
+    const day = data && (data.day || data.daily);  // the life of the day the last visit kept, open or not
+    if (day && day === kyivDate()) {  // a reload: the day comes back; the page goes into it only if it was open
+      await bridge.daily(day, data.daySave || data.dailySave || store.get(DAILY_KEY(day)) || "", data.daily === day);
+      if (data.daily === day) dailyDate = day;
     }
     step(3, "done");
-    window.claude?.hot?.snapshot?.(() => ({save: bridge.dump_dynasty(), daily: dailyDate, dailySave: dailyDate ? bridge.dump() : ""}));
+    window.claude?.hot?.snapshot?.(() => ({save: bridge.dump_dynasty(), daily: dailyDate, day: bridge.day_date(), daySave: bridge.dump_day()}));
     await refresh();
     $("#loader").hidden = true;
     if (restored) toast("З поверненням! Гру відновлено.");

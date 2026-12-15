@@ -931,9 +931,11 @@ class Pet:
         self.log = self.log[-60:]
         if IMPORTANCE.get(kind, 0) >= 2 and kind not in ("died", "heir") and all(x[2] != text[:200] for x in self.story):
             self.story.append([int(now()), kind, text[:200]])
-            if len(self.story) > STORY_MAX:  # keep the first moment; drop the oldest of the least important
-                low = min(IMPORTANCE.get(k, 0) for _, k, _ in self.story[1:])
-                del self.story[next(i for i in range(1, len(self.story)) if IMPORTANCE.get(self.story[i][1], 0) == low)]
+            if len(self.story) > STORY_MAX:  # keep the first moment and the scars (SCAR_MAX of them, they last a
+                # life, even healed); drop the oldest of the least important
+                out = [i for i in range(1, len(self.story)) if self.story[i][1] != "scar"] or list(range(1, len(self.story)))
+                low = min(IMPORTANCE.get(self.story[i][1], 0) for i in out)
+                del self.story[next(i for i in out if IMPORTANCE.get(self.story[i][1], 0) == low)]
 
     def ach(self, name: str) -> str | None:
         if name in self.achievements:

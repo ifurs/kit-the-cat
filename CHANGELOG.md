@@ -74,6 +74,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   - A scar is a `scar` journal entry that goes into the life story, so it stays there after it heals.
   - An adopted heir is «прийомний», not «від пари» (`flags["heir_adopted"]`, `engine.heir_label`; the view sends
     `heir_from`). Old saves: an heir without the flag is a couple's, as before.
+- Codex review, round 4 (fixes of the fixes):
+  - Browser game: saves say which game they hold (`"mode": "dynasty" | "day"`). An older page's snapshot of
+    «Життя дня» before its egg no longer replaces a dynasty with pets; a broken host snapshot falls back to the
+    browser's save instead of stopping the game; the host snapshot keeps today's life even after the player went back
+    to the dynasty, so a reload without browser storage does not lose it.
+  - A life of the day an older page gave to player 2 or 3 is played by that player (the switcher shows them, locked).
+  - A scar stays in a full life story; a death at a key decision keeps the chapter recap and the result on screen;
+    the recap stays with its player; баба Галя's introduction is not counted as one more adventure.
 
 ## [0.25.2] — 2026-12-10
 

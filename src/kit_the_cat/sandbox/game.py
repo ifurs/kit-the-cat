@@ -538,9 +538,8 @@ class Sandbox:
             last = await self.choose(owner, None)
             if last.get("error"):
                 break
-            lived.append(f"«{last['label']}»" + (f" → {' · '.join(last['key'])}" if last.get("key") else ""))
-            if last.get("match"):
-                lived.append(last["match"])
+            lived.append(f"«{last['label']}»" + (f" → {' · '.join(last['key'])}" if last.get("key") else "")
+                         + (f" · {last['match']}" if last.get("match") else ""))   # one adventure, one line
             if last.get("died") or last.get("chapter"):
                 break
         if not lived and last is None:

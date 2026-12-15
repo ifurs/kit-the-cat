@@ -98,8 +98,11 @@ async def test_two_humans_can_meet(client):
     await do(client, "advance", 1)
     s1 = await state(client, 1)
     assert s1["pet"]["state"] == "alive", "autopilot care should keep the pet alive"
-    if s1["pet"]["pending"]:
+    for _ in range(6):                      # a story of several steps (the date picks it) keeps one pending
+        if not s1["pet"]["pending"]:
+            break
         await do(client, "choose", None, who=1)
+        s1 = await state(client, 1)
     msg = (await do(client, "adventure", None, kind="fight", **{"with": 2}))["message"]
     s1 = await state(client, 1)
     assert s1["pet"]["pending"] and s1["pet"]["pending"]["other"], msg

@@ -3,6 +3,23 @@
 Newest first. Each entry: date · title · roadmap rows ([ROADMAP.md](ROADMAP.md)); what changed, numbers, what is open,
 the check result.
 
+## 2026-12-15 · Codex round 4: fixes of the GG-9 fixes · R4.1–R4.10
+
+- 10 findings, all confirmed (repro on the bridge for R4.1/3/4, code read for the rest), all fixed; none "not a bug".
+- Data loss first (R4.1–R4.4): saves carry `"mode": "dynasty" | "day"`; `bridge._parse` checks every snapshot,
+  browser save and day save (bad JSON, `null`, wrong shapes, a pet that does not load → skipped, no crash); an
+  untagged empty snapshot gives way to a dynasty with pets; the host snapshot holds the day in memory (`day`,
+  `daySave`) whichever game is open and a reload restores it without opening it (`bridge.daily(…, enter=False)`);
+  a day an older page gave to player 2/3 is played by its owner (`bridge._owner`, the switcher shows it, locked).
+- Fixture snapshots made by the pre-fix page's own bridge (6981f75): `tests/fixtures/web_pre_r4_{dynasty,day_no_egg,day_player2}.json`.
+- R4.5 story eviction keeps scars; R4.6/R4.7 both front-ends (dead branch shows recap + result; switcher clears the
+  recap); R4.8 the matchmaker line joins its choice in `lived`; R4.9/R4.10 tests now import another dynasty and play
+  the restored duel to a winner.
+- Tests: `tests/test_codex_review.py` 29 (13 fail on the pre-fix code; the import test fails on a restore that ignores
+  the file); `scripts/web_store_check.js` 27 checks, `WEB STORES OK`.
+- Also: `tests/test_play_sandbox.py::test_two_humans_can_meet` failed on 2026-12-15 on the pre-round code too (the date
+  picked a two-step story, so a pending step was left before the fight); it now finishes the story first.
+
 ## 2026-12-14 · Codex review fixes · GG-9
 
 - 12 findings checked in the code; all real, all fixed with a regression test that failed first
