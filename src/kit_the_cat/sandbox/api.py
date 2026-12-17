@@ -35,6 +35,9 @@ async def dispatch(sb: Sandbox, o: int, b: dict) -> dict:
         msg = await sb.adventure(o, str(b.get("kind", "")), int(b.get("with") or 0))
     elif a == "choose":
         return dict(result=await sb.choose(o, None if x is None else int(x)))
+    elif a == "chapter":
+        out = await sb.live_chapter(o)
+        return dict(result=out["result"], lived=out["lived"], message=out.get("message", ""))
     elif a == "equip":
         msg = await sb.equip(o, int(x))
     elif a == "buy":

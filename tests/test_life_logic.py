@@ -210,7 +210,30 @@ def test_the_closing_scene_is_scheduled_before_the_end_and_fits_the_life():
             assert not any("die" in o.fx or "lifespan" in o.fx for o in c.outs + c.fail), (e.id, c.label)
     young = _pet(2, "Мурчик", 3, 40.0)
     young._age_checks(random.Random(1))
-    assert not young.followups
+    assert not [f for f in young.followups if f[0] in E.FINAL_SCENES]
+
+
+def test_the_first_step_of_the_dream_is_queued_for_every_life():
+    for goal in E.GOALS:
+        p = _pet(1, "Мурчик", 3, E.DREAM_FROM)
+        p.persona.update(goal=goal, dream=E.GOALS[goal])
+        p._age_checks(random.Random(1))
+        assert [f[0] for f in p.followups] == [f"dr_{goal}_1"], goal
+        p._age_checks(random.Random(1))
+        assert len(p.followups) == 1                               # once
+        p.years += E.DREAM_WAIT
+        e, other = p.pick_event([], random.Random(1))
+        assert e.id == f"dr_{goal}_1" and other is None
+    started = _pet(1, "Мурчик", 3, E.DREAM_FROM)
+    teen = _pet(1, "Мурчик", 2, 15.0)                              # a teen's dream may come by chance, but is not pushed: it fails too often at 15
+    teen._age_checks(random.Random(1))
+    assert not teen.followups
+    started.flags[f"dr_{started.persona['goal']}"] = 1              # the dream is already on its way: nothing to queue
+    started._age_checks(random.Random(1))
+    assert not started.followups
+    old = _pet(1, "Дід", 4, 70.0)
+    old._age_checks(random.Random(1))
+    assert not old.followups
 
 
 def test_the_first_child_starts_the_chain_and_every_outcome_continues_it():
@@ -440,6 +463,20 @@ def test_a_sentence_is_served_in_decisions_and_does_not_eat_years():
     assert p.years - y0 <= 48 / E.JAIL_STEP * E.JAIL_TIME + 1e-9   # the sentence years were charged at once
 
 
+def test_the_wait_for_an_adventure_counts_as_served_time(monkeypatch):
+    p = _pet(1, "Мурчик")
+    p.apply({"jail": 24}, None, random.Random(1))
+    t0 = E.now()
+    monkeypatch.setattr(E, "clock", lambda: t0 + 8 * E.hour())      # the adventure came 8 h into the sentence
+    _yard(p, 1)
+    assert p.jailed and abs((p.jail_until - E.now()) / E.hour() - 12) < 1e-6   # 8 h waited + 4 h more, not 8 + 12
+    assert p.jail_left() == 1                                       # the second adventure still happens behind bars
+    monkeypatch.setattr(E, "clock", lambda: t0 + 16 * E.hour())
+    assert p.jailed                                                 # (before: free at 12 h, with one adventure seen)
+    _yard(p, 1)
+    assert not p.jailed and "_jail_at" not in p.flags
+
+
 def test_release_leaves_a_record_and_queues_the_release_scene():
     p = _pet(1, "Мурчик")
     p.apply({"jail": 24}, None, random.Random(1))
@@ -447,7 +484,7 @@ def test_release_leaves_a_record_and_queues_the_release_scene():
     p.followups = []
     _yard(p, 2)
     assert not p.jailed and p.flags["record"] == 1 and p.meets(dict(flag="record"))
-    assert [f[0] for f in p.followups] == ["jail_out_gate"]
+    assert [f[0] for f in p.followups if not f[0].startswith("dr_")] == ["jail_out_gate"]
     e, _ = p.pick_event([], random.Random(2))
     assert e.id == "jail_out_gate"
 
@@ -456,7 +493,7 @@ def test_a_night_in_a_cell_is_not_a_record():
     p = _pet(1, "Мурчик")
     p.apply({"jail": 12}, None, random.Random(1))
     _yard(p, 1)
-    assert not p.jailed and not p.flags.get("record") and not p.followups
+    assert not p.jailed and not p.flags.get("record") and not [f for f in p.followups if not f[0].startswith("dr_")]
 
 
 def test_a_minor_is_put_on_the_list_instead_of_jail():
