@@ -7,11 +7,14 @@ from .cast import BOND_MAX, BOND_MIN, CAST
 from .economy import JOBS
 from .events import ALL
 from .persona import EPITAPHS
+from .scars import SCARS
+from ..sprites import SPECIES as SPECIES_IDS
 from ..grammar import pick, template_errors
 
 
 def main() -> None:
     errors = []
+    by_id_all = {e.id: e for e in ALL}
     ids = Counter(e.id for e in ALL)
     errors += [f"duplicate id {i}" for i, n in ids.items() if n > 1]
     for e in ALL:
@@ -45,6 +48,10 @@ def main() -> None:
                             errors.append(f"{e.id}/{c.label}: bad time {v!r}")
                     if k == "role" and v and v not in dsl.ROLES:
                         errors.append(f"{e.id}: unknown role {v}")
+                    if k == "scar" and v not in SCARS:
+                        errors.append(f"{e.id}: unknown scar {v!r} (content/scars.py)")
+                    if k == "adopt" and not (v is True or v in SPECIES_IDS):
+                        errors.append(f"{e.id}: adopt= takes True or a species id, not {v!r}")
                     if k == "other":
                         errors += [f"{e.id}: unknown other-effect {x}" for x in v if x not in dsl.KNOWN_FX]
             if not c.outs:
@@ -67,6 +74,12 @@ def main() -> None:
                 errors += [f"{e.id}: unknown season {x!r}" for x in bad]
             if "goal" in r and r["goal"] not in GOALS:
                 errors.append(f"{e.id}: unknown goal {r['goal']!r}")
+    for sid, sc in SCARS.items():   # every scar comes back: its follow-up exists and is a follow-up
+        fu = by_id_all.get(sc.get("fu", ""))
+        if not fu or not fu.followup:
+            errors.append(f"scar {sid}: follow-up {sc.get('fu')!r} missing or not followup=True")
+        bad = [k for k in sc.get("fx", {}) if k not in dsl.KNOWN_FX]
+        errors += [f"scar {sid}: unknown effect {k}" for k in bad]
     errors += cast_errors()
     errors += economy_errors()
     by_id = {e.id: e for e in ALL}

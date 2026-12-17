@@ -1,0 +1,2719 @@
+{
+ "pets": [
+  {
+   "_age": 14.96,
+   "_level": 6,
+   "achievements": [
+    "Небесний посланець",
+    "Ветеран пригод",
+    "Перша робота"
+   ],
+   "ancestors": [],
+   "born": 1772431200.0,
+   "cast": {
+    "galya": {
+     "b": 6,
+     "since": 8.09,
+     "st": "here"
+    },
+    "iryna": {
+     "b": 6,
+     "since": 14.41,
+     "st": "here"
+    },
+    "oksana": {
+     "b": 2,
+     "since": 15.93,
+     "st": "here"
+    },
+    "petro": {
+     "b": 2,
+     "since": 9.24,
+     "st": "here"
+    },
+    "solomiya": {
+     "b": 3,
+     "since": 9.9,
+     "st": "here"
+    },
+    "yaroslav": {
+     "b": 3,
+     "since": 25.82,
+     "st": "here"
+    }
+   },
+   "cause": "",
+   "chat_id": -100,
+   "children": 1,
+   "clean": 89.99458108980312,
+   "cool": {},
+   "counters": {
+    "dec_years": 10.857,
+    "fail": 5,
+    "money_max": 4144,
+    "ok": 11,
+    "rare": 2,
+    "role_angel": 1,
+    "then_arc_bully_friend": 1,
+    "then_arc_fortune_coincidence": 1,
+    "then_arc_note_reunion": 1,
+    "then_arc_osbb_gray": 1,
+    "then_arc_run_veteran": 1,
+    "then_arc_veteran_friend": 1,
+    "then_arc_wallet_camera": 1,
+    "then_fu_dt_ficus": 1,
+    "then_fu_old_video": 1,
+    "then_jail_out_shawarma": 1,
+    "then_kid_2_school": 1,
+    "then_shelter_board_club": 1,
+    "then_sr_lib_2": 1,
+    "then_sr_lib_3": 1,
+    "then_sr_lib_4": 1,
+    "then_sr_lib_end_school": 1,
+    "then_sr_lib_s2": 1,
+    "then_sr_map_2": 1,
+    "then_sr_map_3": 1,
+    "then_sr_map_4": 1,
+    "then_sr_map_end_secret": 1,
+    "then_sr_map_s2": 1,
+    "tier_attr": 3,
+    "tier_auth": 0,
+    "tier_blat": 1,
+    "tier_fame": 1,
+    "tier_fin": 1,
+    "tier_money": 2,
+    "twists": 3
+   },
+   "died": 0.0,
+   "dynasty": "",
+   "edu": [],
+   "energy": 100.0,
+   "epitaph": "",
+   "equipped": {
+    "aura": "hearts",
+    "back": "angel_wings",
+    "head": "flower",
+    "held": "guitar@3",
+    "neck": "scarf",
+    "outfit": "apron@1"
+   },
+   "events_done": 119,
+   "flags": {
+    "_job_y": 30.214,
+    "_last_pay": [
+     20529,
+     143,
+     70,
+     0
+    ],
+    "_lock_hint": 20528,
+    "_ms": [
+     "ms_first_class",
+     "ms_graduation",
+     "st_university_choice"
+    ],
+    "_own_body": {
+     "body": "slim",
+     "color": "natural",
+     "ears": "cat_pointy",
+     "extra": "none",
+     "eyes": "dot",
+     "face": "cat",
+     "head": "wide",
+     "hue": 0.6481435521763593,
+     "hue2": 0.0,
+     "iris": 1,
+     "iris2": 0,
+     "mark": "none",
+     "pattern": "mask",
+     "sat": 0.19098913893329578,
+     "sat2": 0.0,
+     "seed": 883739050,
+     "species": "cat",
+     "tail": "cat_fluffy",
+     "val": 0.7569834673325478,
+     "val2": 0.5
+    },
+    "_swap": [
+     "3:1",
+     20525,
+     "f"
+    ],
+    "band": 1,
+    "dream_seed": 1,
+    "dt:2:1": [
+     "dt_salsa"
+    ],
+    "dt:3:1": [
+     "dt_teen_rink",
+     "dt_train",
+     "dt_carpathians",
+     "soc_crush_message",
+     "dt_cooking_class",
+     "soc_date",
+     "soc_date_bill",
+     "dt_blackout_dinner",
+     "dt_cat_cafe",
+     "dt_ikea_test",
+     "soc_proposal",
+     "soc_partner_anniversary",
+     "dt_p_ficus",
+     "dt_p_parents_trip",
+     "dt_p_no_phones",
+     "soc_partner_trip",
+     "soc_partner_sick",
+     "dt_p_where_we_met",
+     "soc_partner_snore",
+     "soc_wedding",
+     "dt_p_dacha",
+     "dt_p_renovation",
+     "soc_partner_dinner"
+    ],
+    "jailed_times": 1,
+    "record": 1,
+    "seen_adult_apartment": 1,
+    "seen_arc_charity_run": 1,
+    "seen_arc_fortune": 1,
+    "seen_arc_love_note": 1,
+    "seen_arc_osbb_chair": 1,
+    "seen_arc_school_bully": 1,
+    "seen_arc_tarot": 1,
+    "seen_arc_veteran_neighbor": 1,
+    "seen_arc_wallet": 1,
+    "seen_avr_sale": 1,
+    "seen_baby_first_word": 1,
+    "seen_kid_dream_seed": 1,
+    "seen_kid_lost_tooth": 1,
+    "seen_kid_school_play": 1,
+    "seen_kid_yard_hq": 1,
+    "seen_ms_first_class": 1,
+    "seen_ms_graduation": 1,
+    "seen_pol_osbb": 1,
+    "seen_shelter_corridor": 1,
+    "seen_soc_wedding": 1,
+    "seen_sr_lib_1": 1,
+    "seen_sr_map_1": 1,
+    "seen_st_abroad_work": 1,
+    "seen_st_dog": 1,
+    "seen_st_university_choice": 1,
+    "seen_startup_idea": 1,
+    "seen_teen_camp": 1,
+    "seen_thr_post": 1,
+    "seen_tw_time_machine": 1
+   },
+   "followups": [
+    [
+     "sr_map_s2",
+     46.183850228310405,
+     5.0
+    ],
+    [
+     "kid_2_school",
+     43.771109132419866,
+     2.5
+    ],
+    [
+     "arc_veteran_friend",
+     40.05690913241983,
+     1.0
+    ]
+   ],
+   "gday": 20529,
+   "gen": 1,
+   "gender": "f",
+   "genes": {
+    "body": "round",
+    "color": "natural",
+    "ears": "fox_ears",
+    "extra": "none",
+    "eyes": "big",
+    "face": "fox_snout",
+    "head": "wide",
+    "hue": 0.0743861379804424,
+    "hue2": 0.07,
+    "iris": 5,
+    "iris2": 0,
+    "mark": "star",
+    "pattern": "spots",
+    "sat": 0.3994477452465911,
+    "sat2": 0.55,
+    "seed": 646411795,
+    "species": "fox",
+    "tail": "fox",
+    "val": 0.8667872627072074,
+    "val2": 0.3
+   },
+   "hatched": 1772434800.0,
+   "health": 100.0,
+   "heir": {
+    "body": "chubby",
+    "color": "natural",
+    "ears": "fox_ears",
+    "extra": "none",
+    "eyes": "sleepy",
+    "face": "cat",
+    "head": "wide",
+    "hue": 0.02855734525803033,
+    "hue2": 0.0,
+    "iris": 3,
+    "iris2": 0,
+    "mark": "none",
+    "pattern": "mask",
+    "sat": 0.4025770244885587,
+    "sat2": 0.0,
+    "seed": 1963526,
+    "species": "fox",
+    "tail": "fox",
+    "val": 0.8369692821285937,
+    "val2": 0.5
+   },
+   "home": "mountains",
+   "homes": [
+    "khrushchovka",
+    "meadow",
+    "mountains"
+   ],
+   "hospital_until": 0.0,
+   "hunger": 85.07083549724305,
+   "items": [
+    "scarf",
+    "headphones",
+    "guitar@3",
+    "hearts",
+    "halo",
+    "angel_wings",
+    "flower",
+    "apron@1"
+   ],
+   "jail_until": 0.0,
+   "job": "atb",
+   "job_days": 5,
+   "last_tick": 1773727200.0,
+   "life": {
+    "attr": 83.20000000000005,
+    "auth": 17.5,
+    "blat": 22.4,
+    "fame": 43.500000000000014,
+    "fin": 32.40000000000001
+   },
+   "lifespan": 85.2312268325578,
+   "log": [
+    [
+     1773316800,
+     "event",
+     "«Карпати з наметом» → Ведмідь з'їв твої запаси, але вид — неймовірний."
+    ],
+    [
+     1773327600,
+     "event",
+     "«Зайти у відділ «усе по 49»» → У кошику з'являються ліхтарик, три прищіпки й шкарпетки з написом «Мрій сміливо»."
+    ],
+    [
+     1773338400,
+     "event",
+     "«Їсти канапки до кінця» → З'їла усі канапки і забрала у контейнер решту."
+    ],
+    [
+     1773349200,
+     "money",
+     "💰 🛒 Касирка АТБ + відсотки: +132 ₴, побут −70 ₴"
+    ],
+    [
+     1773349200,
+     "event",
+     "«Гроші собі, документи — поштою» → +4 000. Але фото дитини не йде з голови."
+    ],
+    [
+     1773360000,
+     "jail",
+     "⛓ Ромашка сіла на 24 год."
+    ],
+    [
+     1773360000,
+     "event",
+     "«Заперечувати» → Камера все бачила. Штраф, стаття в місцевих новинах і арешт рахунків."
+    ],
+    [
+     1773370800,
+     "event",
+     "«Чемно чекати» → Через сорок хвилин суддя ожив і договорив: строк лишили, але записали «поводилася зразково». Конвой поділився сушками."
+    ],
+    [
+     1773381600,
+     "jail",
+     "🔓 Ромашка відсиділа своє й вийшла на волю"
+    ],
+    [
+     1773381600,
+     "event",
+     "«Відповісти щирим листом» → Лист вийшов довгий і чесний. Тітка плакала над ним і над борщем."
+    ],
+    [
+     1773392400,
+     "event",
+     "«Обійняти й мовчати» → Мовчали довго. Чай у термосі вистиг, а ви — ні."
+    ],
+    [
+     1773392400,
+     "social",
+     "Фенечка і Ромашка: Річка, гірські стежки, терми. Компроміс виявився ліпшим за мрії."
+    ],
+    [
+     1773403200,
+     "event",
+     "«Взяти дві: собі й голубові» → Голуб їсть шаурму з таким виразом, ніби теж щойно вийшов. Ви тепер друзі. 🌀 Голуб влучив Ромашці просто в маківку. Кажуть, на гроші."
+    ],
+    [
+     1773414000,
+     "tier",
+     "✨ Красуня району — Ромашка піднялася на новий рівень!"
+    ],
+    [
+     1773414000,
+     "social",
+     "з Фенечкою: «Доглядати» → Чай, ковдра, суп. Через два дні Гамлет ожив і почав просити борщ. 🌀 Подзвонила мама й спитала, коли вже онуки."
+    ],
+    [
+     1773424800,
+     "event",
+     "«Прийти в костюмі вареників з вишнями» → Сміливо — так. Стильно — дискусійно. Мем — точно."
+    ],
+    [
+     1773435600,
+     "money",
+     "💰 🛒 Касирка АТБ + відсотки: +135 ₴, побут −110 ₴"
+    ],
+    [
+     1773435600,
+     "twist",
+     "«Подружитися» → Двійниця виявилася просто сумною. Тепер у тебе є сестра."
+    ],
+    [
+     1773435600,
+     "social",
+     "Фенечка і Ромашка: Кава з автомата, дві кружки, та сама лавка. Ви сиділи й мовчали, як тоді, тільки без хвилювання."
+    ],
+    [
+     1773446400,
+     "event",
+     "«Розпитати старожилів» → Старожили розповіли про ціни 1987 року, хвороби сусідів і одну дуже давню образу. Про карту — нічого."
+    ],
+    [
+     1773457200,
+     "event",
+     "«Домовитися з власником джипа» → Власник довго кричав, а потім відігнав джип «на годину». Година — небагато, але це шанс. 🌀 Таксист-філософ прочитав Ромашці лекцію про сенс життя."
+    ],
+    [
+     1773468000,
+     "event",
+     "«Лишитися вдома» → Вдома і стіни допомагають. І мамині вареники."
+    ],
+    [
+     1773478800,
+     "event",
+     "«Попросити Соломію Андріївну прочитати» → Соломія Андріївна читала вголос, як на уроці. Діти з двору слухали, не дихаючи."
+    ],
+    [
+     1773489600,
+     "series",
+     "📺 «Бібліотека на Райдужній»: ключ під фікусом знайшов нові руки"
+    ],
+    [
+     1773489600,
+     "event",
+     "«Узяти ключ і стати волонтером» → Тепер щосуботи Ромашка видає книжки малечі й суворо дивиться поверх окулярів. Пані Ірина пишається."
+    ],
+    [
+     1773500400,
+     "event",
+     "«Покласти лист назад у скриньку» → Деякі листи мають право почекати. Ви поклали його на місце й записали дату."
+    ],
+    [
+     1773511200,
+     "social",
+     "з Бровком: «Кинути туди цукерку «Корівка»» → Найсолодший чай в історії. Бровко в захваті."
+    ],
+    [
+     1773522000,
+     "money",
+     "💰 🛒 Касирка АТБ + відсотки: +138 ₴, побут −110 ₴"
+    ],
+    [
+     1773522000,
+     "social",
+     "з Бровком: «Влаштувати філософську дискусію» → До ранку з'ясовували, чи існує Житомир. Не з'ясували."
+    ],
+    [
+     1773532800,
+     "event",
+     "«Проїхати частину на таксі» → Фініш перший! Дискваліфікація і бан."
+    ],
+    [
+     1773543600,
+     "event",
+     "«Встояти» → Німб засяяв яскравіше. Шлунок плаче."
+    ],
+    [
+     1773554400,
+     "series",
+     "📺 «Карта 1912 року»: скринька лишилася таємницею двох"
+    ],
+    [
+     1773554400,
+     "event",
+     "«Прийти й перечитати разом» → Чай, лампа, сьомий лист. Про трамвай там справді смішно."
+    ],
+    [
+     1773554400,
+     "social",
+     "Фенечка і Ромашка: Речі на стільці. Гармонія."
+    ],
+    [
+     1773565200,
+     "social",
+     "з Фенечкою: «Тихенько перевернути» → Допомогло на п'ять хвилин. Потім знову. Але ти любиш, і це головне."
+    ],
+    [
+     1773565200,
+     "social",
+     "Бровко і Ромашка: Позичив. Ромашка зникла з радарів і з'являється лише в сторіз з моря."
+    ],
+    [
+     1773576000,
+     "social",
+     "з Фенечкою: «Розписатися в ЦНАПі й поїсти шаурми» → Скромно, швидко, смачно. Талон №47."
+    ],
+    [
+     1773576000,
+     "social",
+     "Бровко і Ромашка: Одна пісня — і ти вже закоханий в голос Ромашки. Коли ще таке почуєш?"
+    ],
+    [
+     1773576000,
+     "heir",
+     "🥚 У Фенечки і Ромашки з'явилося яйце-спадкоємець!"
+    ],
+    [
+     1773576000,
+     "social",
+     "Фенечка і Ромашка: Лелека приніс яйце! Чат вітає батьків."
+    ],
+    [
+     1773586800,
+     "social",
+     "з Фенечкою: «Накрити вечерю на веранді» → Свічка в банці, плед, узвар. Мило й тихо, як у фільмі про щасливу старість."
+    ],
+    [
+     1773586800,
+     "social",
+     "Фенечка і Ромашка: Плитка лягла рівно, коли ви перестали сперечатися про шов. Кухня готова, стосунки вистояли."
+    ],
+    [
+     1773597600,
+     "event",
+     "«Ромашковий чай і бабусина молитва» → Заснула на третьому ковтку."
+    ],
+    [
+     1773597600,
+     "social",
+     "Бровко і Ромашка: Ромашка сяє. Через місяць волосся відросте, а подяка залишиться."
+    ],
+    [
+     1773608400,
+     "money",
+     "💰 🛒 Касирка АТБ + відсотки: +141 ₴, побут −110 ₴"
+    ],
+    [
+     1773608400,
+     "event",
+     "«Вчорашній вечір» → Не написала колишньому. Майбутнє врятовано."
+    ],
+    [
+     1773608400,
+     "social",
+     "Фенечка і Ромашка: Сковорідка, спеції, пісня. Вийшло смачно, а головне — разом."
+    ],
+    [
+     1773619200,
+     "event",
+     "«Влаштувати пікнік у черзі» → Нагодувала пів черги. Тебе обрали старостою черги."
+    ],
+    [
+     1773630000,
+     "event",
+     "«500 ₴ і щире побажання» → Нормально. Тітка Люба кивнула схвально."
+    ],
+    [
+     1773640800,
+     "event",
+     "«З'їсти всі безкоштовні тістечка» → Вийшла з порожніми руками, але повним шлунком."
+    ],
+    [
+     1773651600,
+     "social",
+     "з Бровком: «Подзвонити просто так» → Проговорили дві години. Хто дзвонить у наш час?! Ви."
+    ],
+    [
+     1773651600,
+     "social",
+     "Бровко і Ромашка: Ворожка пробачила. Дала цукерку."
+    ],
+    [
+     1773662400,
+     "event",
+     "«Заснути й забути» → Зранку пам'ятала лише слово «бабуся»."
+    ],
+    [
+     1773673200,
+     "event",
+     "«Задонатити самій» → Тихо закинула на банку. Без камер, але з гордістю."
+    ],
+    [
+     1773673200,
+     "social",
+     "Бровко і Ромашка: Бульйон, ліки, жарти в ліжко. Ромашка вдячна і майже здорова."
+    ],
+    [
+     1773684000,
+     "event",
+     "«Записати в альбом» → Дата, година й слово «дай» каліграфічним почерком. Колись це зачитають на весіллі."
+    ],
+    [
+     1773694800,
+     "money",
+     "💰 🛒 Касирка АТБ + відсотки: +143 ₴, побут −70 ₴"
+    ],
+    [
+     1773694800,
+     "social",
+     "з Бровком: «Подивитись разом» → Три ночі поспіль. Біля фіналу обоє плачуть і не розуміють чому."
+    ],
+    [
+     1773705600,
+     "event",
+     "«Допомогти ліпити» → Ліплять разом, а баба Галя розповідає про молодість, вісім порад на все життя й один секрет «тільки тобі». Вареники виходять рівні й трохи схожі на долю."
+    ],
+    [
+     1773716400,
+     "event",
+     "«Допомогти занести» → Занесли разом, він подякував і запросив на каву."
+    ]
+   ],
+   "money": 741,
+   "mood": 91.60808705290978,
+   "name": "Ромашка з Троєщини",
+   "next_ev": 1773748133.4993188,
+   "owner_id": 1,
+   "owner_name": "Аліса",
+   "partner": "3:1",
+   "pending": {
+    "bets": {},
+    "id": "soc_business",
+    "mode": "auto",
+    "msg": 0,
+    "oid": 3,
+    "other": "3:1",
+    "ts": 1773727200.0,
+    "votes": {}
+   },
+   "persona": {
+    "dream": "переплисти Дніпро",
+    "fear": "листів з банку",
+    "food": "вареники з вишнями",
+    "goal": "dnipro",
+    "lean": "love",
+    "quirk": "дивиться турецькі серіали",
+    "temper": "романтик"
+   },
+   "posted": [
+    "",
+    0
+   ],
+   "recent": [
+    "jail_out_shawarma",
+    "soc_partner_sick",
+    "st_fashion_week",
+    "tw_evil_twin",
+    "dt_p_where_we_met",
+    "sr_map_1",
+    "sr_map_2",
+    "st_abroad_work",
+    "sr_map_3",
+    "sr_lib_s2",
+    "sr_map_4",
+    "soc_prank_salt",
+    "soc_garage_beer",
+    "adult_marathon",
+    "tw_angel_shawarma",
+    "sr_map_end_secret",
+    "soc_ikea",
+    "soc_partner_snore",
+    "soc_loan",
+    "soc_wedding",
+    "soc_friend_karaoke",
+    "soc_baby",
+    "dt_p_dacha",
+    "dt_p_renovation",
+    "hl_sleep",
+    "soc_friend_haircut",
+    "tw_time_machine",
+    "soc_partner_dinner",
+    "daily_cnap",
+    "daily_kum_wedding",
+    "st_pyramid",
+    "soc_prank_call",
+    "soc_prank_body_swap",
+    "startup_idea",
+    "st_charity_stream",
+    "soc_friend_visit",
+    "kid_1_word",
+    "soc_friend_series",
+    "g_pies",
+    "arc_veteran_neighbor"
+   ],
+   "rel": {
+    "2:1": 100.0,
+    "3:1": 100.0
+   },
+   "role": "angel",
+   "role_since": 1772906400.0,
+   "seen": {
+    "_date": 1,
+    "_fight": 1,
+    "adult_apartment": 1,
+    "adult_corporate": 1,
+    "adult_job_hunt": 1,
+    "adult_marathon": 1,
+    "adult_vacation": 1,
+    "arc_bully_friend": 1,
+    "arc_charity_run": 1,
+    "arc_fortune": 1,
+    "arc_fortune_coincidence": 1,
+    "arc_love_note": 1,
+    "arc_note_reunion": 1,
+    "arc_osbb_chair": 1,
+    "arc_osbb_gray": 1,
+    "arc_run_veteran": 1,
+    "arc_school_bully": 1,
+    "arc_tarot": 1,
+    "arc_veteran_neighbor": 1,
+    "arc_wallet": 1,
+    "arc_wallet_camera": 1,
+    "avr_sale": 1,
+    "baby_bath": 1,
+    "baby_first_word": 1,
+    "baby_grandparents": 1,
+    "baby_pacifier": 1,
+    "baby_socket": 1,
+    "crs_book": 1,
+    "daily_cnap": 1,
+    "daily_kum_wedding": 1,
+    "daily_light_back": 1,
+    "daily_pigeon": 1,
+    "daily_shelter": 1,
+    "dr_dnipro_1": 1,
+    "dt_blackout_dinner": 1,
+    "dt_carpathians": 1,
+    "dt_cat_cafe": 1,
+    "dt_cooking_class": 1,
+    "dt_ikea_test": 1,
+    "dt_p_dacha": 1,
+    "dt_p_ficus": 1,
+    "dt_p_no_phones": 1,
+    "dt_p_parents_trip": 1,
+    "dt_p_renovation": 1,
+    "dt_p_where_we_met": 1,
+    "dt_salsa": 1,
+    "dt_teen_rink": 1,
+    "dt_train": 1,
+    "fu_dt_ficus": 1,
+    "fu_old_video": 1,
+    "g_gossip": 1,
+    "g_meet": 1,
+    "g_noise": 1,
+    "g_pies": 1,
+    "hl_blood": 1,
+    "hl_roof": 1,
+    "hl_sleep": 1,
+    "ir_meet": 1,
+    "jail_court_video": 1,
+    "jail_letter": 1,
+    "jail_out_gate_love": 1,
+    "jail_out_shawarma": 1,
+    "kid_1_word": 1,
+    "kid_dream_seed": 1,
+    "kid_lost_tooth": 1,
+    "kid_puddle": 1,
+    "kid_school_play": 1,
+    "kid_yard_hq": 1,
+    "mod_voice": 1,
+    "ms_first_class": 1,
+    "ms_graduation": 1,
+    "ox_meet": 1,
+    "pol_osbb": 1,
+    "pt_meet": 1,
+    "shelter_board_club": 1,
+    "shelter_corridor": 1,
+    "sl_meet": 1,
+    "soc_angel_heal": 1,
+    "soc_baby": 1,
+    "soc_band": 1,
+    "soc_birthday": 1,
+    "soc_breakup": 1,
+    "soc_crush_message": 1,
+    "soc_date": 1,
+    "soc_date_bill": 1,
+    "soc_friend_haircut": 2,
+    "soc_friend_karaoke": 2,
+    "soc_friend_late": 1,
+    "soc_friend_resume": 1,
+    "soc_friend_series": 1,
+    "soc_friend_visit": 2,
+    "soc_garage_beer": 1,
+    "soc_gossip": 1,
+    "soc_ikea": 1,
+    "soc_invincibility": 1,
+    "soc_jealous": 1,
+    "soc_kid_desk": 1,
+    "soc_kid_sandbox": 1,
+    "soc_kid_stickers": 1,
+    "soc_kid_swing": 1,
+    "soc_kolorado": 1,
+    "soc_loan": 2,
+    "soc_meet_alarm": 1,
+    "soc_meet_marshrutka": 1,
+    "soc_partner_anniversary": 1,
+    "soc_partner_dinner": 1,
+    "soc_partner_sick": 1,
+    "soc_partner_snore": 1,
+    "soc_partner_trip": 1,
+    "soc_prank_body_swap": 2,
+    "soc_prank_call": 1,
+    "soc_prank_paint": 1,
+    "soc_prank_salt": 1,
+    "soc_proposal": 1,
+    "soc_secret": 1,
+    "soc_share_food": 1,
+    "soc_teen_cheat": 1,
+    "soc_tiktok": 1,
+    "soc_wedding": 1,
+    "sp_fox_collar": 1,
+    "sr_lib_1": 1,
+    "sr_lib_2": 1,
+    "sr_lib_3": 1,
+    "sr_lib_4": 1,
+    "sr_lib_end_school": 1,
+    "sr_lib_s2": 1,
+    "sr_map_1": 1,
+    "sr_map_2": 1,
+    "sr_map_3": 1,
+    "sr_map_4": 1,
+    "sr_map_end_secret": 1,
+    "st_abroad_work": 1,
+    "st_charity_stream": 1,
+    "st_dog": 1,
+    "st_fashion_week": 1,
+    "st_first_video": 1,
+    "st_pyramid": 1,
+    "st_university_choice": 1,
+    "startup_idea": 1,
+    "teen_camp": 1,
+    "teen_cook_dinner": 1,
+    "teen_party": 1,
+    "thr_conspiracy": 1,
+    "thr_post": 1,
+    "tw_amnesia": 1,
+    "tw_angel_call": 1,
+    "tw_angel_miracle": 1,
+    "tw_angel_shawarma": 1,
+    "tw_evil_twin": 1,
+    "tw_time_machine": 1,
+    "ya_meet": 1
+   },
+   "series": {
+    "lib": {
+     "end": "coda",
+     "ep": 6,
+     "recap": [
+      "троє друзів прийшли по вайфай",
+      "з потопу винесли двісті книжок",
+      "промова в райраді зібрала оплески",
+      "на ремонт віддали власні заощадження"
+     ],
+     "vars": {
+      "books": 3,
+      "readers": 2,
+      "voice": 3
+     }
+    },
+    "map": {
+     "end": "secret",
+     "ep": 5,
+     "recap": [
+      "старожили говорили про все, крім карти",
+      "власник джипа дав годину на пошуки",
+      "Соломія Андріївна прочитала листи вголос",
+      "лист гімназиста повернули в скриньку"
+     ],
+     "vars": {
+      "clues": 1,
+      "law": 1,
+      "people": 3
+     }
+    }
+   },
+   "skills": {
+    "cha": 46.499999999999986,
+    "int": 36,
+    "luck": 15,
+    "str": 25
+   },
+   "stage": 3,
+   "state": "alive",
+   "status": {
+    "2:1": "bestie",
+    "3:1": "partner"
+   },
+   "story": [
+    [
+     1772604000,
+     "tier",
+     "✨ Охайна — Ромашка піднялася на новий рівень!"
+    ],
+    [
+     1772906400,
+     "role",
+     "🌀 Ромашка тепер 😇 Ангел! (лікує друзів, ніжнішає, приносить удачу в любові.)"
+    ],
+    [
+     1772906400,
+     "twist",
+     "«Прийняти посаду» → Крила, німб і повна відповідальність. Ти — ангел!"
+    ],
+    [
+     1773100800,
+     "twist",
+     "🔄 Фенечка і Ромашка прокинулися в тілах одне одного!"
+    ],
+    [
+     1773122400,
+     "twist",
+     "«Перетворити воду на борщ» → Тепер з крана тече борщ. Гарячий! Сусіди в шоці й щасливі."
+    ],
+    [
+     1773381600,
+     "jail",
+     "🔓 Ромашка відсиділа своє й вийшла на волю"
+    ],
+    [
+     1773414000,
+     "tier",
+     "✨ Красуня району — Ромашка піднялася на новий рівень!"
+    ],
+    [
+     1773435600,
+     "twist",
+     "«Подружитися» → Двійниця виявилася просто сумною. Тепер у тебе є сестра."
+    ],
+    [
+     1773489600,
+     "series",
+     "📺 «Бібліотека на Райдужній»: ключ під фікусом знайшов нові руки"
+    ],
+    [
+     1773554400,
+     "series",
+     "📺 «Карта 1912 року»: скринька лишилася таємницею двох"
+    ]
+   ],
+   "tale": {},
+   "traits": {
+    "dark": 3,
+    "gambler": 3,
+    "glutton": 18,
+    "love": 100.0,
+    "mystic": 18,
+    "party": 8,
+    "patriot": 10,
+    "toxic": 13.5
+   },
+   "xp": 521.0,
+   "years": 39.73190913241982
+  },
+  {
+   "_age": 14.96,
+   "_level": 6,
+   "achievements": [
+    "Перша робота",
+    "Ветеран пригод",
+    "Обдурив чорта"
+   ],
+   "ancestors": [],
+   "born": 1772431200.0,
+   "cast": {
+    "gavryk": {
+     "b": -1,
+     "since": 3.68,
+     "st": "here"
+    },
+    "iryna": {
+     "b": 5,
+     "since": 22.37,
+     "st": "here"
+    },
+    "myron": {
+     "b": 2,
+     "since": 31.02,
+     "st": "here"
+    },
+    "oksana": {
+     "b": 1,
+     "since": 28.36,
+     "st": "here"
+    },
+    "ostap": {
+     "b": 1,
+     "since": 40.87,
+     "st": "here"
+    },
+    "petro": {
+     "b": 5,
+     "since": 26.0,
+     "st": "away"
+    }
+   },
+   "cause": "",
+   "chat_id": -100,
+   "children": 0,
+   "clean": 90.00043556142967,
+   "cool": {},
+   "counters": {
+    "dec_years": 15.669,
+    "fail": 2,
+    "money_max": 5218,
+    "ok": 13,
+    "then_arc_capsule_dream": 1,
+    "then_arc_dream_diary": 1,
+    "then_arc_fortune_true": 1,
+    "then_arc_language_hurt": 1,
+    "then_fu_socket_engineer": 1,
+    "then_mlc_village": 1,
+    "then_shelter_board_club": 1,
+    "then_sr_dove_2": 1,
+    "then_sr_dove_3": 1,
+    "then_sr_dove_4": 1,
+    "then_sr_dove_end_champion": 1,
+    "then_sr_dove_s2": 1,
+    "then_sr_lib_2": 1,
+    "then_sr_lib_3": 1,
+    "then_sr_lib_4": 1,
+    "then_sr_lib_end_hub": 1,
+    "then_sr_lib_s2": 1,
+    "then_sr_route_2": 1,
+    "then_sr_route_3": 1,
+    "then_sr_route_4": 1,
+    "then_sr_route_end_home": 1,
+    "then_teen_president_fu": 1,
+    "tier_attr": 2,
+    "tier_auth": 1,
+    "tier_blat": 1,
+    "tier_fame": 1,
+    "tier_fin": 2,
+    "tier_money": 3,
+    "twists": 1
+   },
+   "died": 0.0,
+   "dynasty": "",
+   "edu": [
+    "kpi"
+   ],
+   "energy": 100.0,
+   "epitaph": "",
+   "equipped": {
+    "aura": "sparkles",
+    "face": "nerd",
+    "held": "mic@10",
+    "neck": "scarf@6",
+    "outfit": "hoodie"
+   },
+   "events_done": 120,
+   "flags": {
+    "_last_pay": [
+     20529,
+     75,
+     65,
+     27
+    ],
+    "_lock_hint": 20519,
+    "_ms": [
+     "ms_first_class",
+     "ms_graduation",
+     "st_university_choice"
+    ],
+    "band": 1,
+    "dream_seed": 1,
+    "dt:1:1": [
+     "dt_salsa"
+    ],
+    "dt:3:1": [
+     "dt_teen_atb",
+     "dt_volunteer",
+     "dt_app_2017"
+    ],
+    "seen_arc_blue_candle": 1,
+    "seen_arc_dream_numbers": 1,
+    "seen_arc_fortune": 1,
+    "seen_arc_language_friend": 1,
+    "seen_arc_mirror": 1,
+    "seen_arc_time_capsule": 1,
+    "seen_blog_start": 1,
+    "seen_kid_chickenpox": 1,
+    "seen_kid_dream_seed": 1,
+    "seen_kid_nicholas": 1,
+    "seen_kid_village_summer": 1,
+    "seen_mlc_root": 1,
+    "seen_ms_first_class": 1,
+    "seen_ms_graduation": 1,
+    "seen_shelter_corridor": 1,
+    "seen_sr_dove_1": 1,
+    "seen_sr_lib_1": 1,
+    "seen_sr_route_1": 1,
+    "seen_st_alarm": 1,
+    "seen_st_cnap": 1,
+    "seen_st_dog": 1,
+    "seen_st_jubilee": 1,
+    "seen_st_pickup": 1,
+    "seen_st_train": 1,
+    "seen_st_university_choice": 1,
+    "seen_teen_basketball": 1,
+    "seen_teen_hackathon": 1,
+    "seen_teen_school_president": 1,
+    "seen_teen_tutor": 1,
+    "seen_tw_hetman_heir": 1,
+    "seen_tw_species_swap": 1
+   },
+   "followups": [
+    [
+     "arc_fortune_true",
+     45.7623200913238,
+     1.0
+    ]
+   ],
+   "gday": 20529,
+   "gen": 1,
+   "gender": "m",
+   "genes": {
+    "body": "tall",
+    "color": "natural",
+    "ears": "dog_round",
+    "extra": "none",
+    "eyes": "cyclops",
+    "face": "dog_muzzle",
+    "head": "round",
+    "hue": 0.07706036193702195,
+    "hue2": 0.07,
+    "iris": 4,
+    "iris2": 5,
+    "mark": "none",
+    "pattern": "none",
+    "sat": 0.5358796184314374,
+    "sat2": 0.55,
+    "seed": 960759589,
+    "species": "dog",
+    "tail": "dog_curl",
+    "val": 0.7350604155394229,
+    "val2": 0.3
+   },
+   "hatched": 1772434800.0,
+   "health": 100.0,
+   "heir": {},
+   "home": "village",
+   "homes": [
+    "khrushchovka",
+    "meadow",
+    "farm",
+    "village"
+   ],
+   "hospital_until": 0.0,
+   "hunger": 74.69427252496038,
+   "items": [
+    "sparkles",
+    "scar",
+    "scarf@6",
+    "hoodie",
+    "laptop",
+    "nerd",
+    "mic@10"
+   ],
+   "jail_until": 0.0,
+   "job": "",
+   "job_days": 7,
+   "last_tick": 1773727200.0,
+   "life": {
+    "attr": 59.1,
+    "auth": 34.5,
+    "blat": 21.1,
+    "fame": 23.900000000000006,
+    "fin": 56.99999999999998
+   },
+   "lifespan": 91.14564997131592,
+   "log": [
+    [
+     1773306000,
+     "social",
+     "з Фенечкою: «Помиритися» → Обнялися. Тепер найкращі вороги."
+    ],
+    [
+     1773316800,
+     "event",
+     "«Записати в щоденник снів» → Перший запис у щоденнику. Цікаво, що буде далі."
+    ],
+    [
+     1773327600,
+     "social",
+     "з Фенечкою: «Дум-метал про податки» → Гурт «Декларація» виконує пісню «Пеня» 14 хвилин."
+    ],
+    [
+     1773338400,
+     "event",
+     "«Гукнути Мирона» → Мирон прийшов із валізою інструментів, подивився й сказав «о-о-о». За п'ять хвилин усе капає вже в раковину, а не повз. Гроші не взяв, зате лекція про сантехніку тривала годину."
+    ],
+    [
+     1773349200,
+     "money",
+     "💰 💻 Айтішник + відсотки: +455 ₴, побут −90 ₴, податок −7 ₴"
+    ],
+    [
+     1773349200,
+     "event",
+     "«Чекати чесно» → Три години, два кросворди й одна нова подруга-пенсіонерка."
+    ],
+    [
+     1773360000,
+     "social",
+     "з Фенечкою: «Чекати з усмішкою» → Фенечка прибігла із квітами й з неймовірним виправданням про інопланетян. Пробачено."
+    ],
+    [
+     1773360000,
+     "social",
+     "Фенечка і Бровко: Жук забрав твою шапку й пішов у ліс. Принизливо."
+    ],
+    [
+     1773370800,
+     "event",
+     "«Познайомитися з сусідами» → За пів години ти знаєш усю родину бабусі до третього коліна."
+    ],
+    [
+     1773381600,
+     "event",
+     "«Мрія збулася — показати всім» → Однокласники аплодували. Ти тримав той лист і посміхався."
+    ],
+    [
+     1773392400,
+     "event",
+     "«Надіслати джерело» → Він відповів: «Це не джерело». Лайк, однак, поставив."
+    ],
+    [
+     1773403200,
+     "tier",
+     "🚗 Мажор — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1773403200,
+     "tier",
+     "📈 Зірка під'їзду — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1773403200,
+     "event",
+     "«Видати книгу «Сни з хрущовки»» → Книга стала бестселером серед любителів містики."
+    ],
+    [
+     1773414000,
+     "social",
+     "з Фенечкою: «Відмовитися: «Я не публічний»» → Фенечка зняла сама і стала зіркою. Заздрість."
+    ],
+    [
+     1773424800,
+     "event",
+     "«Танцювати до ранку» → Корисних не запам'ятав, але тамада плакав від щастя."
+    ],
+    [
+     1773424800,
+     "social",
+     "Фенечка і Бровко: Яблуко і горнятко чаю. Бровко обійняв: «Ти справжня подруга»."
+    ],
+    [
+     1773435600,
+     "money",
+     "💰 💻 Айтішник + відсотки: +468 ₴, побут −210 ₴, податок −44 ₴"
+    ],
+    [
+     1773435600,
+     "event",
+     "«Принести сусідці київський торт і вибачення» → Сусідка розтанула. Ремонт навпіл."
+    ],
+    [
+     1773446400,
+     "social",
+     "з Фенечкою: «Чесно попросити» → Фенечка поділилася. Смакота і дружба."
+    ],
+    [
+     1773457200,
+     "event",
+     "«Пропустити й чекати таксі» → Автобус тихо поїхав. Таксі приїхало за годину, а на запітнілому склі хтось вивів пальцем «0»."
+    ],
+    [
+     1773468000,
+     "event",
+     "«Привести трьох друзів за знижку» → Друзі приходять, знижки нема, Анжела дякує «за розширення кола». Двоє з трьох тиждень не відповідають на повідомлення."
+    ],
+    [
+     1773468000,
+     "social",
+     "Фенечка і Бровко: Бровко позичив 200 ₴ «до п'ятниці». П'ятниця не настане."
+    ],
+    [
+     1773478800,
+     "event",
+     "«Покласти телефон у холодильник» → Телефон охолов, ти — теж. Заснути вдалося за п'ять хвилин. 🌀 Чорний кіт перейшов Бровкові дорогу. Двічі. Туди й назад."
+    ],
+    [
+     1773489600,
+     "event",
+     "«Сісти поруч із бабусею» → Бабуся їде на день народження — 1974 року. Пригощає пиріжком і просить не казати кондукторові."
+    ],
+    [
+     1773500400,
+     "social",
+     "з Фенечкою: «Переписати разом» → Три години, чай, купа «досвіду роботи» (майже правдивий). Фенечка отримала пропозицію."
+    ],
+    [
+     1773511200,
+     "social",
+     "Ромашка і Бровко: Найсолодший чай в історії. Бровко в захваті."
+    ],
+    [
+     1773511200,
+     "event",
+     "«500 ₴ і щире побажання» → Нормально. Тітка Люба кивнула схвально."
+    ],
+    [
+     1773522000,
+     "money",
+     "💰 💻 Айтішник + відсотки: +474 ₴, побут −90 ₴, податок −26 ₴"
+    ],
+    [
+     1773522000,
+     "social",
+     "Ромашка і Бровко: До ранку з'ясовували, чи існує Житомир. Не з'ясували."
+    ],
+    [
+     1773522000,
+     "event",
+     "«Видалити від сорому» → Ніхто й не помітив."
+    ],
+    [
+     1773532800,
+     "social",
+     "з Фенечкою: «Поступитися розеткою» → Фенечка зарядилася і пригостила чаєм. Тепло без опалення."
+    ],
+    [
+     1773543600,
+     "event",
+     "«Вийти на п'ять хвилин» → Лавка була тепла. Чомусь пахло пирогом, і ти зрозумів: вдома тебе чекали завжди."
+    ],
+    [
+     1773554400,
+     "job",
+     "🔥 Бровка звільнили з роботи"
+    ],
+    [
+     1773554400,
+     "event",
+     "«Переїхати в село й садити часник» → Жодного офісу. Лише часник, кури й тиша."
+    ],
+    [
+     1773565200,
+     "social",
+     "з Ромашкою: «Позичити» → Позичив. Ромашка зникла з радарів і з'являється лише в сторіз з моря."
+    ],
+    [
+     1773576000,
+     "social",
+     "з Ромашкою: «Лишитися слухачем» → Одна пісня — і ти вже закоханий в голос Ромашки. Коли ще таке почуєш?"
+    ],
+    [
+     1773586800,
+     "cast",
+     "👋 Бровко знайомиться: лікар Остап"
+    ],
+    [
+     1773586800,
+     "event",
+     "«Втекти під шафу» → Вилізти не вдавалося пів години. Лікар Остап ліг на підлогу й тихим голосом вів переговори. Вилізли разом, як добрі знайомі."
+    ],
+    [
+     1773597600,
+     "social",
+     "з Ромашкою: «Збрехати, що чудово» → Ромашка сяє. Через місяць волосся відросте, а подяка залишиться."
+    ],
+    [
+     1773608400,
+     "money",
+     "💰 соцдопомога + відсотки: +73 ₴, побут −65 ₴, податок −25 ₴"
+    ],
+    [
+     1773608400,
+     "tier",
+     "🤝 Кум у ЦНАПі — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1773608400,
+     "event",
+     "«Роздати сусідам і волонтерам» → Часник поїхав на фронт і в притулок. Добре на душі."
+    ],
+    [
+     1773619200,
+     "series",
+     "📺 «Голуби з даху»: через роки над дахом знову свистять"
+    ],
+    [
+     1773619200,
+     "event",
+     "«Показати, як свистіти правильно» → Голуби злетіли всі разом. Хлопчина глянув з повагою: «Свист є». Щось у грудях тепло перевернулося."
+    ],
+    [
+     1773630000,
+     "event",
+     "«Втекти від страху за лаштунки» → Решта гурту грала без тебе. Вийшло непогано. Образливо. 🌀 Бровко знайшов на дорозі 50 гривень і не віддав. Карма записала."
+    ],
+    [
+     1773640800,
+     "event",
+     "«Допомогти пасажирові вийти» → Взяв пасажира за руку й повів на сходи. Двері зачинилися за вами, а вранці все виглядало звичайним."
+    ],
+    [
+     1773651600,
+     "social",
+     "Ромашка і Бровко: Проговорили дві години. Хто дзвонить у наш час?! Ви."
+    ],
+    [
+     1773651600,
+     "social",
+     "з Ромашкою: «Вибачитися перед ворожкою» → Ворожка пробачила. Дала цукерку."
+    ],
+    [
+     1773662400,
+     "series",
+     "📺 «Бібліотека на Райдужній»: ключ під фікусом знайшов нові руки"
+    ],
+    [
+     1773662400,
+     "event",
+     "«Узяти ключ і стати волонтером» → Тепер щосуботи Бровко видає книжки малечі й суворо дивиться поверх окулярів. Пані Ірина пишається."
+    ],
+    [
+     1773673200,
+     "social",
+     "з Ромашкою: «Приїхати з бульйоном» → Бульйон, ліки, жарти в ліжко. Ромашка вдячна і майже здорова."
+    ],
+    [
+     1773684000,
+     "event",
+     "«Порахувати складні відсотки на серветці» → Бровко рахує відсотки на серветці й вибирає вигідніший варіант. Банкірка дивиться з повагою й трохи з тривогою."
+    ],
+    [
+     1773694800,
+     "money",
+     "💰 соцдопомога + відсотки: +75 ₴, побут −65 ₴, податок −27 ₴"
+    ],
+    [
+     1773694800,
+     "social",
+     "Ромашка і Бровко: Три ночі поспіль. Біля фіналу обоє плачуть і не розуміють чому."
+    ],
+    [
+     1773694800,
+     "series",
+     "📺 «Нічний маршрут»: Бровко вийшов на своїй зупинці"
+    ],
+    [
+     1773694800,
+     "event",
+     "«Подякувати водієві» → «На здоров'я», — каже він і зникає за поворотом разом з автобусом."
+    ],
+    [
+     1773705600,
+     "event",
+     "«Повірити й запам'ятати» → Ти кивнув. Слова засіли в голові."
+    ],
+    [
+     1773716400,
+     "event",
+     "«Додати овочів у кошик» → Оксана видихнула, мов бабуся, що побачила онука із зошитом. «Ото діло!» З кошика зник енергетик, з'явилась капуста, а чек став коротший."
+    ],
+    [
+     1773727200,
+     "event",
+     "«Влаштувати пікнік у черзі» → Нагодував пів черги. Тебе обрали старостою черги."
+    ]
+   ],
+   "money": 4257.0,
+   "mood": 76.80321759232595,
+   "name": "Бровко",
+   "next_ev": 1773750627.3357646,
+   "owner_id": 2,
+   "owner_name": "Богдан",
+   "partner": "",
+   "pending": {},
+   "persona": {
+    "dream": "відкрити власну шаурмичну",
+    "fear": "бабусиних обіймів",
+    "food": "київський торт",
+    "goal": "shawarma",
+    "lean": "dark",
+    "quirk": "вірить у пласку землю",
+    "temper": "меланхолік"
+   },
+   "posted": [
+    "",
+    0
+   ],
+   "recent": [
+    "st_train",
+    "arc_capsule_dream",
+    "thr_reply_guy",
+    "arc_dream_diary",
+    "soc_tiktok",
+    "st_wedding_network",
+    "soc_friend_sugar",
+    "adult_flood",
+    "soc_share_food",
+    "sr_route_1",
+    "crs_marathon",
+    "_hangout",
+    "thr_scroll_night",
+    "sr_route_2",
+    "soc_friend_resume",
+    "soc_prank_salt",
+    "daily_kum_wedding",
+    "soc_garage_beer",
+    "blog_start",
+    "soc_invincibility",
+    "sr_route_3",
+    "mlc_root",
+    "soc_loan",
+    "soc_friend_karaoke",
+    "o_meet",
+    "soc_friend_haircut",
+    "mlc_village",
+    "sr_dove_s2",
+    "band_gig",
+    "sr_route_4",
+    "soc_prank_call",
+    "soc_prank_body_swap",
+    "sr_lib_s2",
+    "soc_friend_visit",
+    "st_deposit",
+    "soc_friend_series",
+    "sr_route_end_home",
+    "arc_fortune",
+    "ox_basket",
+    "daily_cnap"
+   ],
+   "rel": {
+    "1:1": 100.0,
+    "3:1": 100.0
+   },
+   "role": "",
+   "role_since": 0.0,
+   "seen": {
+    "_fight": 1,
+    "_hangout": 1,
+    "adult_credit": 1,
+    "adult_flood": 1,
+    "arc_blue_candle": 1,
+    "arc_capsule_dream": 1,
+    "arc_dream_diary": 1,
+    "arc_dream_numbers": 1,
+    "arc_fortune": 1,
+    "arc_language_friend": 1,
+    "arc_language_hurt": 1,
+    "arc_mirror": 1,
+    "arc_time_capsule": 1,
+    "baby_cartoon": 1,
+    "baby_grandparents": 1,
+    "baby_pacifier": 1,
+    "baby_socket": 1,
+    "baby_vaccine": 1,
+    "band_gig": 1,
+    "blog_start": 1,
+    "crs_marathon": 1,
+    "crs_money": 1,
+    "daily_cnap": 1,
+    "daily_family_doctor": 1,
+    "daily_kitten": 1,
+    "daily_kum_wedding": 1,
+    "daily_light_back": 1,
+    "dt_app_2017": 1,
+    "dt_salsa": 1,
+    "dt_teen_atb": 1,
+    "dt_volunteer": 1,
+    "fu_socket_engineer": 1,
+    "gv_meet": 1,
+    "gv_raid": 1,
+    "health_cold": 1,
+    "heat_radiators": 1,
+    "hl_sleep": 1,
+    "ir_meet": 1,
+    "kid_chickenpox": 1,
+    "kid_dream_seed": 1,
+    "kid_nicholas": 1,
+    "kid_village_summer": 1,
+    "mlc_root": 1,
+    "mlc_village": 1,
+    "mod_ai_homework": 1,
+    "ms_first_class": 1,
+    "ms_graduation": 1,
+    "my_help": 1,
+    "my_meet": 1,
+    "o_meet": 1,
+    "ox_basket": 1,
+    "ox_meet": 1,
+    "pt_meet": 1,
+    "shelter_board_club": 1,
+    "shelter_corridor": 1,
+    "soc_band": 1,
+    "soc_birthday": 1,
+    "soc_business": 1,
+    "soc_foe_review": 1,
+    "soc_friend_haircut": 1,
+    "soc_friend_karaoke": 1,
+    "soc_friend_late": 1,
+    "soc_friend_move": 1,
+    "soc_friend_resume": 1,
+    "soc_friend_series": 2,
+    "soc_friend_sugar": 1,
+    "soc_friend_visit": 1,
+    "soc_garage_beer": 2,
+    "soc_gossip": 2,
+    "soc_invincibility": 1,
+    "soc_kid_hideseek": 1,
+    "soc_kid_stickers": 1,
+    "soc_kid_swing": 1,
+    "soc_kolorado": 2,
+    "soc_loan": 1,
+    "soc_meet_blackout": 1,
+    "soc_meet_marshrutka": 1,
+    "soc_prank_body_swap": 1,
+    "soc_prank_call": 2,
+    "soc_prank_paint": 1,
+    "soc_prank_salt": 2,
+    "soc_secret": 1,
+    "soc_share_food": 1,
+    "soc_teen_cheat": 1,
+    "soc_temptation": 1,
+    "soc_tiktok": 1,
+    "sp_dog_stick": 1,
+    "sr_dove_1": 1,
+    "sr_dove_2": 1,
+    "sr_dove_3": 1,
+    "sr_dove_4": 1,
+    "sr_dove_end_champion": 1,
+    "sr_dove_s2": 1,
+    "sr_lib_1": 1,
+    "sr_lib_2": 1,
+    "sr_lib_3": 1,
+    "sr_lib_4": 1,
+    "sr_lib_end_hub": 1,
+    "sr_lib_s2": 1,
+    "sr_route_1": 1,
+    "sr_route_2": 1,
+    "sr_route_3": 1,
+    "sr_route_4": 1,
+    "sr_route_end_home": 1,
+    "st_alarm": 1,
+    "st_cnap": 1,
+    "st_deposit": 1,
+    "st_dog": 1,
+    "st_job_by_call": 1,
+    "st_jubilee": 1,
+    "st_pickup": 1,
+    "st_second_hand": 1,
+    "st_train": 1,
+    "st_university_choice": 1,
+    "st_wedding_network": 1,
+    "teen_basketball": 1,
+    "teen_cheat_watch": 1,
+    "teen_detention": 1,
+    "teen_hackathon": 1,
+    "teen_love_letter": 1,
+    "teen_president_fu": 1,
+    "teen_school_president": 1,
+    "teen_tutor": 1,
+    "thr_reply_guy": 1,
+    "thr_scroll_night": 1,
+    "tw_demon_deal": 1,
+    "tw_hetman_heir": 1,
+    "tw_species_swap": 1
+   },
+   "series": {
+    "dove": {
+     "end": "coda",
+     "ep": 6,
+     "recap": [
+      "Сизого знайшли на шостому даху",
+      "склали таблицю, з якою Сизий літає найшвидше",
+      "дах прибрали чистіше за під'їзд",
+      "у бінокль рахували, хто прилітає"
+     ],
+     "vars": {
+      "roof": 2,
+      "skill": 3,
+      "trust": 2
+     }
+    },
+    "lib": {
+     "end": "coda",
+     "ep": 6,
+     "recap": [
+      "у бібліотеку привели дванадцятьох нових читачів",
+      "під час потопу випадково вимкнули пів будинку",
+      "депутатів переконав графік відвідувань",
+      "виграли грант на ремонт і 3D-принтер"
+     ],
+     "vars": {
+      "books": 1,
+      "readers": 3,
+      "tech": 3,
+      "voice": 2
+     }
+    },
+    "route": {
+     "end": "home",
+     "ep": 5,
+     "recap": [
+      "автобус №0 пропустили, і він поїхав",
+      "бабуся їхала на день народження 1974 року",
+      "зупинка «Дитинство»: п'ять хвилин на знайомій лавці",
+      "пасажирові допомогли вийти на його зупинці"
+     ],
+     "vars": {
+      "fear": 1,
+      "pass": 3,
+      "seen": 3
+     }
+    }
+   },
+   "skills": {
+    "cha": 41,
+    "int": 76.19999999999996,
+    "luck": 13,
+    "str": 19
+   },
+   "stage": 3,
+   "state": "alive",
+   "status": {
+    "1:1": "bestie",
+    "3:1": "bestie"
+   },
+   "story": [
+    [
+     1772787600,
+     "tier",
+     "📊 Знає, що таке відсоток — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1772971200,
+     "twist",
+     "з Ромашкою: «Обприскати хімією з ринку» → Жук здох. А в тебе виросло щось дивне."
+    ],
+    [
+     1773273600,
+     "ach",
+     "🏆 Бровко: досягнення «Обдурив чорта»"
+    ],
+    [
+     1773306000,
+     "tier",
+     "✨ Стильний — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1773403200,
+     "tier",
+     "🚗 Мажор — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1773403200,
+     "tier",
+     "📈 Зірка під'їзду — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1773608400,
+     "tier",
+     "🤝 Кум у ЦНАПі — Бровко піднявся на новий рівень!"
+    ],
+    [
+     1773619200,
+     "series",
+     "📺 «Голуби з даху»: через роки над дахом знову свистять"
+    ],
+    [
+     1773662400,
+     "series",
+     "📺 «Бібліотека на Райдужній»: ключ під фікусом знайшов нові руки"
+    ],
+    [
+     1773694800,
+     "series",
+     "📺 «Нічний маршрут»: Бровко вийшов на своїй зупинці"
+    ]
+   ],
+   "tale": {},
+   "traits": {
+    "dark": 31,
+    "glutton": 1,
+    "love": 77.0,
+    "mystic": 20,
+    "party": 2.5999999999999996,
+    "patriot": 7,
+    "toxic": 16
+   },
+   "xp": 546.0,
+   "years": 44.30382009132378
+  },
+  {
+   "_age": 14.96,
+   "_level": 6,
+   "achievements": [
+    "Мрія збулася",
+    "Перша робота",
+    "Ветеран пригод",
+    "Заручини на Говерлі",
+    "Небесний посланець",
+    "Батьки року"
+   ],
+   "ancestors": [],
+   "born": 1772431200.0,
+   "cast": {
+    "ostap": {
+     "b": 2,
+     "since": 38.9,
+     "st": "here"
+    },
+    "petro": {
+     "b": 4,
+     "since": 7.86,
+     "st": "here"
+    },
+    "yaroslav": {
+     "b": 2,
+     "since": 33.68,
+     "st": "here"
+    }
+   },
+   "cause": "",
+   "chat_id": -100,
+   "children": 1,
+   "clean": 88.9211774171556,
+   "cool": {},
+   "counters": {
+    "dec_years": 15.177,
+    "fail": 6,
+    "money_max": 2440,
+    "ok": 15,
+    "role_angel": 1,
+    "then_arc_dream_lottery": 1,
+    "then_arc_house_family": 1,
+    "then_arc_language_teacher": 1,
+    "then_arc_telescope_comet": 1,
+    "then_arc_veteran_friend": 1,
+    "then_dr_treasure_2": 1,
+    "then_dr_treasure_3": 1,
+    "then_fu_dt_tiles": 1,
+    "then_fu_pigeon_ticket": 1,
+    "then_job_cook_blackout_fu": 1,
+    "then_kid_2_school": 1,
+    "then_sr_dove_2": 1,
+    "then_sr_dove_3": 1,
+    "then_sr_hut_2": 1,
+    "then_sr_hut_3": 1,
+    "then_sr_hut_4": 1,
+    "then_sr_hut_end_truce": 1,
+    "then_sr_hut_s2": 1,
+    "then_sr_map_2": 1,
+    "then_sr_map_3": 1,
+    "then_sr_map_4": 1,
+    "then_sr_map_end_letters": 1,
+    "then_sr_map_s2": 1,
+    "tier_attr": 3,
+    "tier_auth": 0,
+    "tier_blat": 1,
+    "tier_fame": 1,
+    "tier_fin": 0,
+    "tier_money": 2,
+    "twists": 2
+   },
+   "died": 0.0,
+   "dynasty": "",
+   "edu": [],
+   "energy": 100.0,
+   "epitaph": "",
+   "equipped": {
+    "back": "angel_wings",
+    "head": "halo",
+    "held": "flowers",
+    "outfit": "vyshyvanka"
+   },
+   "events_done": 120,
+   "flags": {
+    "_ailing": 1,
+    "_job_y": 19.57,
+    "_last_pay": [
+     20529,
+     197,
+     60,
+     0
+    ],
+    "_lock_hint": 20529,
+    "_ms": [
+     "ms_first_class",
+     "ms_graduation",
+     "st_university_choice"
+    ],
+    "_own_body": {
+     "body": "round",
+     "color": "natural",
+     "ears": "fox_ears",
+     "extra": "none",
+     "eyes": "big",
+     "face": "fox_snout",
+     "head": "wide",
+     "hue": 0.0743861379804424,
+     "hue2": 0.07,
+     "iris": 5,
+     "iris2": 0,
+     "mark": "star",
+     "pattern": "spots",
+     "sat": 0.3994477452465911,
+     "sat2": 0.55,
+     "seed": 646411795,
+     "species": "fox",
+     "tail": "fox",
+     "val": 0.8667872627072074,
+     "val2": 0.3
+    },
+    "_swap": [
+     "1:1",
+     20525,
+     "f"
+    ],
+    "dr_treasure": 3,
+    "dream_done": 1,
+    "dream_seed": 1,
+    "dt:1:1": [
+     "dt_teen_rink",
+     "dt_train",
+     "dt_carpathians",
+     "soc_crush_message",
+     "dt_cooking_class",
+     "soc_date",
+     "soc_date_bill",
+     "dt_blackout_dinner",
+     "dt_cat_cafe",
+     "dt_ikea_test",
+     "soc_proposal",
+     "soc_partner_anniversary",
+     "dt_p_ficus",
+     "dt_p_parents_trip",
+     "dt_p_no_phones",
+     "soc_partner_trip",
+     "soc_partner_sick",
+     "dt_p_where_we_met",
+     "soc_partner_snore",
+     "soc_wedding",
+     "dt_p_dacha",
+     "dt_p_renovation",
+     "soc_partner_dinner"
+    ],
+    "dt:2:1": [
+     "dt_teen_atb",
+     "dt_volunteer",
+     "dt_app_2017"
+    ],
+    "politics": 1,
+    "seen_adult_mortgage": 1,
+    "seen_arc_dream_numbers": 1,
+    "seen_arc_language_friend": 1,
+    "seen_arc_mirror": 1,
+    "seen_arc_old_house": 1,
+    "seen_arc_tarot": 1,
+    "seen_arc_telescope": 1,
+    "seen_arc_veteran_neighbor": 1,
+    "seen_avr_sale": 1,
+    "seen_baby_first_word": 1,
+    "seen_kid_dream_seed": 1,
+    "seen_ms_first_class": 1,
+    "seen_ms_graduation": 1,
+    "seen_pol_osbb": 1,
+    "seen_sp2_fox_raid": 1,
+    "seen_sr_dove_1": 1,
+    "seen_sr_hut_1": 1,
+    "seen_sr_map_1": 1,
+    "seen_st_abroad_work": 1,
+    "seen_st_border": 1,
+    "seen_st_job": 1,
+    "seen_st_lift": 1,
+    "seen_st_lviv_cafe": 1,
+    "seen_st_mortgage": 1,
+    "seen_st_rent": 1,
+    "seen_st_university_choice": 1,
+    "seen_tw_death_cards": 1,
+    "seen_tw_prophecy": 1
+   },
+   "followups": [
+    [
+     "sr_map_s2",
+     47.903689497716755,
+     5.0
+    ],
+    [
+     "kid_2_school",
+     47.11278949771662,
+     2.5
+    ],
+    [
+     "arc_telescope_comet",
+     44.48458949771656,
+     1.0
+    ]
+   ],
+   "gday": 20529,
+   "gen": 1,
+   "gender": "f",
+   "genes": {
+    "body": "slim",
+    "color": "natural",
+    "ears": "cat_pointy",
+    "extra": "none",
+    "eyes": "dot",
+    "face": "cat",
+    "head": "wide",
+    "hue": 0.6481435521763593,
+    "hue2": 0.0,
+    "iris": 1,
+    "iris2": 0,
+    "mark": "none",
+    "pattern": "mask",
+    "sat": 0.19098913893329578,
+    "sat2": 0.0,
+    "seed": 883739050,
+    "species": "cat",
+    "tail": "cat_fluffy",
+    "val": 0.7569834673325478,
+    "val2": 0.5
+   },
+   "hatched": 1772434800.0,
+   "health": 91.8225,
+   "heir": {
+    "body": "chubby",
+    "color": "natural",
+    "ears": "fox_ears",
+    "extra": "none",
+    "eyes": "sleepy",
+    "face": "cat",
+    "head": "wide",
+    "hue": 0.02855734525803033,
+    "hue2": 0.0,
+    "iris": 3,
+    "iris2": 0,
+    "mark": "none",
+    "pattern": "mask",
+    "sat": 0.4025770244885587,
+    "sat2": 0.0,
+    "seed": 1963526,
+    "species": "fox",
+    "tail": "fox",
+    "val": 0.8369692821285937,
+    "val2": 0.5
+   },
+   "home": "meadow",
+   "homes": [
+    "khrushchovka",
+    "meadow",
+    "mountains"
+   ],
+   "hospital_until": 0.0,
+   "hunger": 85.35970351104,
+   "items": [
+    "flowers",
+    "apron",
+    "vyshyvanka",
+    "halo",
+    "angel_wings"
+   ],
+   "jail_until": 0.0,
+   "job": "cook",
+   "job_days": 10,
+   "last_tick": 1773727200.0,
+   "life": {
+    "attr": 80.9,
+    "auth": 15.599999999999996,
+    "blat": 31.200000000000003,
+    "fame": 28.500000000000007,
+    "fin": 18.200000000000003
+   },
+   "lifespan": 85.72646719635165,
+   "log": [
+    [
+     1773349200,
+     "money",
+     "💰 🌯 Кухарка у шаурмичній: +89 ₴, побут −110 ₴"
+    ],
+    [
+     1773349200,
+     "event",
+     "«Лишитися вдома» → Вдома і стіни допомагають. І мамині вареники."
+    ],
+    [
+     1773360000,
+     "social",
+     "Бровко і Фенечка: Фенечка прибігла із квітами й з неймовірним виправданням про інопланетян. Пробачено."
+    ],
+    [
+     1773360000,
+     "social",
+     "з Бровком: «Бити разом» → Жук забрав твою шапку й пішов у ліс. Принизливо."
+    ],
+    [
+     1773370800,
+     "cast",
+     "👋 Фенечка знайомиться: Ярослав Іванович"
+    ],
+    [
+     1773370800,
+     "event",
+     "«Про мамонта» → Бивні виявилися гіпсовими, а розповідь — справжньою. Ярослав Іванович так махав руками, що мамонт майже ожив."
+    ],
+    [
+     1773381600,
+     "event",
+     "«Жити в машині» → Ти тепер цифрова кочівниця. Без машини."
+    ],
+    [
+     1773392400,
+     "social",
+     "з Ромашкою: «Домовитись: Закарпаття, там і те, й те» → Річка, гірські стежки, терми. Компроміс виявився ліпшим за мрії."
+    ],
+    [
+     1773403200,
+     "event",
+     "«Розговоритися з сусідами по автобусу» → Пані Оксана їде до доньки, а пан Микола — по запчастини."
+    ],
+    [
+     1773414000,
+     "social",
+     "Ромашка і Фенечка: Чай, ковдра, суп. Через два дні Гамлет ожив і почав просити борщ."
+    ],
+    [
+     1773414000,
+     "social",
+     "Бровко і Фенечка: Фенечка зняла сама і стала зіркою. Заздрість."
+    ],
+    [
+     1773414000,
+     "event",
+     "«Підтримати й говорити з ним щодня» → Ви домовились: з понеділка тільки українською. Він старається."
+    ],
+    [
+     1773424800,
+     "social",
+     "з Бровком: «Підтримати: прийти з яблуком» → Яблуко і горнятко чаю. Бровко обійняв: «Ти справжня подруга»."
+    ],
+    [
+     1773435600,
+     "money",
+     "💰 🌯 Кухарка у шаурмичній: +183 ₴, побут −20 ₴"
+    ],
+    [
+     1773435600,
+     "social",
+     "з Ромашкою: «Купити каву й сісти на лавку» → Кава з автомата, дві кружки, та сама лавка. Ви сиділи й мовчали, як тоді, тільки без хвилювання."
+    ],
+    [
+     1773446400,
+     "social",
+     "Бровко і Фенечка: Фенечка поділилася. Смакота і дружба."
+    ],
+    [
+     1773446400,
+     "event",
+     "«Розпитати старожилів» → Дідусь із лавки пам'ятає: «Мені розказували, що гімназисти щось закопали під липою». Липа досі росте."
+    ],
+    [
+     1773457200,
+     "event",
+     "«Домовитися з власником джипа» → Власник виявився істориком-аматором: сам відігнав джип і ще й приніс лопату."
+    ],
+    [
+     1773468000,
+     "social",
+     "з Бровком: «Позичити грошей» → Бровко позичив 200 ₴ «до п'ятниці». П'ятниця не настане."
+    ],
+    [
+     1773478800,
+     "event",
+     "«Забрати додому й розібратися самим» → Уночі на кухні ви з Ярославом Івановичем читали листи під лампою. Один адресовано «тому, хто знайде». Тобто тобі."
+    ],
+    [
+     1773489600,
+     "event",
+     "«Шукати в архівах» → Архів, метричні книги, два місяці. Знайшлася правнучка — вчителька з Вінниці. Приїхала того ж тижня. 🌀 Голуб влучив Фенечці просто в маківку. Кажуть, на гроші."
+    ],
+    [
+     1773500400,
+     "social",
+     "Бровко і Фенечка: Три години, чай, купа «досвіду роботи» (майже правдивий). Фенечка отримала пропозицію."
+    ],
+    [
+     1773500400,
+     "event",
+     "«Сховати кота» → Перевірка пройдена! Кіт образився."
+    ],
+    [
+     1773511200,
+     "tier",
+     "🤝 Кума в ЦНАПі — Фенечка піднялася на новий рівень!"
+    ],
+    [
+     1773511200,
+     "event",
+     "«Допомогти з приміщенням» → Твій знайомий з ОСББ дав залу безкоштовно."
+    ],
+    [
+     1773522000,
+     "money",
+     "💰 🌯 Кухарка у шаурмичній: +189 ₴, побут −20 ₴"
+    ],
+    [
+     1773522000,
+     "series",
+     "📺 «Карта 1912 року»: листи гімназистів знайшли своїх нащадків"
+    ],
+    [
+     1773522000,
+     "event",
+     "«Сфотографуватися всім разом» → Нове фото повісили поруч зі старим. Ті самі вікна, через сто з гаком років."
+    ],
+    [
+     1773532800,
+     "social",
+     "Бровко і Фенечка: Фенечка зарядилася і пригостила чаєм. Тепло без опалення."
+    ],
+    [
+     1773532800,
+     "event",
+     "«Відкрити з надією» → Всередині — одна шкарпетка й інструкція до тостера."
+    ],
+    [
+     1773543600,
+     "role",
+     "🌀 Фенечка тепер 😇 Ангел! (лікує друзів, ніжнішає, приносить удачу в любові.)"
+    ],
+    [
+     1773543600,
+     "ach",
+     "🏆 Фенечка: досягнення «Небесна посланниця»"
+    ],
+    [
+     1773543600,
+     "twist",
+     "«Прийняти посаду» → Крила, німб і повна відповідальність. Ти — ангел!"
+    ],
+    [
+     1773554400,
+     "social",
+     "з Ромашкою: «Жити без шафи» → Речі на стільці. Гармонія."
+    ],
+    [
+     1773565200,
+     "social",
+     "Ромашка і Фенечка: Допомогло на п'ять хвилин. Потім знову. Але ти любиш, і це головне."
+    ],
+    [
+     1773565200,
+     "cast",
+     "👋 Фенечка знайомиться: лікар Остап"
+    ],
+    [
+     1773565200,
+     "event",
+     "«Розпитати про все» → Півгодини цікавих пояснень про печінку, кіготь і чому не можна давати шоколад. Лікар Остап дивиться на Фенечку з повагою, як на майбутнього колегу. 🌀 Хтось з чату вночі лайкнув стару фотку Фенечки. Підозріло."
+    ],
+    [
+     1773576000,
+     "social",
+     "Ромашка і Фенечка: Скромно, швидко, смачно. Талон №47."
+    ],
+    [
+     1773576000,
+     "heir",
+     "🥚 У Фенечки і Ромашки з'явилося яйце-спадкоємець!"
+    ],
+    [
+     1773576000,
+     "ach",
+     "🏆 Фенечка: досягнення «Батьки року»"
+    ],
+    [
+     1773576000,
+     "tier",
+     "✨ Красуня району — Фенечка піднялася на новий рівень!"
+    ],
+    [
+     1773576000,
+     "social",
+     "з Ромашкою: «Завести спадкоємця» → Лелека приніс яйце! Чат вітає батьків."
+    ],
+    [
+     1773586800,
+     "social",
+     "Ромашка і Фенечка: Свічка в банці, плед, узвар. Мило й тихо, як у фільмі про щасливу старість."
+    ],
+    [
+     1773586800,
+     "social",
+     "з Ромашкою: «Клеїти плитку разом» → Плитка лягла рівно, коли ви перестали сперечатися про шов. Кухня готова, стосунки вистояли."
+    ],
+    [
+     1773597600,
+     "event",
+     "«Годувати всіх до останнього лаваша» → Лаваш закінчився о третій ночі. Останню шаурму поділили на чотирьох, і ніхто не скаржився."
+    ],
+    [
+     1773608400,
+     "money",
+     "💰 🌯 Кухарка у шаурмичній: +193 ₴, побут −60 ₴"
+    ],
+    [
+     1773608400,
+     "social",
+     "з Ромашкою: «Приготувати разом» → Сковорідка, спеції, пісня. Вийшло смачно, а головне — разом."
+    ],
+    [
+     1773619200,
+     "event",
+     "«Допомогти занести» → Занесли разом, він подякував і запросив на каву."
+    ],
+    [
+     1773630000,
+     "event",
+     "«Полагодити разом» → Плитку полагодили за годину. Кухня сяє, і ви теж: справу зроблено без жодної сварки."
+    ],
+    [
+     1773640800,
+     "event",
+     "«Замінити вазу на огірок» → Фенечка побачила огірок і злетіла на шафу. Тепер боїться всього зеленого. 🌀 Чорний кіт перейшов Фенечці дорогу. Двічі. Туди й назад."
+    ],
+    [
+     1773651600,
+     "event",
+     "«Поїхати» → Тиха вода, вогнище, історії й тиша, яку не треба заповнювати. Справжня дружба."
+    ],
+    [
+     1773662400,
+     "event",
+     "«Записати в альбом» → Дата, година й слово «дай» каліграфічним почерком. Колись це зачитають на весіллі."
+    ],
+    [
+     1773673200,
+     "event",
+     "«Жити в мами» → Безкоштовно, тепло, з борщем. Але «коли вже онуки»."
+    ],
+    [
+     1773684000,
+     "event",
+     "«Нявчати під дверима» → Сусідка винесла ковбасу сама. Харизма > крадіжка."
+    ],
+    [
+     1773694800,
+     "money",
+     "💰 🌯 Кухарка у шаурмичній: +197 ₴, побут −60 ₴"
+    ],
+    [
+     1773694800,
+     "life",
+     "🤒 Фенечка: зуб розболівся саме на вихідні (−10 ❤️)"
+    ],
+    [
+     1773694800,
+     "event",
+     "«Лишити табличку» → Табличка висить. Нові клієнти питають, що вона означає, і старі розповідають замість тебе."
+    ],
+    [
+     1773705600,
+     "event",
+     "«Принести кумі цукерок» → Кума розчулилась. Тепер ти «своя» у ЦНАПі."
+    ],
+    [
+     1773716400,
+     "event",
+     "«Відремонтувати й дивитися» → Сатурн із кільцями! Ти не спала до ранку."
+    ],
+    [
+     1773727200,
+     "event",
+     "«Запропонувати чаю з варенням» → Смерть розчулилась, випила чай і пішла. Повернеться, але пізніше."
+    ]
+   ],
+   "money": 1877.0,
+   "mood": 91.60808705290978,
+   "name": "Фенечка",
+   "next_ev": 1773751285.3739305,
+   "owner_id": 3,
+   "owner_name": "Віра",
+   "partner": "1:1",
+   "pending": {},
+   "persona": {
+    "dream": "знайти скарб у бабусиному городі",
+    "fear": "тиші",
+    "food": "деруни",
+    "goal": "treasure",
+    "lean": "gambler",
+    "quirk": "колекціонує кришечки від пива",
+    "temper": "оптиміст-фаталіст"
+   },
+   "posted": [
+    "",
+    0
+   ],
+   "recent": [
+    "soc_partner_trip",
+    "st_border",
+    "soc_partner_sick",
+    "soc_tiktok",
+    "arc_language_friend",
+    "soc_friend_sugar",
+    "dt_p_where_we_met",
+    "soc_share_food",
+    "sr_map_1",
+    "sr_map_2",
+    "_hangout",
+    "sr_map_3",
+    "sr_map_4",
+    "soc_friend_resume",
+    "job_cook",
+    "arc_language_teacher",
+    "sr_map_end_letters",
+    "soc_invincibility",
+    "daily_parcel",
+    "tw_angel_call",
+    "soc_ikea",
+    "soc_partner_snore",
+    "o_meet",
+    "soc_wedding",
+    "soc_baby",
+    "dt_p_dacha",
+    "dt_p_renovation",
+    "job_cook_blackout",
+    "soc_partner_dinner",
+    "arc_veteran_neighbor",
+    "fu_dt_tiles",
+    "sp_cat_table",
+    "arc_veteran_friend",
+    "kid_1_word",
+    "st_mortgage",
+    "cat_heist",
+    "job_cook_blackout_fu",
+    "st_cnap_kum",
+    "arc_telescope",
+    "tw_death_cards"
+   ],
+   "rel": {
+    "1:1": 100.0,
+    "2:1": 100.0
+   },
+   "role": "angel",
+   "role_since": 1773543600.0,
+   "seen": {
+    "_date": 1,
+    "_fight": 2,
+    "_hangout": 1,
+    "adult_flood": 1,
+    "adult_gym": 1,
+    "adult_job_hunt": 1,
+    "adult_lottery": 1,
+    "adult_mortgage": 1,
+    "adult_taxes": 1,
+    "arc_dream_lottery": 1,
+    "arc_dream_numbers": 1,
+    "arc_house_family": 1,
+    "arc_language_friend": 1,
+    "arc_language_teacher": 1,
+    "arc_mirror": 1,
+    "arc_old_house": 1,
+    "arc_tarot": 1,
+    "arc_telescope": 1,
+    "arc_veteran_friend": 1,
+    "arc_veteran_neighbor": 1,
+    "avr_sale": 1,
+    "baby_cartoon": 1,
+    "baby_escape": 1,
+    "baby_first_word": 1,
+    "baby_pacifier": 1,
+    "baby_socket": 1,
+    "cat_heist": 1,
+    "crs_speaker": 1,
+    "daily_black_friday": 1,
+    "daily_dacha": 1,
+    "daily_family_doctor": 1,
+    "daily_parcel": 1,
+    "daily_pigeon": 1,
+    "dr_treasure_1": 1,
+    "dr_treasure_2": 1,
+    "dr_treasure_3": 1,
+    "dt_app_2017": 1,
+    "dt_blackout_dinner": 1,
+    "dt_carpathians": 1,
+    "dt_cat_cafe": 1,
+    "dt_cooking_class": 1,
+    "dt_ikea_test": 1,
+    "dt_p_dacha": 1,
+    "dt_p_ficus": 1,
+    "dt_p_no_phones": 1,
+    "dt_p_parents_trip": 1,
+    "dt_p_renovation": 1,
+    "dt_p_where_we_met": 1,
+    "dt_teen_atb": 1,
+    "dt_teen_rink": 1,
+    "dt_train": 1,
+    "dt_volunteer": 1,
+    "fu_dt_tiles": 1,
+    "fu_pigeon_ticket": 1,
+    "hl_blood": 1,
+    "job_cook": 1,
+    "job_cook_blackout": 1,
+    "job_cook_blackout_fu": 1,
+    "kid_1_word": 1,
+    "kid_dream_seed": 1,
+    "kid_puddle": 1,
+    "kid_sled_hill": 1,
+    "ms_first_class": 1,
+    "ms_graduation": 1,
+    "o_meet": 1,
+    "pol_osbb": 1,
+    "postbox_surprise": 1,
+    "pt_meet": 1,
+    "soc_angel_heal": 1,
+    "soc_baby": 1,
+    "soc_band": 2,
+    "soc_birthday": 2,
+    "soc_breakup": 1,
+    "soc_business": 1,
+    "soc_crush_message": 1,
+    "soc_date": 1,
+    "soc_date_bill": 1,
+    "soc_foe_review": 1,
+    "soc_friend_haircut": 1,
+    "soc_friend_karaoke": 1,
+    "soc_friend_late": 2,
+    "soc_friend_move": 1,
+    "soc_friend_resume": 2,
+    "soc_friend_series": 1,
+    "soc_friend_sugar": 1,
+    "soc_friend_visit": 1,
+    "soc_garage_beer": 1,
+    "soc_gossip": 1,
+    "soc_ikea": 1,
+    "soc_invincibility": 2,
+    "soc_jealous": 1,
+    "soc_kid_desk": 1,
+    "soc_kid_hideseek": 1,
+    "soc_kid_sandbox": 1,
+    "soc_kolorado": 1,
+    "soc_loan": 1,
+    "soc_meet_alarm": 1,
+    "soc_meet_blackout": 1,
+    "soc_partner_anniversary": 1,
+    "soc_partner_dinner": 1,
+    "soc_partner_sick": 1,
+    "soc_partner_snore": 1,
+    "soc_partner_trip": 1,
+    "soc_prank_body_swap": 1,
+    "soc_prank_call": 1,
+    "soc_prank_paint": 2,
+    "soc_prank_salt": 1,
+    "soc_proposal": 1,
+    "soc_secret": 2,
+    "soc_share_food": 2,
+    "soc_temptation": 1,
+    "soc_tiktok": 2,
+    "soc_wedding": 1,
+    "sp2_fox_raid": 1,
+    "sp_cat_table": 1,
+    "sr_dove_1": 1,
+    "sr_dove_2": 1,
+    "sr_hut_1": 1,
+    "sr_hut_2": 1,
+    "sr_hut_3": 1,
+    "sr_hut_4": 1,
+    "sr_hut_end_truce": 1,
+    "sr_hut_s2": 1,
+    "sr_map_1": 1,
+    "sr_map_2": 1,
+    "sr_map_3": 1,
+    "sr_map_4": 1,
+    "sr_map_end_letters": 1,
+    "st_abroad_work": 1,
+    "st_border": 1,
+    "st_budget_table": 1,
+    "st_cnap_kum": 1,
+    "st_glow_up": 1,
+    "st_gym": 1,
+    "st_job": 1,
+    "st_lift": 1,
+    "st_lviv_cafe": 1,
+    "st_market_problem": 1,
+    "st_mortgage": 1,
+    "st_rent": 1,
+    "st_startup": 1,
+    "st_university_choice": 1,
+    "thr_conspiracy": 1,
+    "thr_reply_guy": 1,
+    "tw_angel_call": 1,
+    "tw_cyborg_accident": 1,
+    "tw_death_cards": 1,
+    "tw_prophecy": 1,
+    "ya_meet": 1
+   },
+   "series": {
+    "dove": {
+     "end": "",
+     "ep": 2,
+     "recap": [
+      "Сизого повернули з балкона на Оболоні",
+      "місяць тренувань о п'ятій ранку"
+     ],
+     "vars": {
+      "roof": 1,
+      "skill": 2,
+      "trust": 1
+     }
+    },
+    "hut": {
+     "end": "coda",
+     "ep": 6,
+     "recap": [
+      "будівництвом керували з дивана",
+      "шалаш виграли в «камінь-ножиці-папір»",
+      "цуценя забрали з шалаша додому",
+      "двірник прочитав лекцію про безпеку, але шалаш не чіпав"
+     ],
+     "vars": {
+      "kind": 2,
+      "law": 1,
+      "peace": 2,
+      "team": 2
+     }
+    },
+    "map": {
+     "end": "letters",
+     "ep": 5,
+     "recap": [
+      "старожил згадав про липу гімназистів",
+      "власник джипа приєднався до пошуків",
+      "листи зі скриньки читали вночі на кухні",
+      "в архіві знайшли правнучку автора листа"
+     ],
+     "vars": {
+      "clues": 3,
+      "law": 1,
+      "people": 6
+     }
+    }
+   },
+   "skills": {
+    "cha": 36,
+    "int": 30,
+    "luck": 18,
+    "str": 26.999999999999993
+   },
+   "stage": 3,
+   "state": "alive",
+   "status": {
+    "1:1": "partner",
+    "2:1": "bestie"
+   },
+   "story": [
+    [
+     1772506800,
+     "tier",
+     "✨ Охайна — Фенечка піднялася на новий рівень!"
+    ],
+    [
+     1773100800,
+     "twist",
+     "🔄 Фенечка і Ромашка прокинулися в тілах одне одного!"
+    ],
+    [
+     1773100800,
+     "twist",
+     "з Ромашкою: «Вибачитися перед ворожкою» → Пізно. Ви прокинулися в тілах одне одного!"
+    ],
+    [
+     1773511200,
+     "tier",
+     "🤝 Кума в ЦНАПі — Фенечка піднялася на новий рівень!"
+    ],
+    [
+     1773522000,
+     "series",
+     "📺 «Карта 1912 року»: листи гімназистів знайшли своїх нащадків"
+    ],
+    [
+     1773543600,
+     "role",
+     "🌀 Фенечка тепер 😇 Ангел! (лікує друзів, ніжнішає, приносить удачу в любові.)"
+    ],
+    [
+     1773543600,
+     "ach",
+     "🏆 Фенечка: досягнення «Небесна посланниця»"
+    ],
+    [
+     1773543600,
+     "twist",
+     "«Прийняти посаду» → Крила, німб і повна відповідальність. Ти — ангел!"
+    ],
+    [
+     1773576000,
+     "ach",
+     "🏆 Фенечка: досягнення «Батьки року»"
+    ],
+    [
+     1773576000,
+     "tier",
+     "✨ Красуня району — Фенечка піднялася на новий рівень!"
+    ]
+   ],
+   "tale": {},
+   "traits": {
+    "dark": 12,
+    "gambler": 19,
+    "glutton": 26.000000000000007,
+    "love": 100.0,
+    "mystic": 12,
+    "party": 4,
+    "patriot": 18,
+    "toxic": 4
+   },
+   "xp": 625.0,
+   "years": 43.742889497716554
+  }
+ ],
+ "seed": 20,
+ "start": "2026-03-02",
+ "steps": 120,
+ "version": "0.25.2"
+}

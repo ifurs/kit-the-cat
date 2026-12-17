@@ -7,6 +7,118 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ### Added
 - 10 пригод: арки про новорічний ранок у садочку, першу гірку за гаражами та караоке на корпоративі
+- **The stake on the button** (roadmap GG-1). A choice that can cost a lot says so before the tap: «на кону ⛓💸»,
+  read from its worst outcome (`Pet.stake(c)`: level 0–3 and icons; `engine.out_stake`). Icons, never numbers.
+- **Scars** (`scar=` effect, `content/scars.py`): a bold choice that fails can leave a lasting mark (a ruined credit
+  history, broken trust, a scandal, a hurt back, burnout, burnt bridges). It changes stats once, stays in the life
+  story and on the card, and comes back years later as a «Пам'ятаєш, як…» follow-up with a slow way to heal it.
+  One per life phase, three per life at most; three scars name the life «Життя пішло шкереберть».
+  8 risky events (`content/risks.py`) and 6 scar follow-ups.
+- **Adoption** (`adopt=` effect, GG-4): a single grown-up pet can take an egg nobody came for — from лікар Остап,
+  from Гаврик, from the shelter (`content/adoption.py`). The egg is the heir, of any species, and counts as a child;
+  the «our child grows» chain starts by itself. In the sandbox баба Галя introduces a single pet of 24–45 with
+  nobody single of its age around to a new neighbour, once in a life.
+- **The consequences line** (GG-6): `Result.key` — the 2–3 biggest changes of a decision with their names
+  («❤️ здоров'я −20 · 💰 +300 ₴»), shown at once above the compact notes (`engine.key_changes`).
+- **Chapters of life** (GG-5): when a phase ends the sandbox shows its card (years, tiers up and down, skills grown,
+  dice, highlights, consequences still waiting). «⏩ Прожити розділ» lives on autopilot until a key decision or the
+  end of the chapter (`Sandbox.live_chapter`, action `chapter`). Key decisions — dream steps, story steps, high
+  stakes, the closing scene — have no «Хай вирішить пет» button (`pending.auto`, `sandbox.game.key_decision`).
+- **Життя дня** (GG-2, browser game): the same egg for everybody on a date — species, genes, name, character,
+  dream — no neighbours, a virtual clock from noon and dice seeded by the date and the step. It ends with five
+  stars (dream, 80 years, a child, no scars, more wins than losses) and a line to share. Its own save; the dynasty
+  waits (`Sandbox(daily=…)`, `bridge.daily` / `bridge.dynasty`).
+- **The album as a goal** (GG-3): in the browser game the fox, the horse, the axolotl and the bird open with the
+  1st–4th fulfilled dream (species a player has already lived stay open); every fulfilled dream leaves a thing that
+  the next pets start with. The album also shows the endings, the kinds of death and the scars, with a hint for what
+  is missing, and «Чого ще не бачив рід» (three hints). A grave keeps `final`, `death`, `scars`, `kids`, `adopted`.
+- **A metric hook** (GG-8): `engine.ON_LIFE(kind, pet)` on born / heir / hatched / died; the sandbox counts them in
+  its chat state (`metrics`). docs/INTEGRATION.md § Metrics says what the bot needs for «second-life starts».
+- `docs/ROADMAP.md` (the good-game plan with IDs, statuses and decisions) and `docs/CHECKPOINTS.md`.
+- **The family album.** «Щоденник» shows what the player has collected over all the lives of the dynasty: dreams come
+  true (of 12), species lived (of 7), supernatural roles (of 8), different achievements and the records (longest
+  life, most money, most adventures). `Sandbox.album(owner, pet)`; a grave keeps `life` (`storage.life_summary`).
+- **«📤 Поділитися карткою»** next to the life card on devices with a system share sheet.
+- A dream step is marked in the adventure («🌟 Крок до мрії · 2 з 3», `pending.dream` in the sandbox view), and the pet
+  card says how the dream moves on.
+
+### Changed
+- **A pet left alone never ruins its own life:** `auto_choice` (the bot's timeout, «Хай вирішить пет») skips a
+  choice with a level-3 stake (it can kill or scar) when another one is open. 56 of 3 769 choices are level 3.
+- `Pet.die(..., kind=)` keeps how a life ended (`flags["_death"]`) for the album.
+- **Every life gets its dream.** The first step of the pet's dream is queued once the pet is 22 (`engine.DREAM_FROM`,
+  `DREAM_WAIT`, `DREAM_GRACE`) instead of coming only by chance: about half of the lives never saw it. Dreams come true
+  in 46–57 % of lives (before: 31–39 %; three seeds of 40 pets).
+- **Couples get further.** The proposal, the wedding and the talk about a child come up more often (weights 3, 6, 3):
+  a neighbourhood of 40 pets had no wedding and no child in 45 days, now 1–3 children and the «our child grows» chain.
+
+### Fixed
+- A tournament bet on a corner that does not exist (a crafted request) took the money and then crashed; it is
+  refused before anything is paid. «Ти вже поставив» is «Ставку на цей бій уже зроблено» (it was masculine for every
+  pet), and «зараз у лікарні» instead of «в лікарні».
+- Phones: a neighbour's row in «Сусіди» was a 23 px tap target; it is at least 40 px high on a touch screen.
+- Codex review of the good-game rows (GG-9):
+  - **Autopilot and lethal choices.** `Pet.stake` read only failures and gambles, so a sure outcome that can kill
+    (the grandmother's tincture for appendicitis, −35 ❤️) was level 0 and `auto_choice` could take it with a weak pet.
+    Level 3 is now read from every outcome, and a failed check counts the extra hit of a natural 1
+    (`engine.CRIT_FAIL_HEALTH`): 56 of 3 769 choices are level 3 (was 41).
+  - **A loan is a money stake**: `credit=` counts like `money=` in `out_stake`, so «вкласти в крипту» (−3 000 ₴ in
+    debt) shows «на кону 💸» and is a key decision of a chapter.
+  - Browser game: the dynasty and «Життя дня» no longer overwrite each other — the host snapshot and the save file
+    are always the dynasty (`bridge.dump_dynasty`), `bridge.boot` never takes a save of the day for the dynasty, an
+    import during the day replaces the dynasty and goes back to it, and the day and the dynasty's sandbox (with a
+    paused duel and its clock) stay in memory across switches. When the browser cannot save, the player is told once.
+  - «Життя дня» has one player: the switcher is off and a second egg is refused.
+  - A pet that died while time passed was not counted in the sandbox `metrics` (an older chat state overwrote it).
+  - The chapter recap stays above a key decision and after it (both front-ends); баба Галя's introduction is shown
+    in the result and in the recap.
+  - A scar is a `scar` journal entry that goes into the life story, so it stays there after it heals.
+  - An adopted heir is «прийомний», not «від пари» (`flags["heir_adopted"]`, `engine.heir_label`; the view sends
+    `heir_from`). Old saves: an heir without the flag is a couple's, as before.
+- Codex review, round 4 (fixes of the fixes):
+  - Browser game: saves say which game they hold (`"mode": "dynasty" | "day"`). An older page's snapshot of
+    «Життя дня» before its egg no longer replaces a dynasty with pets; a broken host snapshot falls back to the
+    browser's save instead of stopping the game; the host snapshot keeps today's life even after the player went back
+    to the dynasty, so a reload without browser storage does not lose it.
+  - A life of the day an older page gave to player 2 or 3 is played by that player (the switcher shows them, locked).
+  - A scar stays in a full life story; a death at a key decision keeps the chapter recap and the result on screen;
+    the recap stays with its player; баба Галя's introduction is not counted as one more adventure.
+
+## [0.25.2] — 2026-12-10
+
+### Changed
+- **The first screen is the egg, not the manual.** The rules no longer open by themselves on a first visit; they stay
+  behind «?» (sandbox and browser build).
+- **Neighbours move in by themselves.** Three neighbours appear when the first pet hatches, so «Сусіди» and «Арена» are
+  not empty for a single player; «Меню» → «Заселити ще 3 сусідів» adds more.
+- «Грати за» (several players on one device) moved from the header into «Меню»; on phones the game date sits under the
+  logo row.
+- Tap the line of an outcome («🤬+1 · 😊+10») to read it with names («🤬 токсичність +1 · 😊 настрій +10»).
+
+### Fixed
+- **Choices no longer hide under the bottom bar on phones.** The page scrolled to the choices before the scene was
+  painted, so the last one or two ended up under «Вирішити». It now follows the scene until it is drawn.
+- No «🎲 Пригода!» message over the header for an adventure the player has just asked for.
+- 320 px phones: the tab bar no longer makes the page 10 px wider than the screen.
+
+## [0.25.1] — 2026-12-08
+
+### Changed
+- **No check is a sure thing.** The success chance of a check is capped at 90 % (before: 95 %). Old pets with high
+  skills hit the cap on more than half of their checks and passed 86 % of them; over a whole neighbourhood the share
+  of passed checks goes from 72 % to about 69 % (target 45–70 %). Hosts that show `Pet.chance` need no change.
+
+### Fixed
+- **A sentence shows the adventures it promises.** A decision behind bars served 12 h on top of the hours the pet
+  had already waited for it, so a 24 h sentence usually ended after one scene and most of the jail events never came
+  up. Now the wait counts as served time (`flags["_jail_at"]`): an adventure that came 8 h into the sentence takes
+  4 h more off, and a 24 h sentence holds its two adventures. How often pets go to jail is unchanged: that stays the
+  player's choice.
+- The «при смерті» note no longer points to the «Ще…» menu, which only the sandbox has: it says «Потрібен лікар».
+
+## [0.25.0] — 2026-12-07
+
+### Added
 - **Life in jail.** 29 new events as a short arc: the first day (a court by video link that freezes, a duty lawyer,
   the first night — convictions take turns, `dsl.JAIL_START`), life inside (visiting day with the owner or the
   partner, a smuggled phone, a choir and prison radio, bread chess, the workshop, a ПТУ diploma inside, an amnesty
@@ -901,7 +1013,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.25.2...HEAD
+[0.25.2]: https://github.com/ifurs/kit-the-cat/compare/v0.25.1...v0.25.2
+[0.25.1]: https://github.com/ifurs/kit-the-cat/compare/v0.25.0...v0.25.1
+[0.25.0]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/ifurs/kit-the-cat/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/ifurs/kit-the-cat/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/ifurs/kit-the-cat/compare/v0.23.1...v0.23.2

@@ -98,8 +98,11 @@ async def test_two_humans_can_meet(client):
     await do(client, "advance", 1)
     s1 = await state(client, 1)
     assert s1["pet"]["state"] == "alive", "autopilot care should keep the pet alive"
-    if s1["pet"]["pending"]:
+    for _ in range(6):                      # a story of several steps (the date picks it) keeps one pending
+        if not s1["pet"]["pending"]:
+            break
         await do(client, "choose", None, who=1)
+        s1 = await state(client, 1)
     msg = (await do(client, "adventure", None, kind="fight", **{"with": 2}))["message"]
     s1 = await state(client, 1)
     assert s1["pet"]["pending"] and s1["pet"]["pending"]["other"], msg
@@ -198,6 +201,15 @@ async def test_dead_pet_has_life_summary(client):
     assert r.status == 200 and r.content_type == "image/png"
     assert (await r.read())[:8] == b"\x89PNG\r\n\x1a\n"
     assert (await client.get("/img/card/3.png")).status == 404  # nobody there
+    a = p["album"]                                              # the family album counts the finished life
+    assert a["lives"] == 1 and a["records"]["years"] == p["years"] and a["records"]["adventures"] > 0
+    done = [i["name"] for i in a["species"]["items"] if i["done"]]   # the species the life ended in (a twist may change it)
+    assert len(done) == 1 and done[0].startswith(p["emoji"]) and a["species"]["of"] == 7
+    assert a["dreams"]["of"] == len(E.GOALS) and a["roles"]["of"] == len(E.ROLES)
+    await do(client, "heir")
+    await do(client, "hatch")
+    a = (await state(client))["pet"]["album"]
+    assert a["lives"] == 2 and a["species"]["got"] >= 1         # the heir that lives now is in it too
 
 
 async def test_no_time_button_hatch_once_and_actions_move_time(client):
@@ -345,8 +357,10 @@ async def _png(c, url):
 
 
 async def test_result_screen_keeps_the_picture_of_the_adventure(client):
-    await _adult(client)
+    await do(client, "create", "cat")
+    await do(client, "hatch")
     assert (await _png(client, "/img/event/1.png"))[0] == 404  # no adventure yet
+    await do(client, "advance", 24 * 30, care=True)   # the autopilot may leave a story step pending: then it is shown
     await do(client, "adventure")
     assert (await _png(client, "/img/event/1.png")) == (200, b"\x89PNG")
     await do(client, "choose", None)
