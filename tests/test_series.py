@@ -32,7 +32,7 @@ def _play(sid: str, seed: int, adult_coda: bool = True) -> tuple[E.Pet, list[E.R
         idx = rng.choice([i for i, _ in p.options(e, None)])
         p.health = 100
         out.append(p.resolve(e, idx, None, rng))
-        p.followups = [f for f in p.followups if f[0] not in MILESTONES]   # the age milestones are not episodes
+        p.followups = [f for f in p.followups if f[0] not in MILESTONES and not f[0].startswith("dr_")]   # the age milestones and the dream are not episodes
         if not p.followups:
             break
         fid, due, *_ = p.followups.pop(0)
@@ -138,7 +138,7 @@ def test_episodes_show_what_happened_before_and_leave_no_placeholders():
                 texts.append((e, q.fmt(e.text)))
                 q.health = 100
                 q.resolve(e, rng.choice([i for i, _ in q.options(e, None)]), None, rng)
-                q.followups = [f for f in q.followups if f[0] not in MILESTONES]
+                q.followups = [f for f in q.followups if f[0] not in MILESTONES and not f[0].startswith("dr_")]
                 if not q.followups:
                     break
                 fid, due, *_ = q.followups.pop(0)
