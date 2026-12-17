@@ -62,6 +62,14 @@ Progress you can show (0.20):
   `Pet.item_bonus(s)`); `engine.item_skill(item)` is one item's bonus. `battle.item_stats(item)` →
   `{"atk", "dfn", "skills"}` and `battle.item_label(item)` → «🗡️+6 · 💪+3» for a wardrobe or shop row. Every worn item also
   lifts the floor of «стиль» (`attr`) by 2.
+- **Dream.** The first step of a pet's dream (`dr_<goal>_1`) is queued by `Pet.tick` once the pet is `engine.DREAM_FROM`
+  (22) and the step's `req` holds (`flags["_dream_q"]`); nothing to call. `Pet.goal_step()` is 0…3.
+- **Album.** `storage.life_summary(doc)` is what a finished life leaves behind (years, species, adventures, peak money,
+  goal, dream, achievements, roles); `MemoryStore` keeps it as `life` on a grave and `Sandbox.album(owner, pet)` counts
+  them. A host with its own storage may keep the same dict.
+- **Heir and stakes (GG-9).** `engine.heir_label(pet, adopted, pair)` picks the words for a waiting heir
+  (`flags["heir_adopted"]` marks an adopted egg; an old heir without it is a couple's). `Pet.stake` is level 3 when any
+  outcome, sure or not, can kill or scar, or when a failed check would kill on a natural 1 (`engine.CRIT_FAIL_HEALTH`).
 - **Jail.** A sentence is served in decisions: each `resolve` behind bars serves `engine.JAIL_STEP` (12) game hours
   of `pet.jail_until`, the wait since the previous decision included (`flags["_jail_at"]`: an adventure that came 8 h
   later takes 4 h more off), and costs at most `engine.JAIL_TIME` of life; the real-time expiry still works for
@@ -138,6 +146,29 @@ graves, and remove their id from other pets' `rel`/`status`.
 - Callback data ≤ 64 bytes: put opaque ids (owner id, `gen`, choice index) in buttons and re-check the pending
   event and owner server-side; never trust amounts or ids from a button.
 - Rate limits: `BUDGET` caps how many adventures a chat sees per day; DM adventures don't count against it.
+
+## Metrics (how many reach the first death and start a second life)
+
+The package sends nothing anywhere. A host that wants to measure sets one callback:
+
+```python
+from kit_the_cat import engine as E
+
+def on_life(kind: str, pet: E.Pet) -> None:   # kind: "born" | "heir" | "hatched" | "died"
+    ...                                        # never raise; errors are swallowed so the game goes on
+E.ON_LIFE = on_life
+```
+
+`born` is a new egg without a predecessor, `heir` an egg of the next generation (`new_pet(predecessor=…)`), `died` a
+real death (a quantum dodge or a zombie rising is not one). The metric of roadmap GG-8 is
+**second-life starts = owners with a `born`/`heir` after their first `died` ÷ owners with a first `died`**, read over
+a window (e.g. 7 days after the death). The browser sandbox keeps the same counts in its chat state
+(`metrics`: `born`, `died`, `heir`, `new_after_death` and the first time of each) in the player's own save.
+
+What the bot (koshenyat) would need, on its side: set `E.ON_LIFE` at start-up; write `(ts, chat_id, owner_id, gen,
+kind)` rows into its own SQLite (a `pet_events` table, no texts, no names); a weekly query: owners whose first `died`
+is older than the window, and how many of them have a later `born`/`heir`. Retention by user id falls under the bot's
+privacy rules (forgetting a user deletes their rows too).
 
 ## Upgrading
 

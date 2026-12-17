@@ -421,7 +421,7 @@ ROMANCE = [
                                   achievement="Одружений", cha=3), auto="party"),
        ch("Ще не час", o("Каблучка лежить у шухляді. Чекає.", dark=1), auto="dark"),
        social=True, req=dict(status=["crush"], stage=(3, 4), other_stage=3, partner=False, other_partner=False),
-       bg="love", date=True),
+       w=3.0, bg="love", date=True),   # two grown-ups in love get to the question
     ev("soc_wedding", "Весілля {name_gen} і {other_gen}! Тамада, конкурси, дядько Толік вже знімає піджак.",
        ch("Традиційне весілля", o("Рушник, коровай і бійка дядьків. Ідеально.", item=["vinok", "korali"], rel=20,
                                   patriot=3, money=3000, other={"money": 3000}), auto="patriot"),
@@ -431,7 +431,7 @@ ROMANCE = [
                                                    hunger=40), auto="glutton"),
        ch("Готичне весілля на кладовищі", o("Гості в чорному, торт у формі черепа. Мама в шоці.", dark=4, rel=20,
                                             item="bat_wings"), auto="dark"),
-       social=True, req=dict(status=["partner"], stage=(3, 4)), once=True, bg="love"),
+       social=True, req=dict(status=["partner"], stage=(3, 4)), once=True, w=6.0, bg="love"),   # a couple gets its wedding
     ev("soc_baby", "{name} і {other} дивляться на дитячі шкарпеточки у вітрині. Може, вже час?",
        ch("Завести спадкоємця", o("Лелека приніс яйце! Чат вітає батьків.", baby=True, achievement="Батьки року",
                                   rel=20, love=4), auto="love"),
@@ -439,7 +439,7 @@ ROMANCE = [
        ch("Почекати до квартири без іпотеки", o("Тобто ніколи. Логічно.", int=2, dark=1), auto="dark"),
        ch("Піти по капусту — раптом там", o("Знайшли в капусті яйце. Ніхто не питає, звідки.", baby=True,
                                             twist=True, mystic=3, rel=15), auto="mystic"),
-       social=True, req=dict(status=["partner"], stage=(3, 3), other_stage=(3, 3)), bg="love"),
+       social=True, req=dict(status=["partner"], stage=(3, 3), other_stage=(3, 3)), w=3.0, bg="love"),   # …and the talk about a child
     ev("soc_ikea", "{name} і {other} збирають шафу з IKEA. Інструкція — тільки картинки. Залишилось 14 зайвих гвинтиків.",
        ch("Збирати разом мовчки", o("Шафа стоїть! Стосунки — теж.", rel=15, int=2), check=("int", 25),
           fail=[o("Шафа впала. Ви досі не розмовляєте.", rel=-20, mood=-15)]),

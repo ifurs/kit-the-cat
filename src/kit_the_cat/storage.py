@@ -6,11 +6,25 @@ server can keep it in a file. The Telegram bot uses its own SQLite storage with 
 import json
 import time
 
+from .content.dsl import FINAL_SCENES
+
 _LOG_CAP = 4000
 
 
 def _copy(d):
     return json.loads(json.dumps(d, ensure_ascii=False))
+
+
+def life_summary(d: dict) -> dict:
+    """What a finished life leaves in the family album (sandbox.game.Sandbox.album), from a pet document."""
+    counters, flags, seen = d.get("counters") or {}, d.get("flags") or {}, d.get("seen") or {}
+    return dict(years=int(d.get("years") or 0), species=(d.get("genes") or {}).get("species", ""),
+                adventures=int(d.get("events_done") or 0), money=int(counters.get("money_max", d.get("money") or 0)),
+                goal=(d.get("persona") or {}).get("goal", ""), dream=bool(flags.get("dream_done")),
+                ach=list(d.get("achievements") or []), roles=sorted(k[5:] for k in counters if k.startswith("role_")),
+                final=next((i for i in FINAL_SCENES if seen.get(i)), ""), death=flags.get("_death", ""),
+                scars=sorted(k[5:] for k in counters if k.startswith("scar_")), kids=int(d.get("children") or 0),
+                adopted=int(flags.get("adopted") or 0), daily=flags.get("daily", ""))
 
 
 class MemoryStore:
@@ -46,7 +60,8 @@ class MemoryStore:
             if d.get("state") == "dead" and not d.get("flags", {}).get("_buried"):
                 d.setdefault("flags", {})["_buried"] = 1
                 self.graves.append(dict(chat_id=d["chat_id"], owner_id=d["owner_id"], gen=d.get("gen", 1),
-                                        name=d.get("name"), cause=d.get("cause"), died=int(d.get("died") or ts)))
+                                        name=d.get("name"), cause=d.get("cause"), died=int(d.get("died") or ts),
+                                        life=life_summary(d)))
             self.pets[f"{d['chat_id']}:{d['owner_id']}"] = _copy(d)
         if len(self.logs) > _LOG_CAP:
             self.logs = self.logs[-_LOG_CAP:]
