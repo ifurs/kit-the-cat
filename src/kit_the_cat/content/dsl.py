@@ -58,6 +58,12 @@ Effects (o(..., **fx)):
                                        and queues the release scene; a minor (stage < 3) is put «на облік» instead
                                        (flags["oblik"]); jail=-12 behind bars shortens the sentence by 12 h
   die="cause"                          death
+  scar="debt"                          a lasting mark of a risky decision (content/scars.py SCARS): its one-off effect,
+                                       flags["scar_debt"] (read it with flag="scar_debt", heal it with unflag=), a line in
+                                       the life story and its own «Пам'ятаєш, як…» follow-up later. At most one per life
+                                       phase and engine.SCAR_MAX per life; a pet deciding by itself never risks one
+  adopt=True | "fox"                   a child without a partner (adults only): an egg of that or a random species becomes
+                                       the heir (unless one is already waiting) and counts as a child
   achievement="…"
   dream="sea"                          the pet's dream comes true — if its goal is this one (persona.GOALS) and it is not fulfilled yet
   money_mult=0.5                       multiply money (0 = lose everything)
@@ -121,6 +127,8 @@ Requirements (req=dict(...)):
 """
 from dataclasses import dataclass, field
 
+from .scars import SCARS as _SCARS
+
 # The contract between content (storyline) and engine. Content may only use these keys;
 # the engine must implement every one. content/validate.py checks it.
 STATS = {"hunger", "mood", "clean", "health", "energy"}
@@ -131,6 +139,7 @@ KNOWN_FX = STATS | SKILLS | TRAITS | LIFE | {"time", "then",
     "money", "credit", "money_mult", "xp", "lifespan", "item", "item_slot", "lose_item", "unequip", "flag", "unflag", "job", "edu",
     "home", "jail", "hospital", "die", "achievement", "dream", "free", "gene", "mutate", "species", "role", "reroll_persona",
     "twist", "rel", "status", "other", "baby", "swap_genes", "step", "sv", "ss", "recap", "finale", "cast", "cast_state",
+    "scar", "adopt",
 }
 KNOWN_REQ = {
     "stage", "species", "flag", "noflag", "trait", "skill", "money", "debt", "job", "edu", "noedu", "has", "partner",
@@ -147,7 +156,9 @@ FIRST_CHILD = "kid_1_word"
 RELEASE_SCENES = ("jail_out_gate_love", "jail_out_gate")
 # The first day of a sentence of 24 h+ (engine.Pet.apply «jail»): convictions take turns, so a second one is not the same day.
 JAIL_START = ("jail_court_video", "jail_duty_lawyer", "jail_first_night")
-ENGINE_FOLLOWUPS = {*FINAL_SCENES, FIRST_CHILD, *RELEASE_SCENES, *JAIL_START}
+# A scar (content/scars.py) schedules its own «Пам'ятаєш, як…» follow-up (engine.Pet.scar).
+SCAR_FOLLOWUPS = tuple(s["fu"] for s in _SCARS.values())
+ENGINE_FOLLOWUPS = {*FINAL_SCENES, FIRST_CHILD, *RELEASE_SCENES, *JAIL_START, *SCAR_FOLLOWUPS}
 # Milestones every life meets: (event id, age in years, how long it may wait). At that age the engine puts the event
 # first in line (if its req holds and the pet has not lived it yet), so a biography does not depend on a lucky draw.
 AGE_MILESTONES = (("ms_first_class", 6.2, 1.5), ("ms_graduation", 16.8, 1.5), ("st_university_choice", 17.4, 1.5),
