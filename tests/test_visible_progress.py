@@ -128,7 +128,7 @@ def test_chance_is_unchanged_for_a_pet_without_items(stage, scale, skill, diff):
     own = lambda s: p.skills[s] + p.perk().get(s, 0) + 5 - 10  # noqa: E731
     v = own(skill) + (own("luck") * 0.15 if skill != "luck" else 0) + (p.level - 1) * 1.5 - diff * scale + E.LEAN_BONUS
     assert p.level == 4
-    assert p.chance(c) == pytest.approx(max(0.2, min(0.95, 0.5 + v / 50)), abs=1e-12)
+    assert p.chance(c) == pytest.approx(max(0.2, min(0.9, 0.5 + v / 50)), abs=1e-12)
     assert p.chance(c) == p.chance(c, items=False)   # nothing worn: the items change nothing
 
 
@@ -142,7 +142,7 @@ def test_chance_parts_sum_to_the_pre_clamp_value(skill, diff, auto):
     c = _choice(skill, diff, auto)
     parts = p.chance_parts(c)
     v = (p.chance(c) - 0.5) * 50
-    if 0.2 < p.chance(c) < 0.95:
+    if 0.2 < p.chance(c) < 0.9:
         assert sum(n for _, n in parts) == round(v)
     assert all(isinstance(n, int) and n for _, n in parts)
     names = [name for name, _ in parts]

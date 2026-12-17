@@ -46,6 +46,7 @@ header h1 { font-size: 16px; margin: 0; margin-right: auto; }
 @media (pointer: coarse) {  /* fingers, not cursors: bigger tap targets */
   button, select { min-height: 40px; }
   .pop label { min-height: 40px; }
+  .who-head { min-height: 40px; align-items: center; }
   input[type=checkbox] { width: 20px; height: 20px; }
 }
 
@@ -101,6 +102,12 @@ main > * { min-width: 0; }
 .result { border-left: 3px solid var(--accent); padding: 8px 12px; margin-top: 12px; background: var(--chip); border-radius: 8px; white-space: pre-wrap; }
 .notes { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--muted); margin-top: 6px; white-space: normal; }
 .empty { text-align: center; padding: 26px 10px; }
+.key { font-weight: 600; margin-top: 6px; white-space: normal; }
+.stake { color: var(--bad); }
+.mine { margin: 4px 0 0; font-size: 13px; }
+.chapter { border: 2px solid var(--accent); padding: 8px 12px; margin: 12px 0; white-space: normal; }
+.chapter .ch-title { margin-bottom: 4px; }
+.lived { margin: 10px 0; font-size: 13.5px; } .lived summary { cursor: pointer; }
 .story-head { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
 .prev { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--line); padding: 4px 10px; margin-top: 10px; }
 .recap { margin: 4px 0 0; padding-left: 22px; font-size: 13.5px; white-space: normal; }
@@ -239,6 +246,7 @@ a { color: var(--cyan); }
 .dialog > p { margin: 6px 0 10px; font-size: 17px; line-height: 1.55; white-space: pre-line; }
 .story-head { font-size: 14px; color: var(--cyan); margin: 0; }
 .story-head b { color: var(--cyan); font-weight: 600; }
+.album { margin-bottom: 10px; } .alb { margin: 4px 0; } .alb summary { cursor: pointer; padding: 4px 0; } .alb .chips { margin-top: 4px; }
 .prev { color: var(--muted); font-size: 14.5px; margin-top: 6px; }
 .choices { gap: 6px; margin-top: 6px; }
 .choices button, .choices button.ghost { background: var(--bg); border: 0; box-shadow: inset 0 -2px 0 #0006; margin: 0;
@@ -298,21 +306,28 @@ a { color: var(--cyan); }
   html:has(body.has-dock) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   body.has-dock #toast { top: calc(8px + env(safe-area-inset-top)); bottom: auto; width: max-content; }  /* above the game, never over a button */
 }
+@media (max-width: 600px) {  /* phones: logo, «?» and «Меню» in one row; the game date goes under them */
+  header .clock { order: 9; flex-basis: 100%; font-size: 12px; margin-top: -4px; }
+}
+@media (max-width: 350px) {  /* 320 px phones: four equal columns are narrower than «Щоденник» */
+  .tabs { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 4px; }
+  .tabs button, .tabs button.on { font-size: 12.5px; padding-left: 12px; }
+}
 </style>
 </head>
 <body>
 <header>
   <h1>Kit the Cat</h1>
   <span class="clock muted" id="clock"></span>
-  <label for="as" class="muted aslbl">Грати за</label>
-  <select id="as" title="Грати за"></select>
   <button id="helpBtn" aria-label="Як грати" title="Як грати">?</button>
   <div class="menu">
     <button id="setBtn" aria-haspopup="true" title="Пісочниця">Меню</button>
     <div class="pop" id="setPop" hidden>
-      <button id="npcs">Заселити 3 сусідів</button>
-      <button id="world">Світова подія</button>
       <button id="music" aria-pressed="false">🎵 Музика: вимкнена</button>
+      <button id="npcs">Заселити ще 3 сусідів</button>
+      <button id="world">Світова подія</button>
+      <label for="as" class="muted" style="padding:2px;font-size:13px">Кілька гравців на одному пристрої: грати за</label>
+      <select id="as" title="Грати за"></select>
       <button id="reset">Почати спочатку</button>
       <small class="muted" style="padding:2px">Вільна гра: <a href="https://github.com/ifurs/kit-the-cat/blob/main/LICENSE" target="_blank" rel="noopener">ліцензія MIT</a>, без гарантій і без підтримки.</small>
     </div>
@@ -324,7 +339,7 @@ a { color: var(--cyan); }
     <h2 id="helpTitle">Як це працює</h2>
     <ol>
       <li><b>Заведи пета.</b> Обери стать і вид: з яйця вилупиться пет із власним характером і мрією.</li>
-      <li><b>Тисни «▶ Пригода».</b> З'явиться ситуація й 2–4 варіанти. Вирішуй або натисни «Хай вирішить пет»: пет вчинить за характером.</li>
+      <li><b>Тисни «▶ Пригода».</b> З'явиться ситуація й 2–4 варіанти. Вирішуй або натисни «Хай вирішить пет»: пет вчинить за характером. Важливі рішення (крок до мрії, «на кону» під кнопкою) — тільки твої, а «⏩ Прожити розділ» пропускає буденне до наступного важливого.</li>
       <li><b>Кожне рішення забирає частину життя</b> (скільки саме, гра не каже). Світ іде далі: зарплати, свята, сусіди. Одне життя — 150–200 пригод.</li>
       <li><b>Пет колись помирає</b>, але спадкоємець продовжує рід. Якщо здоров'я падає до нуля, це може статися раніше.</li>
     </ol>
@@ -371,6 +386,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let S, L, T, tab = store.get("ks-tab") || "adv", more = "", lastResult = null, battle = null, openNb = 0, busy = false;
+let lastLived = null;  // «⏩ Прожити розділ»: the adventures the pet lived by itself
 let swapNews = [], swapBust = 0;  // body swap: notices from a neighbour / the autopilot; bust = reload the avatar now
 const me = () => +($("#as").value || 1);
 const SK = {str: "💪", int: "🧠", cha: "😎", luck: "🍀"}, SKN = {str: "сила", int: "розум", cha: "харизма", luck: "удача"};
@@ -390,9 +406,10 @@ async function act(action, x, extra = {}) {
   if (busy) return; busy = true; swapNews = [];
   try {
     const r = await api("/api/do", {action, x, ...extra});
+    if (action !== "choose") lastLived = r.lived || null;  // the recap of «Прожити розділ» stays over the key decision
     if (r.result) { lastResult = r.result.error ? null : r.result; toast(r.result.error); if (lastResult && lastResult.swap) swapBust = Date.now(); }
     else if (r.battle) { if (r.battle.error) toast(r.battle.error); else if (r.battle.log) { battle = r.battle; if (battle.duel) battle.maxRounds = battle.rounds; } else if (r.battle.champion) toast("👑 " + r.battle.champion.name); }
-    else toast(r.message);
+    else if (action !== "adventure" || !/^🎲/.test(r.message || "")) toast(r.message);  // the scene itself is the answer to «Пригода»
     await refresh();
     if (!wide.matches && (r.result || r.battle) && !(r.result || r.battle).error) $("#tabs").scrollIntoView({block: "start"});
   } catch (e) { toast("Помилка: " + e.message); } finally { busy = false; }
@@ -417,7 +434,11 @@ function renderDock() {  // phones: the main action is always one thumb away
   const sick = p.stats.health < 60;   // the doctor lives in «Ще…»; it comes to the dock only when the pet needs one
   el.innerHTML = `<button class="primary" id="dockGo">${p.pending ? "▶ Вирішити" : "▶ Пригода"}</button>
     ${sick ? `<button id="dockHeal" title="Лікувати">🩺 Лікар</button>` : ""}<button id="dockPet" title="Розгорнути картку пета: речі, базар, дім, робота">Пет</button>`;
-  const toView = () => $("#view").scrollIntoView({block: "end"});  // choices right above the dock
+  const toView = () => {  // choices right above the dock; the scene paints later and makes the page taller, so follow it for a moment
+    const v = $("#view"), go = () => v.scrollIntoView({block: "end"});
+    go();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(go); ro.observe(v); setTimeout(() => ro.disconnect(), 1200); }
+  };
   $("#dockGo").onclick = async () => {
     if (tab !== "adv") { tab = "adv"; store.set("ks-tab", tab); battle = null; renderTabs(); }
     if (!S.pet.pending) { lastResult = null; await act("adventure"); }
@@ -435,18 +456,18 @@ function renderPet() {
   const speciesGrid = `<div class="seg sexpick" role="group" aria-label="Стать">${[["m", "♂ Хлопчик"], ["f", "♀ Дівчинка"]]
     .map(([g, n]) => `<button data-g="${g}" class="${adoptGender === g ? "on" : ""}" aria-pressed="${adoptGender === g}">${n}</button>`).join("")}</div>`
     + `<div class="species">${S.species.map(([id, e, n]) => `<button data-sp="${id}">${e}<br><small>${esc(n)}</small></button>`).join("")}</div>`;
-  if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати.</p>${speciesGrid}`;
+  if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати. Правила — за кнопкою «?» вгорі, але можна й без них.</p>${speciesGrid}`;
   else {
     const tags = [`💰 ${p.money} ₴`, `рів. ${p.level}`, p.rarity, p.role, p.job].filter(Boolean).map(esc).join(" · ");
     let h = `<div class="pet-head"><img class="sprite${swapFlash()}" src="/img/pet/${S.owner}.gif?k=${p.look}${swapBust ? "&t=" + swapBust : ""}" alt="${esc(p.name)}">
       <div><div class="name">${esc(p.name)}<span class="sex" title="${p.gender === "f" ? "дівчинка" : "хлопчик"}">${p.gender === "f" ? "♀" : "♂"}</span></div><div class="meta">${p.state === "egg" ? esc(p.stage) : `${esc(p.stage)} · ${p.years} р. · ${tags}`}</div>${p.swap ? `<div class="meta swap-label">${esc(p.swap)}</div>` : ""}${p.jail ? `<div class="meta jail-label" title="Кожна пригода за ґратами скорочує строк">${esc(p.jail)}</div>` : ""}</div></div>`;
     if (p.state === "egg") h += `<p class="muted">🎭 ${esc(p.persona.temper)} · мріє ${esc(p.persona.dream)}</p><button class="primary" id="hatch" style="width:100%">🐣 Вилупити</button>`;
-    if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? " (від пари)" : ""}</button>
+    if (p.state === "dead") h += `${obit(p)}<button class="primary" id="heir" style="width:100%">🥚 Спадкоємець${p.heir ? (p.heir_from === "adopt" ? " (прийомний)" : " (від пари)") : ""}</button>
       <details style="margin-top:8px"><summary class="muted">або новий рід</summary>${speciesGrid}</details>`;
     if (p.state === "alive") {
       const s = p.stats;
       const dream = p.dream_done ? `Мрія збулася: ${esc(p.persona.dream)}` : p.goal_step >= 3 ? `Мрія лишилася мрією: ${esc(p.persona.dream)}`
-        : `Мрія: ${esc(p.persona.dream)} <span title="крок ${p.goal_step} з 3">${"▰".repeat(p.goal_step)}${"▱".repeat(3 - p.goal_step)}</span>`;
+        : `Мрія: ${esc(p.persona.dream)} <span title="крок ${p.goal_step} з 3">${"▰".repeat(p.goal_step)}${"▱".repeat(3 - p.goal_step)}</span> <small class="muted">${p.goal_step ? `крок ${p.goal_step} з 3: наступний прийде пригодою з позначкою 🌟` : "перший крок прийде пригодою з позначкою 🌟, щойно пет підросте"}</small>`;
       h += `<div class="bars">${bar("здоров'я", s.health, "hp")}${bar("настрій", s.mood, "mp")}</div>
         <button class="ghost fold-toggle" aria-expanded="${!folded()}" aria-controls="petMore">${folded() ? "Докладніше про пета" : "Згорнути"}</button>
         <div class="pet-more" id="petMore"><div class="meta" title="Риса характеру діє в кожній пригоді">Характер: ${esc(p.persona.temper)} · ${esc(p.perk)}</div>
@@ -486,11 +507,16 @@ function renderPet() {
     cb.disabled = true;
     try {
       const src = `/img/card/${S.owner}.png?t=${Date.now()}`;
-      $("#cardBox").innerHTML = `<img src="${src}" alt="Картка життя" style="width:100%;image-rendering:pixelated;margin-top:6px"><a href="${src}" download="kit-the-cat.png" class="muted">Зберегти картинку</a>`;
+      $("#cardBox").innerHTML = `<img src="${src}" alt="Картка життя" style="width:100%;image-rendering:pixelated;margin-top:6px"><a href="${src}" download="kit-the-cat.png" class="muted">Зберегти картинку</a>`; addShare(src);
       cb.style.display = "none";
     } catch (e) { toast("Помилка: " + e.message); } finally { cb.disabled = false; }
   };
-  const hb = $("#hatch"); if (hb) hb.onclick = () => act("hatch");
+  const hb = $("#hatch"); if (hb) hb.onclick = async () => {
+    await act("hatch");
+    if (S.pet && S.pet.state === "alive" && !S.players.some(x => x.owner !== S.owner) && !store.get("ks-nb")) {  // a first pet gets neighbours: dates, rivals, the arena
+      store.set("ks-nb", "1"); await act("npcs", 3);
+    }
+  };
   renderMore();
 }
 
@@ -549,13 +575,44 @@ function renderTabs() {
   ({adv: renderAdv, arena: renderArena, nb: renderNb, log: renderLog})[tab]();
 }
 
+function addShare(src) {  // phones: send the life card to a chat or a story through the system share sheet
+  if (!navigator.share) return;
+  const b = document.createElement("button"); b.className = "ghost"; b.id = "shareCard"; b.style.width = "100%"; b.style.marginTop = "6px"; b.textContent = "📤 Поділитися карткою";
+  b.onclick = async () => {
+    try {
+      const file = new File([await (await fetch(src)).blob()], "kit-the-cat.png", {type: "image/png"});
+      await navigator.share(navigator.canShare && navigator.canShare({files: [file]}) ? {files: [file], text: "Життя мого пета в Kit the Cat"} : {text: "Життя мого пета в Kit the Cat", url: location.href});
+    } catch (e) { if (e.name !== "AbortError") toast("Не вдалося поділитися"); }
+  };
+  $("#cardBox").append(b);
+}
+const ICONS = {"🤬": "токсичність", "🎰": "азарт", "💀": "темрява", "🌙": "тусовки", "🇺🇦": "патріотизм", "🍔": "ненажерливість", "💖": "ніжність", "🔮": "містика",
+  "💪": "сила", "🧠": "розум", "😎": "харизма", "🍀": "удача", "🍖": "ситість", "😊": "настрій", "🧼": "чистота", "❤️": "здоров'я", "⚡": "енергія",
+  "📈": "популярність", "🕶": "авторитет", "🤝": "зв'язки", "📊": "фінграмотність", "✨": "привабливість"};
+function legend(notes) {  // «🤬+1 · 😊+10» → «🤬 токсичність +1 · 😊 настрій +10»; notes that already have words stay as they are
+  return notes.map(n => { const m = /^(\S+?)([+\-−]\d.*)$/.exec(n); return m && ICONS[m[1]] ? `${m[1]} ${ICONS[m[1]]} ${m[2]}` : n; }).join(" · ");
+}
+document.addEventListener("click", e => {
+  const n = e.target.closest(".notes[data-legend]"); if (!n) return;
+  const t = n.dataset.legend; n.dataset.legend = n.textContent; n.textContent = t;
+});
 function resultHtml(r) {
   if (!r) return "";
   const verdict = r.ok === null ? "" : (r.crit === "win" ? "🌟 Критичний успіх" : r.crit === "fail" ? "💥 Критичний провал" : r.ok ? "✅ Успіх" : "❌ Провал");
   const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null;
   const how = r.ok === null ? "" : ` <small class="muted" title="${esc(ck ? partsTip(ck.parts) : "")}">(🎲 ${r.roll} · шанс ${Math.round(r.chance * 100)}% → ${r.ok ? "вдалося" : "не вийшло"}${ck ? ` · ${SK[ck.skill]} ${SKN[ck.skill]} ${ck.value}${ck.item ? ` (річ +${ck.item})` : ""} проти складності ${ck.diff}` : ""})</small>`;
   return `<div class="result">${r.twist ? "🌀 <b>Сюжетний поворот!</b>\n" : ""}<b>${esc(r.label)}</b>${verdict ? ` — ${verdict}${how}` : ""}
-${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${notes.length ? `<div class="notes">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>`;
+${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${r.match ? `<div class="story-head">${esc(r.match)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
+}
+function chapterHtml(c) {  // a phase of life has ended: what it amounted to
+  if (!c) return "";
+  return `<div class="chapter" role="status"><div class="ch-title">📖 Розділ завершено: <b>${esc(c.title)}</b> · ${esc(c.years)} р.</div>
+    ${c.lines.map(x => `<div class="q">${esc(x)}</div>`).join("")}${c.best.length ? `<ul class="obit-story">${c.best.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${c.waiting ? `<div class="muted">⏳ Наслідків попереду: ${c.waiting}</div>` : ""}<div class="muted">Далі: <b>${esc(c.next)}</b></div></div>`;
+}
+function livedHtml() {  // what the pet lived through by itself
+  if (!lastLived || !lastLived.length) return "";
+  return `<details class="lived"><summary>⏩ Прожито на автоматі: ${lastLived.length}</summary><ol class="recap">${lastLived.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>`;
 }
 const resultMood = r => r.died ? "" : r.ok === true ? "happy" : r.ok === false ? "sad" : "";  // the pet reacts to how it went
 function swapBanner() {  // a body swap is loud: the avatar changed, and the player must see why
@@ -573,24 +630,26 @@ function recapHtml(st) {  // the end of a multi-step story: every decision and w
 
 function renderAdv() {
   const el = $("#view"), p = S.pet, ev = p && p.pending;
-  if (!p || p.state !== "alive") {
-    el.innerHTML = `<p class="empty muted">${!p ? `Спершу заведи пета ${wide.matches ? "←" : "↑"}` : p.state === "egg" ? `Яйце ще гріється — тисни «🐣 Вилупити» ${wide.matches ? "←" : "↑"}` : "Пригоди — для живих 🪦"}</p>`;
+  if (!p || p.state !== "alive") {  // a death at the key decision: the chapter's recap and the last choice stay
+    const last = p && p.state === "dead" ? livedHtml() + resultHtml(lastResult) : "";
+    el.innerHTML = `${last}<p class="empty muted">${!p ? `Спершу заведи пета ${wide.matches ? "←" : "↑"}` : p.state === "egg" ? `Яйце ще гріється — тисни «🐣 Вилупити» ${wide.matches ? "←" : "↑"}` : "Пригоди — для живих 🪦"}</p>`;
     return;
   }
   if (ev) {
-    el.innerHTML = swapBanner() + `<img class="event-img" src="/img/event/${S.owner}.png?e=${esc(ev.id)}" alt="">
-      <div class="dialog">${ev.story ? `<div class="story-head"><b>${esc(ev.story.title)}</b> · крок ${ev.story.step}</div>` : ""}${ev.series ? `<div class="story-head">📺 <b>${esc(ev.series.title)}</b> · серія ${ev.series.ep}</div>` : ""}
+    el.innerHTML = swapBanner() + livedHtml() + `<img class="event-img" src="/img/event/${S.owner}.png?e=${esc(ev.id)}" alt="">
+      <div class="dialog">${ev.dream ? `<div class="story-head">🌟 <b>Крок до мрії</b> · ${ev.dream} з 3</div>` : ""}${ev.story ? `<div class="story-head"><b>${esc(ev.story.title)}</b> · крок ${ev.story.step}</div>` : ""}${ev.series ? `<div class="story-head">📺 <b>${esc(ev.series.title)}</b> · серія ${ev.series.ep}</div>` : ""}
       ${ev.story && lastResult && lastResult.next === ev.id ? `<div class="prev">«${esc(lastResult.label)}» — ${esc(lastResult.text)}</div>` : ""}
       <p>${ev.twist ? "🌀 " : ""}${ev.other ? `👥 <b>${esc(ev.other)}</b> · ` : ""}${esc(ev.text)}</p>
       ${ev.voice ? `<p class="voice" title="Голос характеру">🎭 <b>${esc(p.persona.temper)}</b>: «${esc(ev.voice)}»</p>` : ""}
-      <div class="choices">${ev.choices.map(c => `<button data-ch="${c.i}"${c.chance != null ? ` title="${esc(partsTip(c.parts))}"` : ""}><span>${esc(c.label)}</span>${c.chance != null ? `<small class="muted">${SK[c.skill] || ""} ${Math.round(c.chance * 100)}%</small>` : ""}</button>`).join("")}${(ev.locked || []).map(c => `<button class="ghost" disabled title="${esc(c.why)}"><span>🔒 ${esc(c.label)}</span><small class="muted">${esc(c.why)}</small></button>`).join("")}
-        <button data-ch="auto" class="ghost muted">Хай вирішить пет</button></div></div>`;
+      <div class="choices">${ev.choices.map(c => `<button data-ch="${c.i}"${c.chance != null ? ` title="${esc(partsTip(c.parts))}"` : ""}><span>${esc(c.label)}</span>${c.chance != null ? `<small class="muted">${SK[c.skill] || ""} ${Math.round(c.chance * 100)}%</small>` : ""}${c.stake && c.stake.level >= 2 ? `<small class="stake" title="Що можна втратити">на кону ${esc(c.stake.icons.join(""))}</small>` : ""}</button>`).join("")}${(ev.locked || []).map(c => `<button class="ghost" disabled title="${esc(c.why)}"><span>🔒 ${esc(c.label)}</span><small class="muted">${esc(c.why)}</small></button>`).join("")}
+        ${ev.auto === false ? `<p class="muted mine">✋ Це рішення — тільки твоє</p>` : `<button data-ch="auto" class="ghost muted">Хай вирішить пет</button>`}</div></div>`;
     el.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => act("choose", b.dataset.ch === "auto" ? null : +b.dataset.ch));
     return;
   }
   const scene = lastResult ? `<img class="event-img" src="/img/event/${S.owner}.png?mood=${resultMood(lastResult)}&t=${Date.now()}" alt="">` : "";
-  el.innerHTML = `${scene}${swapBanner()}${resultHtml(lastResult) || `<div class="dialog"><p>${esc(p.idle)}</p></div>`}<div class="empty"><button class="primary" id="go">▶ Нова пригода</button></div>`;
+  el.innerHTML = `${scene}${swapBanner()}${livedHtml()}${resultHtml(lastResult) || `<div class="dialog"><p>${esc(p.idle)}</p></div>`}<div class="empty"><button class="primary" id="go">▶ Нова пригода</button></div><div class="empty go-chapter"><button class="ghost" id="goChapter" title="Пет живе сам до важливого рішення або до кінця розділу">⏩ Прожити розділ</button></div>`;
   $("#go").onclick = () => { lastResult = null; act("adventure"); };
+  $("#goChapter").onclick = () => { lastResult = null; act("chapter"); };
 }
 
 const roundName = n => n === 1 ? "Фінал" : n === 2 ? "Півфінал" : n === 4 ? "Чвертьфінал" : `1/${n}`;
@@ -772,8 +831,19 @@ function renderNb() {
 
 function renderLog() {
   const j = S.journal || [];
-  $("#view").innerHTML = legacyHtml(S.pet) + (j.length ? `<div class="journal">${j.map(e => `<div class="k-${e.kind}"><time>${e.ts}</time>${esc(e.text)}</div>`).join("")}</div>`
+  $("#view").innerHTML = albumHtml(S.pet) + legacyHtml(S.pet) + (j.length ? `<div class="journal">${j.map(e => `<div class="k-${e.kind}"><time>${e.ts}</time>${esc(e.text)}</div>`).join("")}</div>`
     : `<p class="empty muted">Тут з'явиться історія життя твого пета.</p>`);
+}
+function albumHtml(p) {  // what the player has collected over all the lives of the dynasty
+  const a = p && p.album; if (!a || !a.lives) return "";
+  const part = (icon, title, x) => x ? `<details class="alb"><summary>${icon} ${title} <b>${x.got}/${x.of}</b></summary><div class="chips">${x.items.map(i => `<span class="${i.done ? "" : "muted"}"${i.hint ? ` title="${esc(i.hint)}"` : ""}>${i.done ? "✅" : "▫️"} ${esc(i.name)}${i.hint ? ` <small>· ${esc(i.hint)}</small>` : ""}</span>`).join("")}</div></details>` : "";
+  const r = a.records;
+  return `<div class="legacy album"><h3>📒 Альбом роду · життів: ${a.lives}</h3>
+    ${part("🌟", "Мрії, що збулися", a.dreams)}${part("🐾", "Ким довелося побути", a.species)}${part("🌀", "Перевтілення", a.roles)}
+    ${part("📖", "Фінали", a.finals)}${part("⚰️", "Як закінчувалися життя", a.deaths)}${part("🩹", "Рубці", a.scars)}
+    ${(a.unseen || []).length ? `<div class="q">🔭 <b>Чого ще не бачив рід:</b></div><ul class="obit-story">${a.unseen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <div class="q">🏆 Різних досягнень: <b>${a.achievements}</b></div>
+    <div class="q">📅 Найдовше життя: <b>${r.years} р.</b> · 💰 найбільше грошей: <b>${r.money.toLocaleString("uk")} ₴</b> · 🎲 найбільше пригод: <b>${r.adventures}</b></div></div>`;
 }
 function legacyHtml(p) {  // what this life has amounted to: quests, achievements, the ancestors
   if (!p || p.state === "egg" || !(p.quests.length || p.achievements.length || p.ancestors.length)) return "";
@@ -801,7 +871,6 @@ async function refresh() {
   if (!$("#as").options.length) $("#as").innerHTML = Object.entries(L.humans).map(([id, n]) => `<option value="${id}">👤 ${esc(n)}</option>`).join("");
   $("#clock").textContent = `🕰 ${S.clock}`;
   renderPet(); renderTabs(); renderDock(); payToast();
-  if (!S.pet && !store.get("ks-intro") && !refresh.shown) { refresh.shown = 1; showHelp(); }  // first visit: explain once
 }
 function place(pop) {  // keep the dropdown inside the screen (on phones the header wraps and buttons move left)
   pop.style.left = ""; pop.style.right = "0";
@@ -893,7 +962,7 @@ $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.d
 $("#npcs").onclick = () => { $("#setPop").hidden = true; act("npcs", 3); };
 $("#world").onclick = () => { $("#setPop").hidden = true; act("world", ""); };
 $("#reset").onclick = () => { if (confirm("Стерти всю пісочницю?")) { $("#setPop").hidden = true; lastResult = null; battle = null; act("reset"); } };
-$("#as").onchange = () => { lastResult = null; swapNews = []; battle = null; more = ""; openNb = 0; refresh(); };
+$("#as").onchange = () => { lastResult = null; lastLived = null; swapNews = []; battle = null; more = ""; openNb = 0; refresh(); };
 refresh().catch(e => toast("Сервер не відповідає: " + e.message));
 </script>
 </body>
