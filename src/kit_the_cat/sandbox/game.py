@@ -12,6 +12,7 @@ import time
 import zlib
 from collections import OrderedDict
 from dataclasses import asdict, replace
+from datetime import datetime
 
 from .. import battle as B
 from .. import card
@@ -19,7 +20,8 @@ from .. import engine as E
 from .. import sprites
 from ..grammar import inflect
 from ..content.economy import FOOD, JOBS
-from ..storage import MemoryStore
+from ..storage import MemoryStore, life_summary
+from ..tz import TZ
 
 SANDBOX = -777
 FIGHT_TTL, FIGHT_CAP = 600, 32   # an unfinished duel waits this long (s) / at most this many of them
@@ -39,6 +41,21 @@ IDLE = {
               "{name} {згадав|згадала} молодість. Час додати ще спогадів.", "{name} нудьгує. Час для пригоди."],
 }
 HUMANS = {1: "Ти", 2: "Друг", 3: "Сусідка"}
+START_SPECIES = ("cat", "dog", "pig")   # the album opens the rest: one more species per fulfilled dream
+SPECIES_UNLOCK = (("fox", 1), ("horse", 2), ("axolotl", 3), ("bird", 4))
+ORDINAL = {1: "перша", 2: "друга", 3: "третя", 4: "четверта"}
+# a thing on the memory of a fulfilled dream: every new pet of the player starts with it (no skill bonus: sideways)
+DREAM_RELIC = {"mayor": "tie", "blogger": "phone", "shawarma": "apron", "sea": "backpack", "eurovision": "notes",
+               "flat": "chain", "drone": "drone", "mars": "spacesuit", "cheese": "chef", "treasure": "cap", "book": "coffee",
+               "dnipro": "vinok"}
+FINALS = {"old_final_dream": ("Мрія наприкінці", "дожити до старості зі здійсненою мрією"),
+          "old_final_family": ("Родина поруч", "дожити до старості, коли є діти"),
+          "old_final_love": ("Удвох до кінця", "дожити до старості в парі"),
+          "old_final": ("Тихий вечір", "просто дожити до глибокої старості")}
+SCAR_HINTS = {"debt": "позичити, коли грошей нема, і не віддати", "trust": "не втримати чужого секрету",
+              "scandal": "написати пост про начальника з назвою фірми", "back": "переоцінити свою спину",
+              "burnout": "узяти три зміни поспіль", "bridges": "звільнитися гучним листом на всю компанію"}
+MATCH_YEARS = (24, 45)   # the age at which баба Галя looks for a pair for a single pet (Sandbox._matchmaker)
 NPC_NAMES = ["Тьотя Валя", "Дядько Толік", "Кума Оксана", "Петрович", "Студент Діма", "Баба Галя", "Айтішник Ігор",
              "Бариста Соня", "Таксист Вітя", "Вчителька Ніна"]
 
@@ -60,7 +77,7 @@ def _unfit(p: "E.Pet") -> str:
         return f"{p.name} не б'ється: {p.g('він', 'вона')} уже на тому світі"
     if p.stage < 2:
         return f"{p.name} ще {p.g('малий', 'мала')} для арени: туди пускають із підліткового віку"
-    return f"{p.name} зараз {'за ґратами' if p.jailed else 'в лікарні'}: бій доведеться відкласти"
+    return f"{p.name} зараз {'за ґратами' if p.jailed else 'у лікарні'}: бій доведеться відкласти"
 
 
 def _no_meeting(p: "E.Pet", other: "E.Pet", kind: str) -> str:
@@ -77,10 +94,21 @@ def _no_meeting(p: "E.Pet", other: "E.Pet", kind: str) -> str:
 
 
 class Sandbox:
-    def __init__(self, db: MemoryStore, seed: int | None = None, epoch: float | None = None):
+    def __init__(self, db: MemoryStore, seed: int | None = None, epoch: float | None = None, daily: str = "",
+                 locks: bool = False):
         """`epoch` (unix time) makes the clock purely virtual: epoch + offset, no real time in it — for reproducible
-        simulations (scripts/balance.py). Without it the clock is real time + offset, like the bot."""
+        simulations (scripts/balance.py). Without it the clock is real time + offset, like the bot.
+        `daily` ("YYYY-MM-DD") makes it the life of the day: one pet for everyone on that date (no neighbours), a
+        virtual clock from noon of that day and dice seeded by the date and the step (daily_seed).
+        `locks`: species beyond START_SPECIES open by fulfilled dreams (the browser game; the local sandbox and the
+        scripts keep every species open)."""
         self.db = db
+        self.daily = daily
+        self.locks = locks
+        if daily:
+            seed = daily_seed(daily)
+            if epoch is None:
+                epoch = datetime.fromisoformat(daily).replace(hour=12, tzinfo=TZ).timestamp()
         self.rng = random.Random(seed)
         self.offset = 0.0
         self.lock = asyncio.Lock()
@@ -88,6 +116,13 @@ class Sandbox:
         self.news: dict[int, list[str]] = {}  # owner -> things that happened to their pet while they were not looking
         self.last_scene: dict[int, tuple] = {}  # owner -> (background, other pet's pid) of the latest adventure
         self._fights: OrderedDict[str, dict] = OrderedDict()   # spars paused at the decision: fight id -> state (in memory)
+        self.epoch = epoch
+        self.use_clock()
+
+    def use_clock(self) -> None:
+        """Make this sandbox's clock the engine's (a host that keeps two sandboxes — the browser game's dynasty and
+        its life of the day — calls it when it switches back to one)."""
+        epoch = self.epoch
         E.clock = (lambda: time.time() + self.offset) if epoch is None else (lambda: epoch + self.offset)
 
     # --- persistence ---------------------------------------------------------------------------
@@ -101,6 +136,9 @@ class Sandbox:
 
     async def _save_state(self, st: dict) -> None:
         st["sandbox_offset"], st["sandbox_feed"] = self.offset, self.world_feed[-30:]
+        cur = (await self.db.pet_chat(SANDBOX)).get("metrics")
+        if cur is not None:     # metric() writes the counts straight to the store: a state read earlier must not undo them
+            st["metrics"] = cur
         await self.db.set_pet_chat(SANDBOX, st)
 
     async def pets(self, tick: bool = True) -> list[E.Pet]:
@@ -113,8 +151,21 @@ class Sandbox:
     async def pet(self, owner: int, tick: bool = True) -> E.Pet | None:
         return next((p for p in await self.pets(tick) if p.owner_id == owner), None)
 
+    async def metric(self, kind: str) -> None:
+        """Count a moment of a player's life in the chat state (GG-8): born, died, heir, new_after_death. The first
+        time of each is kept too, so «how many reach the first death and start a second life» can be read later."""
+        st = await self.db.pet_chat(SANDBOX)
+        m = st.setdefault("metrics", {})
+        m[kind] = m.get(kind, 0) + 1
+        m.setdefault(f"{kind}_first", int(E.now()))
+        await self.db.set_pet_chat(SANDBOX, st)
+
     async def save(self, *pets: E.Pet | None) -> None:
         pets = [p for p in pets if p]
+        for p in pets:
+            if p.state == "dead" and p.owner_id < NPC_BASE and not p.flags.get("_m_died") and not self.daily:
+                p.flags["_m_died"] = 1
+                await self.metric("died")
         await self.db.save_pets([p.to_dict() for p in pets])
         for p in pets:
             p.log = []
@@ -130,6 +181,7 @@ class Sandbox:
         out = dict(owner=owner, owner_name=HUMANS.get(owner, f"Гравець {owner}"), clock=E.kyiv().strftime("%d.%m.%Y %H:%M"),
                    offset_days=round(self.offset / 86400, 2), species=[(s, E.SPECIES_EMOJI.get(s, "🐾"),
                                                                             E.SPECIES_NAME.get(s, s)) for s in sprites.SPECIES],
+                   locked={s: dict(SPECIES_UNLOCK)[s] for s in sprites.SPECIES if s not in self.unlocked(owner, p)},
                    pet=None, players=[], world=None, world_feed=self.world_feed[-8:][::-1])
         for x in sorted(pets, key=lambda x: x.owner_id):
             out["players"].append(dict(owner=x.owner_id, owner_name=x.owner_name, name=x.name, state=x.state,
@@ -143,6 +195,8 @@ class Sandbox:
             out["world"] = dict(id=w["id"], title=E.WORLD[w["key"]]["title"], text=E.WORLD[w["key"]]["text"],
                                 button=E.WORLD[w["key"]]["button"], claimed=len(w["claimed"]),
                                 n=E.WORLD[w["key"]]["n"], results=w["results"][-5:], mine=owner in w["claimed"])
+        if self.daily:
+            out["daily"] = daily_view(self.daily, p)
         if not p:
             return out
         out["pet"] = dict(
@@ -162,8 +216,8 @@ class Sandbox:
             jail=_sentence(p), pending=None,
             genes=sprites.describe(p.genome), dna=sprites.dna_code(p.genome), rarity=sprites.rarity(p.genome)[1],
             rank=B.rank(p), elo=int(p.flags.get("elo", 1000)),
-            gen=p.gen, dynasty=p.dynasty, achievements=[p.ach_name(a) for a in p.achievements[-12:]], ach_total=len(p.achievements), heir=bool(p.heir), look=_look_key(p),
-            quests=_quests(p), ancestors=self._ancestors(owner), idle=_idle(p),
+            gen=p.gen, dynasty=p.dynasty, achievements=[p.ach_name(a) for a in p.achievements[-12:]], ach_total=len(p.achievements), heir=bool(p.heir), heir_from=E.heir_label(p, "adopt", "pair"), look=_look_key(p),
+            quests=_quests(p), ancestors=self._ancestors(owner), album=self.album(owner, p), idle=_idle(p),
             persona=dict(temper=p.temper_name(), dream=p.dream_text(), fear=p.persona.get("fear", "")), emoji=E.SPECIES_EMOJI.get(p.species, "🐾"),
             swap=p.swap_label(names), news=self.news.pop(owner, []),
             cast=p.cast_list(), perk=E.perk_text(p), goal_step=p.goal_step(), dream_done=bool(p.flags.get("dream_done")),
@@ -181,8 +235,10 @@ class Sandbox:
                 voice=p.inner_voice(e, other), twist=E.is_twist_event(e), mode=p.pending.get("mode", ""),
                 story=dict(title=p.fmt(e.story), step=len(p.tale.get("path", [])) + 1 if e.followup else 1) if e.story else None,
                 series=dict(title=E.SERIES[e.series]["title"], ep=p.series.get(e.series, {}).get("ep", 0) + 1) if e.series else None,
+                dream=int(e.id.rsplit("_", 1)[1]) if e.id.startswith("dr_") and e.id.rsplit("_", 1)[1].isdigit() else 0,
                 choices=[dict(i=i, label=p.button(e, i, other), chance=p.chance(c), skill=c.check[0] if c.check else "",
-                              parts=p.chance_parts(c)) for i, c in p.options(e, other)],
+                              parts=p.chance_parts(c), stake=p.stake(c)) for i, c in p.options(e, other)],
+                auto=not key_decision(p, e, other),
                 locked=[dict(i=i, label=p.button(e, i, other), why=why) for i, why in p.locked_why(e, other)])
         rows = await self.db.pet_log(SANDBOX, owner, p.gen, 40)
         out["journal"] = [dict(ts=E.kyiv(r["ts"]).strftime("%d.%m %H:%M"), kind=r["kind"], text=r["text"])
@@ -201,11 +257,27 @@ class Sandbox:
             old = next((x for x in pets if x.owner_id == owner), None)
             if old and old.state != "dead":
                 return "У тебе вже є пет"
+            if self.daily:   # everybody gets the same pet that day: species, gender, genes, name, character, dream
+                if old:
+                    return "Життя дня вже прожито. Нове — завтра 🌅"
+                if any(x.owner_id < NPC_BASE for x in pets):
+                    return "Життя дня — одне на день, і його вже живе інший гравець на цьому пристрої 🌅"
+                r = random.Random(daily_seed(self.daily) + "|pet")
+                species, gender = r.choice(sorted(sprites.SPECIES)), r.choice(E.GENDERS)
+                p = E.new_pet(SANDBOX, owner, HUMANS.get(owner, f"Гравець {owner}"), species, [], r, gender=gender)
+                p.flags["daily"] = self.daily
+                await self.save(p)
+                return f"🌅 Життя дня {self.daily[8:]}.{self.daily[5:7]}: таке саме яйце сьогодні в усіх. Тисни «🐣 Вилупити»."
+            if species not in self.unlocked(owner):
+                n = dict(SPECIES_UNLOCK).get(species, 0)
+                return f"🔒 {E.species_name(species)}: відкриється, коли в роду збудеться {ORDINAL.get(n, n)} мрія (📒 Альбом роду)"
             p = E.new_pet(SANDBOX, owner, HUMANS.get(owner, f"Гравець {owner}"), species,
                           [x for x in pets if x.owner_id != owner], self.rng, gender=gender or None)
             if old:
                 p.gen = old.gen + 1
+            p.items += [r for r in self.relics(owner) if r not in p.items]
             await self.save(p)
+            await self.metric("new_after_death" if old else "born")
         return "🥚 Яйце знесено! Коли захочеш, тисни «🐣 Вилупити»."
 
     async def hatch(self, owner: int) -> str:
@@ -213,7 +285,7 @@ class Sandbox:
             p = await self.pet(owner)
             if not p or p.state != "egg":
                 return "Нема що вилуплювати"
-            p.hatch(E.now(), self.rng)
+            p.hatch(E.now(), random.Random(daily_seed(self.daily) + "|hatch") if self.daily else self.rng)
             await self.save(p)
         return f"🐣 {p.g('Вилупився', 'Вилупилася')} {p.name}! Характер: {p.temper_name()}. Мрія: {p.persona.get('dream', '')}."
 
@@ -237,13 +309,17 @@ class Sandbox:
             old = next((x for x in pets if x.owner_id == owner), None)
             if not old or old.state != "dead":
                 return "Пет ще живий"
+            if self.daily:
+                return "Життя дня одне: рід продовжується у твоїй звичайній грі"
             partner = None
             if old.partner and not old.heir:
                 po = next((x for x in pets if x.pid == old.partner), None)
                 partner = po.genes if po else None
             p = E.new_pet(SANDBOX, owner, old.owner_name, old.species, [x for x in pets if x.owner_id != owner],
                           self.rng, predecessor=old, partner_genes=partner)
+            p.items += [r for r in self.relics(owner) if r not in p.items]
             await self.save(p)
+            await self.metric("heir")
         return f"👑 {p.dynasty} продовжується! Покоління {p.gen}. Спадок: {int(p.money)} ₴"
 
     async def care(self, owner: int, action: str, actor_id: int | None = None) -> str:
@@ -317,6 +393,8 @@ class Sandbox:
                 return "Пригоди — для живих 🪦"
             if p.pending:
                 return "Спершу дорозв'яжи поточну пригоду"
+            if self.daily:   # the same step draws the same adventure for everybody
+                self.rng.seed(f"{daily_seed(self.daily)}|{p.events_done}|pick")
             if kind:
                 other = next((x for x in pets if x.owner_id == with_owner and x.alive and x is not p), None)
                 if not other:
@@ -345,18 +423,27 @@ class Sandbox:
                 await self.save(p)
                 return dict(error="Пригода зникла")
             other = next((x for x in pets if x.pid == p.pending.get("other")), None)
+            if self.daily:   # …and the same choice at the same step rolls the same dice
+                self.rng.seed(f"{daily_seed(self.daily)}|{p.events_done}|{e.id}|{idx}")
             if idx is None or idx not in {i for i, _ in p.options(e, other)}:
                 idx, _ = p.auto_choice(e, other, self.rng)
             text = p.event_text(e, other)
             g0, g_other = dict(p.genes), dict(other.genes) if other else None
+            chapter_open(p)
             res = p.resolve(e, idx, other, self.rng)
+            chapter = await self._chapter(p) if p.alive else None
             swapped = other is not None and g0 != g_other and p.genes == g_other  # the bodies changed places
             await self.save(p, other)
         if not res.died:
             await self._pass(res.time)
+        match = await self._matchmaker(owner) if not res.died and not self.daily else ""
         r = asdict(res)
         r.pop("time")  # the player never learns how much of the life a decision took
         r.update(event=text, other=other.name if other else "", name=p.name, cause=p.cause if res.died else "")
+        if chapter:
+            r["chapter"] = chapter
+        if match:
+            r["match"] = match
         if swapped:
             r["swap"] = dict(emoji=E.SPECIES_EMOJI.get(p.species, "🐾"),
                              text=f"{p.name} {p.g('прокинувся', 'прокинулася')} в тілі {other.called_in('gen', p)} "
@@ -366,6 +453,98 @@ class Sandbox:
                     f"{other.name} {other.g('прокинувся', 'прокинулася')} в тілі {p.called_in('gen', other)} "
                     f"{E.SPECIES_EMOJI.get(other.species, '🐾')}!")
         return r
+
+    async def _chapter(self, p: E.Pet) -> dict | None:
+        """When a phase of life has just ended: the card of that chapter (and a fresh snapshot for the next one)."""
+        ch = p.flags.get("_ch") or {}
+        if not ch or ch.get("ph") == p.phase():
+            return None
+        c = p.counters
+        lines = []
+        tiers = [(k, ch.get("tiers", {}).get(k, 0), p.tier(k)) for k in ("money", *E.LIFE)]
+        for k, a, b in tiers:
+            if b != a:
+                lines.append(f"{'⬆️' if b > a else '⬇️'} {p.tier_name(k, b)}")
+        grown = sorted(((p.skills.get(k, 0) - ch.get("skills", {}).get(k, 0), k) for k in E.SKILLS), reverse=True)
+        up = [f"{E.SKILLS[k]} {E.SKILL_NAMES[k]} +{round(d)}" for d, k in grown[:2] if d >= 1]
+        if up:
+            lines.append("Зросло: " + ", ".join(up))
+        ok, fail = c.get("ok", 0) - ch.get("ok", 0), c.get("fail", 0) - ch.get("fail", 0)
+        n = p.events_done - ch.get("ev", 0)
+        lines.append(f"🎲 {n} {E.plural(n, 'пригода', 'пригоди', 'пригод')}" + (f" · кубик: {ok}✅ {fail}❌" if ok + fail else ""))
+        scars = [E.SCARS[k]["name"] for k in p.scars() if p.flags[f"scar_{k}"] >= ch.get("y", 0)]
+        if scars:
+            lines.append("Рубці: " + " · ".join(scars))
+        step = p.goal_step()
+        if p.flags.get("dream_done"):
+            lines.append(f"🌟 Мрія збулася: {p.dream_text()}")
+        elif step:
+            lines.append(f"🌟 Мрія: крок {step} з 3")
+        rows = await self.db.pet_log(SANDBOX, p.owner_id, p.gen, 400)
+        best = [r["text"] for r in rows if r["ts"] >= ch.get("ts", 0) and E.IMPORTANCE.get(r["kind"], 0) >= 2]
+        waiting = len(p.followups)
+        out = dict(title=E.phase_name(ch["ph"], p.gender), years=f"{int(ch.get('y', 0))}–{int(p.years)}",
+                   lines=lines, best=best[-3:], waiting=waiting, next=E.phase_name(p.phase(), p.gender))
+        p.flags.pop("_ch", None)
+        chapter_open(p)
+        return out
+
+    async def _matchmaker(self, owner: int) -> str:
+        """A grown-up single pet with nobody single of its age around: once in a life баба Галя introduces somebody
+        (a new NPC neighbour of about the same age). Returns the line for the player, or ""."""
+        async with self.lock:
+            pets = await self.pets(tick=False)
+            p = next((x for x in pets if x.owner_id == owner), None)
+            if not p or not p.alive or p.partner or p.flags.get("_matched") or not MATCH_YEARS[0] <= p.years <= MATCH_YEARS[1] \
+                    or p.jailed or p.role in E.UNDEAD:
+                return ""
+            if any(x is not p and x.alive and x.stage >= 3 and not x.partner and abs(x.years - p.years) <= 12 for x in pets):
+                return ""
+            used = {x.owner_id for x in pets}
+            oid = next((i for i in range(NPC_BASE, NPC_BASE + 200) if i not in used), 0)
+            if not oid:
+                return ""
+            q = E.new_pet(SANDBOX, oid, self.rng.choice(NPC_NAMES), self.rng.choice(sprites.SPECIES), pets, self.rng,
+                          gender="f" if p.gender == "m" else "m")
+            q.hatch(E.now(), self.rng)
+            q.years, q.stage = max(18.0, p.years + self.rng.uniform(-4, 4)), 3
+            q.skills = {k: v + 12 for k, v in q.skills.items()}
+            p.flags["_matched"] = 1
+            line = (f"👵 Баба Галя познайомила {p.name_in('acc')} з {q.name_in('ins')} "
+                    f"{E.SPECIES_EMOJI.get(q.species, '🐾')}: «{q.g('Хороший хлопець', 'Хороша дівчина')}, і живе поруч». "
+                    f"{q.g('Новий сусід', 'Нова сусідка')} — у вкладці «Сусіди».")
+            p.note("love", line)
+            await self.save(p, q)
+        return line
+
+    async def live_chapter(self, owner: int, limit: int = 30) -> dict:
+        """«⏩ Прожити розділ»: the pet decides by itself until a key decision waits for the player, the chapter
+        ends (its card comes back) or `limit` adventures pass. Returns {lived: [lines], result: the last result}."""
+        lived, last = [], None
+        for _ in range(limit):
+            p = await self.pet(owner)
+            if not p or not p.alive:
+                break
+            if not p.pending:
+                msg = await self.adventure(owner)
+                p = await self.pet(owner, tick=False)
+                if not p.pending:
+                    return dict(lived=lived, result=last, message=msg)
+            e = E.EVENTS.get(p.pending.get("id", ""))
+            pets = await self.pets(tick=False)
+            other = next((x for x in pets if x.pid == p.pending.get("other")), None)
+            if e and key_decision(p, e, other):
+                break                      # the player decides this one
+            last = await self.choose(owner, None)
+            if last.get("error"):
+                break
+            lived.append(f"«{last['label']}»" + (f" → {' · '.join(last['key'])}" if last.get("key") else "")
+                         + (f" · {last['match']}" if last.get("match") else ""))   # one adventure, one line
+            if last.get("died") or last.get("chapter"):
+                break
+        if not lived and last is None:
+            return dict(lived=lived, result=None, message="✋ Тут рішення за тобою: обери варіант")
+        return dict(lived=lived, result=last)
 
     # --- wardrobe / shop / homes / jobs ----------------------------------------------------------
     async def wardrobe(self, owner: int) -> list[dict]:
@@ -463,6 +642,8 @@ class Sandbox:
 
     # --- NPCs, world, time -----------------------------------------------------------------------
     async def add_npcs(self, n: int) -> str:
+        if self.daily:
+            return "У житті дня сусідів нема: це життя однакове для всіх"
         async with self.lock:
             pets = await self.pets()
             used = {x.owner_id for x in pets}
@@ -786,6 +967,8 @@ class Sandbox:
         return f"Тактика на турнір: {B.STRATEGIES[strategy][0]}"
 
     async def tour_bet(self, owner: int, key: str, side: int, amount: int = 50) -> str:
+        if side not in (0, 1):   # a crafted request: there are two corners, and money must not go before the check
+            return "Обери, на кого ставиш"
         async with self.lock:
             st = await self._state()
             t = st.get("tour")
@@ -802,7 +985,7 @@ class Sandbox:
             if owner in t["rounds"][ri][mi]:
                 return "На свій бій ставити не можна — це договірняк 🤨"
             if str(owner) in t["bets"].get(key, {}):
-                return "Ти вже поставив"
+                return "Ставку на цей бій уже зроблено"
             if me.money < amount:
                 return "Не вистачає грошей"
             a, b = t["rounds"][ri][mi]
@@ -1013,6 +1196,83 @@ class Sandbox:
         look = await self.tryon(owner, item, bg)
         return await asyncio.to_thread(sprites.render_png, look) if look else None
 
+    def _lives(self, owner: int, p: "E.Pet | None" = None) -> list[dict]:
+        """What every life of this player left (graves), plus the pet that lives now. The life of the day is not
+        part of the dynasty and does not count."""
+        lives = [r.get("life") or {} for r in self.db.graves if r["chat_id"] == SANDBOX and r["owner_id"] == owner]
+        if p and p.state != "dead" and p.state != "egg":
+            lives.append(life_summary(p.to_dict()))
+        return [x for x in lives if x and not x.get("daily")]
+
+    def unlocked(self, owner: int, p: "E.Pet | None" = None) -> set[str]:
+        """Species this player may start a new line with: the first three, one more per fulfilled dream, and every
+        species a life of theirs has already been (so nothing a player had before the locks disappears)."""
+        if self.daily or not self.locks:
+            return set(sprites.SPECIES)
+        lives = self._lives(owner, p)
+        dreams = len({x["goal"] for x in lives if x.get("dream")})
+        return set(START_SPECIES) | {sp for sp, n in SPECIES_UNLOCK if dreams >= n} | \
+            {x["species"] for x in lives if x.get("species") in E.SPECIES_EMOJI}
+
+    def relics(self, owner: int, p: "E.Pet | None" = None) -> list[str]:
+        """Things a new pet of this player starts with: one for every dream any life of theirs fulfilled."""
+        if self.daily:
+            return []
+        return [DREAM_RELIC[g] for g in sorted({x["goal"] for x in self._lives(owner, p) if x.get("dream")})
+                if DREAM_RELIC.get(g) in sprites.ITEMS]
+
+    def album(self, owner: int, p: "E.Pet | None" = None) -> dict:
+        """The family album: what this player has collected over all the lives of the dynasty (finished ones from the
+        graves, plus the pet that lives now). Counted, not scored: dreams come true, species, roles, achievements,
+        records, the endings and the kinds of death, scars; what is not seen yet comes with a hint (`hint`)."""
+        lives = self._lives(owner, p)
+        dreams = {x["goal"] for x in lives if x.get("dream") and x.get("goal") in E.GOALS}
+        species = {x["species"] for x in lives if x.get("species") in E.SPECIES_EMOJI}
+        roles = {r for x in lives for r in x.get("roles", ()) if r in E.ROLES}
+        ach = {a for x in lives for a in x.get("ach", ())}
+        finals = {x["final"] for x in lives if x.get("final")}
+        deaths = {x["death"] for x in lives if x.get("death")}
+        scars = {s for x in lives for s in x.get("scars", ()) if s in E.SCARS}
+        unlocked = self.unlocked(owner, p)
+        need = dict(SPECIES_UNLOCK)
+
+        def sp_hint(k: str) -> str:
+            return "" if k in unlocked else f"🔒 відкриється, коли збудеться {ORDINAL[need[k]]} мрія"
+        return dict(
+            lives=len(lives),
+            dreams=dict(got=len(dreams), of=len(E.GOALS), items=[dict(name=E.GOALS[g], done=g in dreams,
+                        hint="" if g in dreams else f"річ на згадку: {E.item_name(DREAM_RELIC[g])}") for g in sorted(E.GOALS)]),
+            species=dict(got=len(species), of=len(E.SPECIES_EMOJI), items=[dict(name=f"{e} {E.species_name(k)}", done=k in species,
+                         hint=sp_hint(k)) for k, e in E.SPECIES_EMOJI.items()]),
+            roles=dict(got=len(roles), of=len(E.ROLES), items=[dict(name=v["name"], done=k in roles) for k, v in E.ROLES.items()]),
+            finals=dict(got=len(finals), of=len(FINALS), items=[dict(name=n, done=k in finals, hint="" if k in finals else h)
+                                                                for k, (n, h) in FINALS.items()]),
+            deaths=dict(got=len(deaths), of=len(E.DEATH_KINDS), items=[dict(name=n, done=k in deaths, hint="" if k in deaths else h)
+                                                                      for k, (n, h) in E.DEATH_KINDS.items()]),
+            scars=dict(got=len(scars), of=len(E.SCARS), items=[dict(name=v["name"], done=k in scars, hint="" if k in scars else SCAR_HINTS.get(k, ""))
+                                                              for k, v in E.SCARS.items()]),
+            unseen=self._unseen(lives, dreams, unlocked, finals, deaths),
+            achievements=len(ach),
+            records=dict(years=max((x.get("years", 0) for x in lives), default=0), money=max((x.get("money", 0) for x in lives), default=0),
+                         adventures=max((x.get("adventures", 0) for x in lives), default=0)))
+
+    @staticmethod
+    def _unseen(lives: list[dict], dreams: set, unlocked: set, finals: set, deaths: set) -> list[str]:
+        """«Чого ще не бачив»: three hints, stable between two deaths (picked by the number of lives)."""
+        out = []
+        locked = [k for k, _ in SPECIES_UNLOCK if k not in unlocked]
+        if locked:
+            n = dict(SPECIES_UNLOCK)[locked[0]]
+            out.append(f"{E.SPECIES_EMOJI[locked[0]]} новий вид відкриється, коли збудеться {ORDINAL[n]} мрія (уже збулося: {len(dreams)})")
+        out += [f"📖 фінал «{n}»: {h}" for k, (n, h) in FINALS.items() if k not in finals]
+        out += [f"⚰️ {n}: {h}" for k, (n, h) in E.DEATH_KINDS.items() if k not in deaths and k != "old"]
+        if not any(x.get("kids") for x in lives):
+            out.append("🥚 дитина: пара з сусідом або прийомне яйце від лікаря Остапа чи Гаврика")
+        if not out:
+            return []
+        k = len(lives) % len(out)
+        return (out[k:] + out[:k])[:3]
+
     def _ancestors(self, owner: int) -> list[dict]:
         rows = [r for r in self.db.graves if r["chat_id"] == SANDBOX and r["owner_id"] == owner]
         return [dict(name=r["name"], gen=r["gen"], cause=r["cause"]) for r in rows[-8:][::-1]]
@@ -1023,6 +1283,57 @@ class Sandbox:
             return None
         return await asyncio.to_thread(sprites.render_group, [p.look() for p in pets], "meadow", 4, "",
                                        [p.name[:12] for p in pets])
+
+
+def daily_seed(date: str) -> str:
+    """The seed of the life of the day: the date and the content (a new build with other events is another life)."""
+    return f"daily|{date}|{zlib.crc32(','.join(sorted(E.EVENTS)).encode()):08x}"
+
+
+DAILY_STARS = (("🌟", "мрія збулася"), ("📅", "80 років і більше"), ("🥚", "є дитина"), ("🩹", "без рубців"),
+               ("🎲", "удач більше, ніж провалів"))
+
+
+def daily_stars(p: E.Pet) -> list[tuple[str, str, bool]]:
+    """Five yes/no stars of the life of the day: easy to compare at a glance, no hidden formula."""
+    c = p.counters
+    got = (bool(p.flags.get("dream_done")), p.years >= 80, p.children > 0, not p.scars(), c.get("ok", 0) > c.get("fail", 0))
+    return [(i, t, g) for (i, t), g in zip(DAILY_STARS, got)]
+
+
+def daily_view(date: str, p: "E.Pet | None") -> dict:
+    """What the page shows in the life of the day: the date, the stars so far and, at the end, the text to share."""
+    out = dict(date=date, label=f"{date[8:]}.{date[5:7]}", stars=[], n=0, share="")
+    if not p or p.state == "egg":
+        return out
+    stars = daily_stars(p)
+    n = sum(g for _, _, g in stars)
+    c = p.counters
+    out.update(stars=[dict(icon=i, text=t, got=g) for i, t, g in stars], n=n)
+    if p.state == "dead":
+        money = f"{c.get('money_max', 0):,}".replace(",", "\u00a0")
+        out["share"] = (f"Kit the Cat · Життя дня {out['label']} · {p.name} {E.SPECIES_EMOJI.get(p.species, '🐾')}\n"
+                        f"{'⭐' * n}{'☆' * (5 - n)} · 📅 {int(p.years)} · 💰 {money} ₴ · 🎲 {c.get('ok', 0)}✅ {c.get('fail', 0)}❌"
+                        + (f" · 🩹 {len(p.scars())}" if p.scars() else "") + (" · 🌟 мрія" if p.flags.get("dream_done") else ""))
+    return out
+
+
+def key_decision(p: E.Pet, e: "E.Event", other: "E.Pet | None") -> bool:
+    """A decision the player makes by hand (no «Хай вирішить пет»): a dream step, a story step, the closing scene of
+    a life, or a choice with a high stake."""
+    if e.id.startswith("dr_") or e.story or e.id in E.FINAL_SCENES:
+        return True
+    return any(p.stake(c)["level"] >= 2 for _, c in p.options(e, other))
+
+
+def chapter_open(p: E.Pet) -> None:
+    """The snapshot a chapter card is measured against (kept in flags, so old saves just start one now)."""
+    if p.flags.get("_ch") or not p.alive:
+        return
+    p.flags["_ch"] = dict(ph=p.phase(), y=round(p.years, 2), ts=int(E.now()), ev=p.events_done,
+                          ok=p.counters.get("ok", 0), fail=p.counters.get("fail", 0),
+                          tiers={k: p.tier(k) for k in ("money", *E.LIFE)},
+                          skills={k: round(p.skills.get(k, 0), 1) for k in E.SKILLS})
 
 
 def _quests(p: E.Pet) -> list[dict]:

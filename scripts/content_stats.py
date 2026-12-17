@@ -18,7 +18,7 @@ from kit_the_cat import engine as E
 from kit_the_cat.content.dsl import Event
 from kit_the_cat.content.economy import JOBS
 
-MODULES = ["life", "daily", "chains", "jobs", "species", "species_more", "social", "social_more", "dates", "modern", "twists", "status", "consequences", "arcs", "arcs_adult", "arcs_soul", "dreams", "health", "arcs_week_20261029", "arcs_week_20261102", "arcs_week_20261112", "arcs_week_20261116", "holidays", "ages", "youth", "stories", "stories_more", "stories_tv", "cast_home", "cast_town", "series", "quests", "arena", "milestones", "school", "jail"]
+MODULES = ["life", "daily", "chains", "jobs", "species", "species_more", "social", "social_more", "dates", "modern", "twists", "status", "consequences", "arcs", "arcs_adult", "arcs_soul", "dreams", "health", "arcs_week_20261029", "arcs_week_20261102", "arcs_week_20261112", "arcs_week_20261116", "holidays", "ages", "youth", "stories", "stories_more", "stories_tv", "cast_home", "cast_town", "series", "quests", "arena", "milestones", "school", "jail", "risks", "adoption"]
 # typical pet per stage: (skill, luck, level) — skills start 3–20 and grow with stages, jobs and events
 TYPICAL = {1: (11, 11, 1), 2: (20, 15, 2), 3: (30, 20, 4), 4: (35, 22, 6)}
 MIN_CHANCE = 0.30
@@ -29,7 +29,7 @@ def typical_chance(skill: str, diff: int, stage: int) -> float:
     sk, luck, level = TYPICAL[stage]
     scale = {1: 0.6, 2: 0.8}.get(stage, 1.0)
     v = sk + (luck * 0.15 if skill != "luck" else 0) + (level - 1) * 1.5 - diff * scale
-    return max(0.2, min(0.95, 0.5 + v / 50))
+    return max(0.2, min(0.9, 0.5 + v / 50))
 GAP = dict(species=4, job=2, role=3, stage=25, trait_auto=60)
 
 

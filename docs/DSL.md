@@ -2,7 +2,7 @@
 
 > Згенеровано `scripts/gen_dsl_docs.py` з коду — не редагуй вручну. Як писати гарні пригоди: [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
 
-Контракт: **62 ефектів**, **43 вимог**, ролі: alien, angel, cyborg, demon, quantum, vampire, werewolf, zombie. Рушій гарантовано підтримує кожен ключ; невідома вимога = подія недоступна.
+Контракт: **64 ефектів**, **43 вимог**, ролі: alien, angel, cyborg, demon, quantum, vampire, werewolf, zombie. Рушій гарантовано підтримує кожен ключ; невідома вимога = подія недоступна.
 
 ## Синтаксис (з `content/dsl.py`)
 
@@ -62,11 +62,17 @@ Effects (o(..., **fx)):
   edu="kpi"                            diploma
   home="palace"                        move (background)
   jail=48 | hospital=24                hours (outfit + background while there)
-                                       jail: each decision behind bars serves 12 h of it and costs at most a month
+                                       jail: each decision behind bars serves 12 h of it (waiting included) and costs at most a month
                                        of life; a stint of 24 h+ sets flags["record"] (read it with flag="record")
                                        and queues the release scene; a minor (stage < 3) is put «на облік» instead
                                        (flags["oblik"]); jail=-12 behind bars shortens the sentence by 12 h
   die="cause"                          death
+  scar="debt"                          a lasting mark of a risky decision (content/scars.py SCARS): its one-off effect,
+                                       flags["scar_debt"] (read it with flag="scar_debt", heal it with unflag=), a line in
+                                       the life story and its own «Пам'ятаєш, як…» follow-up later. At most one per life
+                                       phase and engine.SCAR_MAX per life; a pet deciding by itself never risks one
+  adopt=True | "fox"                   a child without a partner (adults only): an egg of that or a random species becomes
+                                       the heir (unless one is already waiting) and counts as a child
   achievement="…"
   dream="sea"                          the pet's dream comes true — if its goal is this one (persona.GOALS) and it is not fulfilled yet
   money_mult=0.5                       multiply money (0 = lose everything)
