@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 ## [0.26.0] — 2026-12-18
 
 ### Added
+- 10 пригод: арки про новорічний ранок у садочку, першу гірку за гаражами та караоке на корпоративі
 - **The stake on the button** (roadmap GG-1). A choice that can cost a lot says so before the tap: «на кону ⛓💸»,
   read from its worst outcome (`Pet.stake(c)`: level 0–3 and icons; `engine.out_stake`). Icons, never numbers.
 - **Scars** (`scar=` effect, `content/scars.py`): a bold choice that fails can leave a lasting mark (a ruined credit
