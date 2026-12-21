@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+### Added
+- 10 пригод: арки про першу стрижку, стоматологічний автобус і сортування сміття в дворі (малюкам і дорослим), 7 наслідків.
+
 ## [0.26.0] — 2026-12-18
 
 ### Added
