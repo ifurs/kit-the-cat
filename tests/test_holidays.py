@@ -63,6 +63,8 @@ def test_a_holiday_event_is_eligible_in_its_days_and_not_outside(monkeypatch, ev
 def test_holiday_events_are_a_visible_share_of_a_holiday(monkeypatch, holiday, day):
     _at(monkeypatch, *day)
     mine = {e.id for e in OWN if e.req["season"] == holiday}
+    cands, weights = _pet(3).candidates(None, "solo", False)     # the exact chance, so new events elsewhere can't flip it
+    share = sum(w for e, w in zip(cands, weights) if e.id in mine) / sum(weights)
+    assert share >= 0.02, f"{holiday}: its events are only {share:.1%} of the picks"
     rng = random.Random(7)
-    hits = sum(1 for _ in range(600) if (pick := _pet(3).pick_event([], rng, "solo")[0]) and pick.id in mine)
-    assert hits >= 600 * 0.02, f"{holiday}: only {hits}/600 picks were its events"
+    assert any((pick := _pet(3).pick_event([], rng, "solo")[0]) and pick.id in mine for _ in range(600)), holiday
