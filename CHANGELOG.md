@@ -6,8 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 ## [Unreleased]
 
 ### Added
+- 8 пригод: арки про поличку «Візьми книжку — залиш книжку» в під'їзді та двірську толоку з садінням дерев
 - 10 пригод: три арки про Чорну п'ятницю (кошик, чайник і зайві ножі), орендовану квартиру пані Лариси з фікусом
   Феліксом та новорічний абонемент у спортзал (`arcs_week_20261109.py`).
+
+## [0.26.0] — 2026-12-18
+
+### Added
 - **The stake on the button** (roadmap GG-1). A choice that can cost a lot says so before the tap: «на кону ⛓💸»,
   read from its worst outcome (`Pet.stake(c)`: level 0–3 and icons; `engine.out_stake`). Icons, never numbers.
 - **Scars** (`scar=` effect, `content/scars.py`): a bold choice that fails can leave a lasting mark (a ruined credit
@@ -1014,7 +1019,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.25.2...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/ifurs/kit-the-cat/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/ifurs/kit-the-cat/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/ifurs/kit-the-cat/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/ifurs/kit-the-cat/compare/v0.24.1...v0.25.0
