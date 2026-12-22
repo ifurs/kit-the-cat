@@ -154,7 +154,7 @@ def test_a_life_has_chapters_and_a_chapter_can_be_lived_on_autopilot(clock):
         await sb.create(1, "cat", "f")
         await sb.hatch(1)
         cards, lived = [], 0
-        for _ in range(12):
+        for _ in range(60):   # how many key decisions a chapter holds depends on the events of the day
             out = await api.dispatch(sb, 1, dict(action="chapter"))
             lived += len(out["lived"])
             if out["result"] and out["result"].get("chapter"):
