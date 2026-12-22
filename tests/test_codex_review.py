@@ -219,6 +219,7 @@ def test_import_during_the_life_of_the_day_goes_to_the_dynasty(clock):
         bridge.DB.load(EMPTY)
         await bridge.boot("")
         await bridge.call("do", 1, json.dumps({"action": "create", "x": "cat"}))
+        await bridge.call("do", 1, json.dumps({"action": "rename", "x": "Моя"}))   # a random name can be Мурчик too
         await bridge.call("do", 1, json.dumps({"action": "npcs", "x": 2}))
         mine = json.loads(await bridge.call("state", 1))["pet"]["name"]
         await bridge.daily(DAY, "")
