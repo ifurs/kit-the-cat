@@ -454,9 +454,9 @@ Requirements (req=dict(...)):
 
 | Ген | Значення |
 |---|---|
-| `ears` | `cat_pointy`, `cat_big`, `cat_lynx`, `cat_fold`, `dog_floppy`, `dog_pointy`, `dog_round`, `dog_long`, `pig_floppy`, `pig_up`, `fox_ears`, `fennec`, `horse_ears`, `unicorn_mane`, `gills`, `gills_big`, `crest`, `crest_big`, `bunny`, `devil` |
-| `tail` | `cat_long`, `cat_fluffy`, `bobtail`, `dog_wag`, `dog_curl`, `pig_curl`, `pig_straight`, `fox`, `horse_tail`, `axo_fin`, `bird_fan`, `bird_fork`, `devil_tail` |
-| `face` | `cat`, `dog`, `dog_muzzle`, `pig`, `pig_big`, `fox_snout`, `horse_muzzle`, `axo_smile`, `beak`, `beak_hook`, `heart_nose` |
+| `ears` | `cat_pointy`, `cat_big`, `cat_lynx`, `cat_fold`, `dog_floppy`, `dog_pointy`, `dog_round`, `dog_long`, `pig_floppy`, `pig_up`, `fox_ears`, `fennec`, `horse_ears`, `unicorn_mane`, `gills`, `gills_big`, `crest`, `crest_big`, `bunny`, `devil`, `frog_eyes`, `frog_goggle`, `frog_horned` |
+| `tail` | `cat_long`, `cat_fluffy`, `bobtail`, `dog_wag`, `dog_curl`, `pig_curl`, `pig_straight`, `fox`, `horse_tail`, `axo_fin`, `bird_fan`, `bird_fork`, `devil_tail`, `frog_none`, `frog_stub`, `tadpole` |
+| `face` | `cat`, `dog`, `dog_muzzle`, `pig`, `pig_big`, `fox_snout`, `horse_muzzle`, `axo_smile`, `beak`, `beak_hook`, `heart_nose`, `frog_smile`, `frog_sac`, `frog_cheeks` |
 | `head` | `round`, `wide`, `tall`, `small`, `big` |
 | `body` | `round`, `chubby`, `slim`, `tall` |
 | `eyes` | `dot`, `big`, `slit`, `sleepy`, `button`, `hetero`, `cyclops`, `three`, `star` |

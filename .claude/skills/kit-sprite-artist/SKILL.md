@@ -36,6 +36,8 @@ helpers.
 - Animation: `f` is the frame 0–3; small sways (`f % 2`), blinking lights, orbiting particles. Keep it subtle.
 - Palette: saturated but not neon; outline `OUTLINE`; shade with `shade_of(c)`, highlight `light_of(c)`. Items
   are tintable via `id@N`, so a base colour that tints well (mid-lightness) is better than near-black/white.
+- Eyes on top of the head (`Body.high`, the frog): get eye positions from `_eye_xy(b, side)` and hats from `_top(b)`;
+  `_draw_item` moves both. A face item for the nose or mouth goes into `_LOW_FACE`.
 - Ukrainian name with an emoji, short (shows on buttons and in the shop).
 
 ## Ukrainian reality palette (ideas that land)

@@ -199,7 +199,7 @@ class Body:
     body_px: Px
     pal: tuple
     stage: int = 3
-
+    high: bool = False   # eyes on top of the head (a frog): what hangs on the eyes goes up there too
     @property
     def hand(self) -> tuple[int, int]:
         bx, by, brx, _ = self.body

@@ -585,7 +585,7 @@ function renderDock() {  // phones: the main action is always one thumb away
 const statsOpen = () => store.get("ks-stats") === "1";
 const folded = () => store.get("ks-fold") !== "0" && !more;  // phones: folded unless opened, or a menu of the card is open
 
-const ORD = {1: "перша", 2: "друга", 3: "третя", 4: "четверта"};  // the album opens species by fulfilled dreams
+const ORD = {1: "перша", 2: "друга", 3: "третя", 4: "четверта", 5: "п'ята"};  // the album opens species by fulfilled dreams
 let adoptGender = Math.random() < 0.5 ? "m" : "f";  // preselected by a coin flip; the player can switch
 function renderPet() {
   const el = $("#pet"), p = S.pet;

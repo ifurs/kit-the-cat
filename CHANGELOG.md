@@ -6,6 +6,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 ## [Unreleased]
 
 ### Added
+- **A new species: the frog** (`frog`, 🐸 «Жабка»), the eighth. Its eyes sit on top of the head (`ears`: `frog_eyes`,
+  `frog_goggle`, `frog_horned`), the mouth goes from ear to ear (`face`: `frog_smile`, `frog_sac` — a throat that fills
+  with air, `frog_cheeks`), it has folded thighs and webbed feet, and a baby has a tadpole tail that drops off when it
+  grows up. Glasses, hats, marks, role overlays and patterns follow the eyes. The parts are inherited like any other:
+  a cat can get a frog's eyes. New gene values stand last, so DNA codes of living pets do not change; 840 stored looks of
+  the seven older species render pixel for pixel as in 0.26.0.
+- 17 frog adventures with 5 consequences and a story about a pond (`content/species_frog.py`): «кум-кум», «жаба тисне»,
+  the jar of cream, the arrow, the toad tunnel. 27 names. The DNA test on TV can turn a pet into a frog.
+- Arena: the frog's passive «Липкий язик» — +8 % dodge, and a hit that lands can stick (−20 % of the foe's attack).
+- Browser game: the frog opens with the 5th fulfilled dream; the album counts 8 species.
+- `tests/fixtures/pet_v0_26.json`: a golden save of 0.26.0.
 - 8 пригод: арки про поличку «Візьми книжку — залиш книжку» в під'їзді та толоку у дворі з садінням дерев
 - 10 пригод: три арки про Чорну п'ятницю (кошик, чайник і зайві ножі), орендовану квартиру пані Лариси з фікусом
   Феліксом та новорічний абонемент у спортзал (`arcs_week_20261109.py`).

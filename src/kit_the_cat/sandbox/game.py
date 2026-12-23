@@ -42,8 +42,8 @@ IDLE = {
 }
 HUMANS = {1: "Ти", 2: "Друг", 3: "Сусідка"}
 START_SPECIES = ("cat", "dog", "pig")   # the album opens the rest: one more species per fulfilled dream
-SPECIES_UNLOCK = (("fox", 1), ("horse", 2), ("axolotl", 3), ("bird", 4))
-ORDINAL = {1: "перша", 2: "друга", 3: "третя", 4: "четверта"}
+SPECIES_UNLOCK = (("fox", 1), ("horse", 2), ("axolotl", 3), ("bird", 4), ("frog", 5))
+ORDINAL = {1: "перша", 2: "друга", 3: "третя", 4: "четверта", 5: "п'ята"}
 # a thing on the memory of a fulfilled dream: every new pet of the player starts with it (no skill bonus: sideways)
 DREAM_RELIC = {"mayor": "tie", "blogger": "phone", "shawarma": "apron", "sea": "backpack", "eurovision": "notes",
                "flat": "chain", "drone": "drone", "mars": "spacesuit", "cheese": "chef", "treasure": "cap", "book": "coffee",
