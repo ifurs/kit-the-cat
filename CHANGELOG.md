@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.27.0] — 2026-12-23
+
 ### Added
 - **A new species: the frog** (`frog`, 🐸 «Жабка»), the eighth. Its eyes sit on top of the head (`ears`: `frog_eyes`,
   `frog_goggle`, `frog_horned`), the mouth goes from ear to ear (`face`: `frog_smile`, `frog_sac` — a throat that fills
@@ -1053,7 +1055,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/ifurs/kit-the-cat/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/ifurs/kit-the-cat/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/ifurs/kit-the-cat/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/ifurs/kit-the-cat/compare/v0.25.0...v0.25.1
