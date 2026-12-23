@@ -2,6 +2,8 @@
 import asyncio
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -96,3 +98,28 @@ def test_music_is_code_not_files_and_off_by_default():
         html = page.read_text(encoding="utf-8")
         assert 'id="music"' in html and 'store.get("ks-music") === "1"' in html, page
         assert "<audio" not in html and ".mp3" not in html and ".ogg" not in html, page
+
+
+PAGES = (ROOT / "web" / "index.html", ROOT / "src" / "kit_the_cat" / "sandbox" / "static" / "index.html")
+
+
+def test_what_a_player_shares_leads_to_the_game():
+    """The text of the day and the life card used to go out without an address, so a friend could not find the game."""
+    assert 'S.daily.share + "\\n" + LINK' in PAGES[0].read_text(encoding="utf-8")
+    for page in PAGES:
+        html = page.read_text(encoding="utf-8")
+        assert 'Kit the Cat\\n" + LINK' in html and "url: LINK" in html and "url: location.href" not in html, page
+
+
+def test_a_result_names_each_effect_once_and_in_words():
+    """Runs the page's own functions: icons already named in the headline are left out below it, the rest gets words."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    for page in PAGES:
+        html = page.read_text(encoding="utf-8")
+        code = html[html.index("const ICONS = {"):html.index("function resultHtml(r)")]
+        call = 'restOf(["💪+2", "🤬+2", "🌙+1", "🕶+2", "💰 +50 ₴"], ["💪 сила +2", "🤬 токсичність +2"])'
+        out = subprocess.run([node, "-e", f"{code}\nconsole.log({call}); console.log(restOf(['💪+2'], ['💪 сила +2']) === '')"],
+                             capture_output=True, text=True, check=True).stdout.splitlines()
+        assert out == ["🌙 тусовки +1 · 🕶 авторитет +2 · 💰 +50 ₴", "true"], page

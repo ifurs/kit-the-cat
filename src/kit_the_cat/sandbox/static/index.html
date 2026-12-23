@@ -442,10 +442,14 @@ function renderDock() {  // phones: the main action is always one thumb away
     go();
     if (window.ResizeObserver) { const ro = new ResizeObserver(go); ro.observe(v); setTimeout(() => ro.disconnect(), 1200); }
   };
+  const show = () => {  // the choices may be on the screen already: then nothing scrolls, so they light up one after another
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("#view .choices button").forEach((b, i) => b.animate([{filter: "none"}, {filter: "brightness(1.7)"}, {filter: "none"}], {duration: 420, delay: 90 * i}));
+  };
   $("#dockGo").onclick = async () => {
     if (tab !== "adv") { tab = "adv"; store.set("ks-tab", tab); battle = null; renderTabs(); }
-    if (!S.pet.pending) { lastResult = null; await act("adventure"); }
-    toView();
+    const waiting = !!S.pet.pending;
+    if (!waiting) { lastResult = null; await act("adventure"); }
+    toView(); if (waiting) show();
   };
   if (sick) $("#dockHeal").onclick = () => act("care", "heal");
   $("#dockPet").onclick = () => { store.set("ks-fold", "0"); renderPet(); window.scrollTo(0, 0); };
@@ -579,13 +583,15 @@ function renderTabs() {
   ({adv: renderAdv, arena: renderArena, nb: renderNb, log: renderLog})[tab]();
 }
 
+// what a friend opens from a shared result: this very site, or the public one when the page has no address of its own
+const LINK = /(^|\.)(kadryk\.app|github\.io)$/.test(location.hostname) ? location.origin + location.pathname : "https://games.kadryk.app/kit-the-cat/";
 function addShare(src) {  // phones: send the life card to a chat or a story through the system share sheet
   if (!navigator.share) return;
   const b = document.createElement("button"); b.className = "ghost"; b.id = "shareCard"; b.style.width = "100%"; b.style.marginTop = "6px"; b.textContent = "📤 Поділитися карткою";
   b.onclick = async () => {
     try {
       const file = new File([await (await fetch(src)).blob()], "kit-the-cat.png", {type: "image/png"});
-      await navigator.share(navigator.canShare && navigator.canShare({files: [file]}) ? {files: [file], text: "Життя мого пета в Kit the Cat"} : {text: "Життя мого пета в Kit the Cat", url: location.href});
+      await navigator.share(navigator.canShare && navigator.canShare({files: [file]}) ? {files: [file], text: "Життя мого пета в Kit the Cat\n" + LINK} : {text: "Життя мого пета в Kit the Cat", url: LINK});
     } catch (e) { if (e.name !== "AbortError") toast("Не вдалося поділитися"); }
   };
   $("#cardBox").append(b);
@@ -596,17 +602,17 @@ const ICONS = {"🤬": "токсичність", "🎰": "азарт", "💀": "
 function legend(notes) {  // «🤬+1 · 😊+10» → «🤬 токсичність +1 · 😊 настрій +10»; notes that already have words stay as they are
   return notes.map(n => { const m = /^(\S+?)([+\-−]\d.*)$/.exec(n); return m && ICONS[m[1]] ? `${m[1]} ${ICONS[m[1]]} ${m[2]}` : n; }).join(" · ");
 }
-document.addEventListener("click", e => {
-  const n = e.target.closest(".notes[data-legend]"); if (!n) return;
-  const t = n.dataset.legend; n.dataset.legend = n.textContent; n.textContent = t;
-});
+const restOf = (notes, key) => {  // the headline above already names the main effects: here only the others, in words (a phone has no hover)
+  const icon = x => /^[^\s+\-−\d]+/.exec(x)?.[0], said = new Set((key || []).map(icon));
+  return legend(notes.filter(n => !said.has(icon(n))));
+};
 function resultHtml(r) {
   if (!r) return "";
   const verdict = r.ok === null ? "" : (r.crit === "win" ? "🌟 Критичний успіх" : r.crit === "fail" ? "💥 Критичний провал" : r.ok ? "✅ Успіх" : "❌ Провал");
-  const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null;
+  const notes = (r.notes || []).concat(r.tail_notes || []), ck = r.check && r.check.skill ? r.check : null, rest = restOf(notes, r.key);
   const how = r.ok === null ? "" : ` <small class="muted" title="${esc(ck ? partsTip(ck.parts) : "")}">(🎲 ${r.roll} · шанс ${Math.round(r.chance * 100)}% → ${r.ok ? "вдалося" : "не вийшло"}${ck ? ` · ${SK[ck.skill]} ${SKN[ck.skill]} ${ck.value}${ck.item ? ` (річ +${ck.item})` : ""} проти складності ${ck.diff}` : ""})</small>`;
   return `<div class="result">${r.twist ? "🌀 <b>Сюжетний поворот!</b>\n" : ""}<b>${esc(r.label)}</b>${verdict ? ` — ${verdict}${how}` : ""}
-${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${notes.length ? `<div class="notes" data-legend="${esc(legend(notes))}" title="Натисни, щоб побачити назви">${esc(notes.join(" · "))}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${r.match ? `<div class="story-head">${esc(r.match)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
+${esc(r.text)}${r.tail ? `\n🌀 ${esc(r.tail)}` : ""}${r.died ? `\n⚰️ <b>${esc(r.name)}</b> — ${esc(r.cause)}` : ""}${(r.key || []).length ? `<div class="key">${esc(r.key.join(" · "))}</div>` : ""}${rest ? `<div class="notes">${esc(rest)}</div>` : ""}${r.hint ? `<div class="notes hint">${esc(r.hint)}</div>` : ""}${r.match ? `<div class="story-head">${esc(r.match)}</div>` : ""}${recapHtml(r.story)}${seriesHtml(r.series)}</div>${chapterHtml(r.chapter)}`;
 }
 function chapterHtml(c) {  // a phase of life has ended: what it amounted to
   if (!c) return "";

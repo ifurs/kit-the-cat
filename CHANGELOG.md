@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+### Fixed
+- Browser game: a shared life of the day and a shared life card carry the address of the game (the card in the local sandbox too).
+- An effect is named once in a result: the headline names the main ones, the line under it only the others, in words
+  (they were icons with a hover text, which a phone does not have).
+- «▶ Вирішити» on a phone answers when the choices are already on the screen: they light up.
+- The first load shows the megabytes as they arrive.
+
 ## [0.27.0] — 2026-12-23
 
 ### Added
