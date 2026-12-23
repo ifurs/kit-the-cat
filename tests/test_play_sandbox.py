@@ -400,3 +400,12 @@ async def test_a_refusal_says_who_and_why(client):
     assert "для побачень" in r["message"] and "нічого не трапилось" not in r["message"], r
     r = await do(client, "spar", **{"with": foe["owner"]})
     assert "для арени" in r["battle"]["error"], r
+
+
+async def test_pictures_of_the_species_on_the_start_screen(client):
+    for url in ("/img/species/frog.png", "/img/species/fox.png?locked=1"):
+        r = await client.get(url)
+        assert r.status == 200 and (await r.read())[:8] == b"\x89PNG\r\n\x1a\n"
+    assert (await client.get("/img/species/dragon.png")).status == 404
+    page = await (await client.get("/")).text()
+    assert "speciesPic(id)" in page and 'class="face"' in page

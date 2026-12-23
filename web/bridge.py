@@ -210,12 +210,19 @@ def _cached(key: str, make):
     return v
 
 
-async def pet_frames(owner: int):
+async def pet_frames(owner: int, n: int = 4):
+    """`n=1`: a still portrait (the neighbours list), four times cheaper than the animation."""
     p = await SB.pet(owner, tick=False)
     if not p:
         return None
     look = p.look()
-    return _cached("p" + repr(look), lambda: _pack(sprites.frame_canvases(look, 4)))
+    return _cached(f"p{n}" + repr(look), lambda: _pack(sprites.frame_canvases(look, n)))
+
+
+async def species_frames(species: str, locked: bool = False):
+    """One still picture of a species for the start screen; a locked one is its shadow."""
+    cv = SB.species_canvas(species, locked)
+    return _cached(f"s{species}{locked}", lambda: _pack([cv])) if cv else None
 
 
 async def card_png(owner: int):

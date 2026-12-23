@@ -9,6 +9,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from ..art import png_encode
 from ..storage import MemoryStore
 from . import api
 from .game import HUMANS, Sandbox
@@ -94,6 +95,15 @@ def routes(sb: Sandbox, save=lambda: None) -> web.RouteTableDef:
         if not data:
             raise web.HTTPNotFound()
         return web.Response(body=data, content_type="image/png", headers={"Cache-Control": "no-store"})
+
+    @r.get("/img/species/{species}.png")
+    async def species_png(req):
+        cv = sb.species_canvas(req.match_info["species"], bool(req.query.get("locked")))
+        if not cv:
+            raise web.HTTPNotFound()
+        rgba = b"".join(bytes((*cv.px[(x, y)], 255)) for y in range(cv.h) for x in range(cv.w))
+        return web.Response(body=png_encode(cv.w, cv.h, rgba), content_type="image/png",
+                            headers={"Cache-Control": "max-age=3600"})
 
     @r.get("/img/zoo.png")
     async def zoo(req):
