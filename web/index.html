@@ -79,7 +79,9 @@ main > * { min-width: 0; }
 .voice { color: var(--muted); font-style: italic; margin: 6px 0 0; }
 .voice b { font-style: normal; font-weight: 600; }
 .species { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.species button { padding: 14px 4px; }
+.species button { padding: 6px 2px 8px; line-height: 1.25; }
+.sp-pic { width: 80px; height: 80px; max-width: 100%; margin: 0 auto 4px; display: block; image-rendering: pixelated; background: var(--bg); }
+.face { width: 48px; height: 48px; flex: none; image-rendering: pixelated; background: var(--bg); display: block; }
 .sexpick { margin-top: 10px; justify-content: center; }
 .sex { font-size: .8em; font-weight: 400; color: var(--muted); margin-left: 4px; }
 
@@ -150,7 +152,8 @@ main > * { min-width: 0; }
 
 .who { cursor: pointer; flex-direction: column; align-items: stretch; }
 .who:hover { border-color: var(--accent); }
-.who-head { display: flex; justify-content: space-between; gap: 8px; }
+.who-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.who-head > span { flex: 1; min-width: 0; } .who-head > span small { display: block; } .who-head > small { flex: none; }
 .who-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; }
 .zoo { width: 100%; image-rendering: pixelated; border-radius: 12px; margin-top: 10px; }
 .thumb { width: 72px; height: 72px; flex: none; image-rendering: pixelated; border: 2px solid var(--line); background: var(--bg); display: block; }
@@ -586,12 +589,22 @@ const statsOpen = () => store.get("ks-stats") === "1";
 const folded = () => store.get("ks-fold") !== "0" && !more;  // phones: folded unless opened, or a menu of the card is open
 
 const ORD = {1: "перша", 2: "друга", 3: "третя", 4: "четверта", 5: "п'ята"};  // the album opens species by fulfilled dreams
+const speciesPic = (id, locked) => `<canvas class="sp-pic" data-pic="${id}" ${locked ? "data-locked" : ""} width="40" height="40" aria-hidden="true"></canvas>`;
+async function paintSpecies(el) {  // one at a time, like paintThumbs: the names are there before the pictures
+  for (const c of el.querySelectorAll("canvas.sp-pic")) {
+    if (c._anim) continue;
+    const pk = await frames("species_frames", c.dataset.pic, "locked" in c.dataset);
+    if (c.isConnected) draw(c, pk, 1);
+  }
+}
 let adoptGender = Math.random() < 0.5 ? "m" : "f";  // preselected by a coin flip; the player can switch
 function renderPet() {
   const el = $("#pet"), p = S.pet;
   const speciesGrid = `<div class="seg sexpick" role="group" aria-label="Стать">${[["m", "♂ Хлопчик"], ["f", "♀ Дівчинка"]]
     .map(([g, n]) => `<button data-g="${g}" class="${adoptGender === g ? "on" : ""}" aria-pressed="${adoptGender === g}">${n}</button>`).join("")}</div>`
-    + `<div class="species">${S.species.map(([id, e, n]) => (S.locked || {})[id] ? `<button disabled title="Відкриється, коли в роду збудеться ${ORD[S.locked[id]]} мрія">🔒<br><small>${ORD[S.locked[id]]} мрія</small></button>` : `<button data-sp="${id}">${e}<br><small>${esc(n)}</small></button>`).join("")}</div>`;
+    + `<div class="species">${S.species.map(([id, , n]) => { const need = (S.locked || {})[id]; return need
+      ? `<button disabled title="${esc(n)}: відкриється, коли в роду збудеться ${ORD[need]} мрія">${speciesPic(id, 1)}<small>🔒 ${ORD[need]} мрія</small></button>`
+      : `<button data-sp="${id}">${speciesPic(id)}<small>${esc(n)}</small></button>`; }).join("")}</div>`;
   if (!p && S.daily) el.innerHTML = dailyBanner() + `<div class="name">🌅 Життя дня ${esc(S.daily.label)}</div><p class="muted">Сьогодні в усіх однакове яйце, однаковий характер і мрія. Однаковий вибір на тому самому кроці кидає той самий кубик. Одне життя на день: порівняй зірки з друзями.</p><button class="primary" id="dailyNew" style="width:100%">🥚 Отримати яйце дня</button>`;
   else if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати. Правила — за кнопкою «?» вгорі, але можна й без них.</p>${speciesGrid}`;
   else {
@@ -632,6 +645,8 @@ function renderPet() {
     adoptGender = b.dataset.g;  // no re-render: the «new line» <details> stays open
     el.querySelectorAll("[data-g]").forEach(x => { const on = x.dataset.g === adoptGender; x.classList.toggle("on", on); x.ariaPressed = on; });
   });
+  const newLine = el.querySelector("details:has(.species)");  // folded: painted when it opens
+  if (newLine) newLine.ontoggle = () => paintSpecies(newLine); else paintSpecies(el);
   el.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => act("create", b.dataset.sp, { gender: adoptGender }));
   el.querySelectorAll("[data-care]").forEach(b => b.onclick = () => act("care", b.dataset.care));
   el.querySelectorAll("[data-more]").forEach(b => b.onclick = () => {
@@ -952,6 +967,12 @@ async function duelMove(r, move) {
   } catch (e) { toast("Помилка: " + e.message); } finally { r.sent = false; }
 }
 
+async function paintFaces(el) {  // the list works before the portraits arrive
+  for (const c of el.querySelectorAll("canvas.face")) {
+    if (!c.isConnected) return;  // the list was drawn again
+    draw(c, await frames("pet_frames", +c.dataset.face, 1), 1);
+  }
+}
 function renderNb() {
   const el = $("#view");
   const st = {friend: "🤝 друг", bestie: "💛 бестік", rival: "😤 суперник", enemy: "⚔️ ворог", crush: "😳 закоханість", partner: "💍 пара", ex: "💔 колишній"};
@@ -964,11 +985,12 @@ function renderNb() {
   const can = S.pet && S.pet.state === "alive";
   el.innerHTML = `<p class="muted" style="margin:0 0 6px">Натисни на сусіда, щоб взаємодіяти.</p>
     <div class="list" style="max-height:none">${others.map(x => `<div class="row who" data-nb="${x.owner}">
-      <div class="who-head" role="button" tabindex="0" aria-expanded="${openNb === x.owner}"><span>${x.emoji} <b>${esc(x.name)}</b> <small class="muted">${esc(x.owner_name)} · ${esc(x.stage)}${x.state === "dead" ? " · 🪦" : ""}${x.where ? " · " + esc(x.where) : ""}</small></span>
+      <div class="who-head" role="button" tabindex="0" aria-expanded="${openNb === x.owner}"><canvas class="face" data-face="${x.owner}" width="48" height="48" aria-hidden="true"></canvas><span><b>${esc(x.name)}</b> <small class="muted">${esc(x.owner_name)} · ${esc(x.stage)}${x.state === "dead" ? " · 🪦" : ""}${x.where ? " · " + esc(x.where) : ""}</small></span>
       <small>${x.status ? st[x.status] : ""}${x.rel ? ` ${x.rel > 0 ? "+" : ""}${x.rel}` : ""}</small></div>
       ${openNb === x.owner && can && x.state === "alive" ? `<div class="who-actions"><button data-a="pat">🤗 Погладити</button><button data-a="kick">🦶 Копнути</button>
         <button data-a="date">💌 Побачення</button><button data-a="fight">🥊 Сварка</button>${x.fit === false ? "" : `<button data-a="spar">⚔️ Спаринг</button>`}</div>` : ""}</div>`).join("")}</div>
     <p style="text-align:center"><button id="zooBtn">🦁 Груповий портрет</button></p><canvas id="zoo" class="zoo" role="img" aria-label="Груповий портрет" hidden></canvas>`;
+  paintFaces(el);
   el.querySelectorAll(".who-head").forEach(h => h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } });
   el.querySelectorAll("[data-nb]").forEach(r => r.onclick = e => {
     const o = +r.dataset.nb, a = e.target.dataset ? e.target.dataset.a : "";

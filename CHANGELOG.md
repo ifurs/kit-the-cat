@@ -17,6 +17,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - Arena: the frog's passive «Липкий язик» — +8 % dodge, and a hit that lands can stick (−20 % of the foe's attack).
 - Browser game: the frog opens with the 5th fulfilled dream; the album counts 8 species.
 - `tests/fixtures/pet_v0_26.json`: a golden save of 0.26.0.
+- **Drawn pets instead of emoji** (looks plan V1), in the browser game and the local sandbox: the start screen shows a
+  pet of every species, a locked one as its dark shadow (`Sandbox.species_canvas`); «Сусіди» has a portrait of every
+  neighbour, with the name on its own line. The names and the list are there before the pictures.
 - 8 пригод: арки про поличку «Візьми книжку — залиш книжку» в під'їзді та толоку у дворі з садінням дерев
 - 10 пригод: три арки про Чорну п'ятницю (кошик, чайник і зайві ножі), орендовану квартиру пані Лариси з фікусом
   Феліксом та новорічний абонемент у спортзал (`arcs_week_20261109.py`).

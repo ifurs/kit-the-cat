@@ -107,3 +107,16 @@ def test_the_sticky_tongue_weakens_and_costs_other_fights_no_dice():
     assert not B._stick(a, b, rng), "one tongue at a time"
     state = rng.getstate()
     assert B._stick(b, a, rng) == "" and rng.getstate() == state
+
+
+def test_the_start_screen_draws_every_species_and_the_shadow_of_a_locked_one():
+    from kit_the_cat.sandbox.game import PORTRAIT, SHADOW, SHADOW_BG, Sandbox
+    seen = set()
+    for sp in S.SPECIES:
+        cv, dark = Sandbox.species_canvas(sp), Sandbox.species_canvas(sp, locked=True)
+        assert (cv.w, cv.h) == (PORTRAIT, PORTRAIT) and len(cv.px) == len(dark.px) == PORTRAIT ** 2
+        assert set(dark.px.values()) == {SHADOW, SHADOW_BG}
+        assert cv.px == Sandbox.species_canvas(sp).px, "the same picture every time"
+        seen.add(frozenset(q for q, c in dark.px.items() if c == SHADOW))
+    assert len(seen) == len(S.SPECIES), "every shadow is its own"
+    assert Sandbox.species_canvas("dragon") is None

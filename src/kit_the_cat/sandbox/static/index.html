@@ -83,7 +83,9 @@ main > * { min-width: 0; }
 .voice { color: var(--muted); font-style: italic; margin: 6px 0 0; }
 .voice b { font-style: normal; font-weight: 600; }
 .species { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.species button { padding: 14px 4px; }
+.species button { padding: 6px 2px 8px; line-height: 1.25; }
+.sp-pic { width: 80px; height: 80px; max-width: 100%; margin: 0 auto 4px; display: block; image-rendering: pixelated; background: var(--bg); }
+.face { width: 48px; height: 48px; flex: none; image-rendering: pixelated; background: var(--bg); display: block; }
 .sexpick { margin-top: 10px; justify-content: center; }
 .sex { font-size: .8em; font-weight: 400; color: var(--muted); margin-left: 4px; }
 
@@ -153,7 +155,8 @@ main > * { min-width: 0; }
 
 .who { cursor: pointer; flex-direction: column; align-items: stretch; }
 .who:hover { border-color: var(--accent); }
-.who-head { display: flex; justify-content: space-between; gap: 8px; }
+.who-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.who-head > span { flex: 1; min-width: 0; } .who-head > span small { display: block; } .who-head > small { flex: none; }
 .who-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; }
 .zoo { width: 100%; image-rendering: pixelated; border-radius: 12px; margin-top: 10px; }
 .thumb { width: 72px; height: 72px; flex: none; image-rendering: pixelated; border: 2px solid var(--line); background: var(--bg); display: block; }
@@ -450,12 +453,13 @@ function renderDock() {  // phones: the main action is always one thumb away
 const statsOpen = () => store.get("ks-stats") === "1";
 const folded = () => store.get("ks-fold") !== "0" && !more;  // phones: folded unless opened, or a menu of the card is open
 
+const speciesPic = (id, locked) => `<img class="sp-pic" src="/img/species/${id}.png${locked ? "?locked=1" : ""}" alt="">`;
 let adoptGender = Math.random() < 0.5 ? "m" : "f";  // preselected by a coin flip; the player can switch
 function renderPet() {
   const el = $("#pet"), p = S.pet;
   const speciesGrid = `<div class="seg sexpick" role="group" aria-label="Стать">${[["m", "♂ Хлопчик"], ["f", "♀ Дівчинка"]]
     .map(([g, n]) => `<button data-g="${g}" class="${adoptGender === g ? "on" : ""}" aria-pressed="${adoptGender === g}">${n}</button>`).join("")}</div>`
-    + `<div class="species">${S.species.map(([id, e, n]) => `<button data-sp="${id}">${e}<br><small>${esc(n)}</small></button>`).join("")}</div>`;
+    + `<div class="species">${S.species.map(([id, , n]) => `<button data-sp="${id}">${speciesPic(id)}<small>${esc(n)}</small></button>`).join("")}</div>`;
   if (!p) el.innerHTML = `<div class="name">Заведи пета</div><p class="muted">Гени, характер і доля випадуть випадково. Стать можна обрати. Правила — за кнопкою «?» вгорі, але можна й без них.</p>${speciesGrid}`;
   else {
     const tags = [`💰 ${p.money} ₴`, `рів. ${p.level}`, p.rarity, p.role, p.job].filter(Boolean).map(esc).join(" · ");
@@ -810,7 +814,7 @@ function renderNb() {
   const can = S.pet && S.pet.state === "alive";
   el.innerHTML = `<p class="muted" style="margin:0 0 6px">Натисни на сусіда, щоб взаємодіяти.</p>
     <div class="list" style="max-height:none">${others.map(x => `<div class="row who" data-nb="${x.owner}">
-      <div class="who-head" role="button" tabindex="0" aria-expanded="${openNb === x.owner}"><span>${x.emoji} <b>${esc(x.name)}</b> <small class="muted">${esc(x.owner_name)} · ${esc(x.stage)}${x.state === "dead" ? " · 🪦" : ""}${x.where ? " · " + esc(x.where) : ""}</small></span>
+      <div class="who-head" role="button" tabindex="0" aria-expanded="${openNb === x.owner}"><img class="face" src="/img/pet/${x.owner}.gif?k=${encodeURIComponent(x.stage + x.state)}" alt="" loading="lazy"><span><b>${esc(x.name)}</b> <small class="muted">${esc(x.owner_name)} · ${esc(x.stage)}${x.state === "dead" ? " · 🪦" : ""}${x.where ? " · " + esc(x.where) : ""}</small></span>
       <small>${x.status ? st[x.status] : ""}${x.rel ? ` ${x.rel > 0 ? "+" : ""}${x.rel}` : ""}</small></div>
       ${openNb === x.owner && can && x.state === "alive" ? `<div class="who-actions"><button data-a="pat">🤗 Погладити</button><button data-a="kick">🦶 Копнути</button>
         <button data-a="date">💌 Побачення</button><button data-a="fight">🥊 Сварка</button>${x.fit === false ? "" : `<button data-a="spar">⚔️ Спаринг</button>`}</div>` : ""}</div>`).join("")}</div>

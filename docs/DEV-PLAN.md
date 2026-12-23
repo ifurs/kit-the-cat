@@ -105,7 +105,7 @@ Before you paste this, set the session's permission mode to **Auto**.
 ## 10. Status
 | ID | State | Commit | Notes |
 |---|---|---|---|
-| V1 | todo | | |
+| V1 | done | | 23.12.2026; 40×40 portraits at 2×, shadows for locked species, still 48 px faces in the list |
 | V2 | todo | | after the shared CSS clean-up |
 | V3 | todo | | |
 | V4 | todo | | after V3 |

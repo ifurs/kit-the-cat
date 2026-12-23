@@ -42,6 +42,8 @@ IDLE = {
 }
 HUMANS = {1: "Ти", 2: "Друг", 3: "Сусідка"}
 START_SPECIES = ("cat", "dog", "pig")   # the album opens the rest: one more species per fulfilled dream
+PORTRAIT = 40                              # a species on the start screen: pixels to a side
+SHADOW, SHADOW_BG = (13, 14, 28), (52, 56, 92)   # …and the colours of one that is still locked
 SPECIES_UNLOCK = (("fox", 1), ("horse", 2), ("axolotl", 3), ("bird", 4), ("frog", 5))
 ORDINAL = {1: "перша", 2: "друга", 3: "третя", 4: "четверта", 5: "п'ята"}
 # a thing on the memory of a fulfilled dream: every new pet of the player starts with it (no skill bonus: sideways)
@@ -1193,6 +1195,24 @@ class Sandbox:
             slot = E.item_slot(item)
             look = replace(look, items=[i for i in look.items if E.item_slot(i) != slot] + [item])
         return look
+
+    @staticmethod
+    def species_canvas(species: str, locked: bool = False) -> "sprites.Canvas | None":
+        """The start screen: a typical grown-up of a species, 40×40 (the empty edge of the 48×48 scene is cut off).
+        A locked one is its shadow. The same picture every time: genes are the first natural ones, not random."""
+        if species not in sprites.SPECIES:
+            return None
+        own = {gene: next(k for k, v in sprites.GENES[gene].items() if v[1] == species) for gene in ("ears", "tail", "face")}
+        h, s, v = sprites.NATURAL[species][0]
+        look = sprites.Look(genes=sprites.Genome(species=species, hue=h, sat=s, val=v, **own), stage=3, mood="ok")
+        cv = sprites.Canvas(PORTRAIT, PORTRAIT)
+        pet = sprites.pet_layer(look, 0)[0].px
+        scene = {} if locked else sprites.frame_canvases(look, 1)[0].px
+        for x in range(PORTRAIT):
+            for y in range(PORTRAIT):
+                q = (x + (sprites.N - PORTRAIT) // 2, y + (sprites.N - PORTRAIT) // 2)
+                cv.px[(x, y)] = scene[q] if scene else SHADOW if q in pet else SHADOW_BG
+        return cv
 
     async def tryon_png(self, owner: int, item: str = "", bg: str = "") -> bytes | None:
         look = await self.tryon(owner, item, bg)
