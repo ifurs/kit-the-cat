@@ -54,10 +54,10 @@
 ## Як модуль
 
 ```bash
-uv add "kit-the-cat[images] @ git+https://github.com/ifurs/kit-the-cat" --tag v0.26.0
+uv add "kit-the-cat[images] @ git+https://github.com/ifurs/kit-the-cat" --tag v0.27.0
 ```
 
-Саме `--tag`: у `[tool.uv.sources]` з'явиться `tag = "v0.26.0"`, і Dependabot (екосистема `uv`) зможе сам оновлювати
+Саме `--tag`: у `[tool.uv.sources]` з'явиться `tag = "v0.27.0"`, і Dependabot (екосистема `uv`) зможе сам оновлювати
 версію; `@v0.25.2` в адресі він не оновлює. Нові версії випускає CI ([docs/RELEASING.md](docs/RELEASING.md)).
 
 ```python
