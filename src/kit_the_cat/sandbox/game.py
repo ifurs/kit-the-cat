@@ -86,6 +86,8 @@ def _no_meeting(p: "E.Pet", other: "E.Pet", kind: str) -> str:
         if x.stage < (2 if kind == "date" else 1):
             what = "побачень" if kind == "date" else "сварок"
             return f"{x.name} ще {x.g('малий', 'мала')} для {what}"
+    if kind == "date" and not E.same_bracket(p, other):
+        return "Побачення — лише для однолітків: підлітки з підлітками, дорослі з дорослими"
     for x in (other, p):
         if x.jailed:
             return f"{x.name} зараз за ґратами"

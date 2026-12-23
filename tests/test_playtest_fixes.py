@@ -40,6 +40,22 @@ def test_romance_stays_within_an_age_bracket():
     assert not {"Зробити пропозицію 💍", "Подумати про дітей 🥚"} & labels
 
 
+def test_an_arranged_date_never_crosses_the_age_bracket():
+    """A date the owner asks for (bot /pet_date, sandbox «Побачення») fell back to the built-in `_date*` scenes when
+    no other romance fitted, and the fallback skipped `eligible()`: a teen and a grown-up got a date and a crush."""
+    teen, grown = _kid(1, 15.0, 2), _kid(2, 40.0, 3)
+    for a, b in ((teen, grown), (grown, teen)):
+        for seed in range(40):
+            assert a.pick_event([b], random.Random(seed), "date") == (None, None)
+    from kit_the_cat.sandbox.game import _no_meeting
+    assert "однолітків" in _no_meeting(teen, grown, "date")    # the sandbox says why, instead of «немає нагоди»
+    teen.apply({"status": "crush", "rel": 20}, grown)          # and no crush status across the line, from any event
+    assert teen.status.get(grown.pid) != "crush" and grown.status.get(teen.pid) != "crush"
+    assert teen.rel[grown.pid] == 20
+    teen2 = _kid(3, 16.0, 2)
+    assert any(teen.pick_event([teen2], random.Random(s), "date")[0] for s in range(40))  # two teens still date
+
+
 def test_strangers_means_never_met():
     a, b = _kid(1, 30.0, 3), _kid(2, 30.0, 3)
     bench = E.EVENTS["soc_meet_bench"]
