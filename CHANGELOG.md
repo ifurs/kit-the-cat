@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+## [0.27.1] — 2026-12-23
+
 ### Fixed
 - Browser game: a shared life of the day and a shared life card carry the address of the game (the card in the local sandbox too).
 - An effect is named once in a result: the headline names the main ones, the line under it only the others, in words
@@ -1062,7 +1064,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   procedural sprites with a chat-unique genome, 8 roles, jobs and economy, battles and tournaments, `MemoryStore`,
   sandbox (aiohttp server and Pyodide browser build on GitHub Pages).
 
-[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/ifurs/kit-the-cat/compare/v0.27.1...HEAD
+[0.27.1]: https://github.com/ifurs/kit-the-cat/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/ifurs/kit-the-cat/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/ifurs/kit-the-cat/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/ifurs/kit-the-cat/compare/v0.25.1...v0.25.2
