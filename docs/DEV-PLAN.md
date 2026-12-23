@@ -17,6 +17,10 @@ The pets are charming, the 31 hand-redrawn scenes are rich, and the dark RPG pan
 5. **Wide scenes mirror the same 48 pixels (8):** pairs of moons facing each other and doubled gravestones along the card. This is the picture people share.
 6. **Pet and scene compete (9).** Kitchen, village and wedding are as saturated as the pet; dark fur melts into night scenes; seven species share one round head, so the dog and the horse are recognised last.
 
+**Seen by a new player on 23 December** (add to the tasks that touch the same place):
+- The life card is hard to read at phone width: its letters are a few pixels high.
+- The «Щоденник» tab touches the right edge of a 375 px screen.
+
 ## 3. Look rules
 The drawing rules live in `.claude/skills/kit-sprite-artist/SKILL.md` and `src/kit_the_cat/assets/README.md`. Added here:
 1. The pet is the brightest or the most contrasting thing in its scene. A scene may be busy at its edges, calm behind the head.
