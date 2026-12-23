@@ -20,6 +20,7 @@ from .arcs_week_20261118 import ARCS_WEEK_20261118
 from .arcs_week_20261109 import ARCS_WEEK_20261109
 from .arcs_week_20261116 import ARCS_WEEK_20261116
 from .arcs_week_20261123 import ARCS_WEEK_20261123
+from .arcs_week_20261130 import ARCS_WEEK_20261130
 from .arena import ARENA
 from .cast_home import HOME
 from .cast_town import TOWN
@@ -57,7 +58,7 @@ DEFAULT_TIME = [(DAILY, "3d"), (LIFE, "1m"), (CHAINS, "3m"), (JOBS_LIFE, "1m"), 
                 (ARCS_WEEK_20261029, "1m"), (ARCS_WEEK_20261102, "1m"), (ARCS_WEEK_20261112, "1m"), (HOLIDAY_EVENTS, "2d"), (AGES, "1m"), (YOUTH, "1m"), (STORIES, "1d"), (STORIES_MORE, "1d"), (STORIES_TV, "1d"),
                 (HOME, "1m"), (TOWN, "1m"), (SERIES_CONTENT, "1m"), (QUESTS, "1m"), (ARENA, "1w"), (MILESTONES, "1w"), (SCHOOL, "1w"), (JAIL, "1w"),
                 (RISKS, "1w"), (ADOPTION, "1w"), (ARCS_WEEK_20261118, "1m"), (ARCS_WEEK_20261109, "1m"),
-                (ARCS_WEEK_20261116, "1m"), (ARCS_WEEK_20261123, "1m")]
+                (ARCS_WEEK_20261116, "1m"), (ARCS_WEEK_20261123, "1m"), (ARCS_WEEK_20261130, "1m")]
 ALL = [e for events, _ in DEFAULT_TIME for e in events]
 _guard_family(ALL)
 _guard_homes(ALL)
