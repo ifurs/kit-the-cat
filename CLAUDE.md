@@ -8,6 +8,7 @@ Kit the Cat: the pet life-sim of the Ukrainian Telegram bot «Кошеня», as
   (`LIFE`, `MONEY_TIERS`), events, effects, roles, world events, economy, casino, scheduling plan
 - `content/` — 360 life events in a tiny DSL (`status.py`: life-stat events); `content/dsl.py` is the contract (KNOWN_FX / KNOWN_REQ) the engine implements;
   `content/cast.py` + `cast_home.py` / `cast_town.py` — the recurring characters (bonds, away/back) and their events;
+  `content/species.py` + `species_more.py` / `species_frog.py` — events of one species;
   `content/quests.py` — the characters' quests (series that start for a pet who knows the character)
   `content/social.py` + `social_more.py` — two-pet events (kids, teens, strangers, friends, foes, couples, exes, holidays)
   `content/modern.py` — modern everyday life («Аврора», Threads, ШІ-чат, підписки); `content/family.py` — the age limits

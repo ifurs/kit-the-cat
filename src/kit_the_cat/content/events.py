@@ -51,6 +51,7 @@ from .series import SERIES_CONTENT
 from .social import SOCIAL
 from .social_more import SOCIAL_MORE
 from .species import SPECIES
+from .species_frog import FROG
 from .species_more import SPECIES_MORE
 from .status import STATUS
 from .twists import TWISTS
@@ -62,7 +63,7 @@ DEFAULT_TIME = [(DAILY, "3d"), (LIFE, "1m"), (CHAINS, "3m"), (JOBS_LIFE, "1m"), 
                 (HOME, "1m"), (TOWN, "1m"), (SERIES_CONTENT, "1m"), (QUESTS, "1m"), (ARENA, "1w"), (MILESTONES, "1w"), (SCHOOL, "1w"), (JAIL, "1w"),
                 (RISKS, "1w"), (ADOPTION, "1w"), (ARCS_WEEK_20261118, "1m"), (ARCS_WEEK_20261109, "1m"),
                 (ARCS_WEEK_20261116, "1m"), (ARCS_WEEK_20261123, "1m"), (ARCS_WEEK_20261130, "1m"),
-                (ARCS_WEEK_20261207, "1m"), (ARCS_WEEK_20261214, "1m"), (ARCS_WEEK_20261221, "1m")]
+                (ARCS_WEEK_20261207, "1m"), (ARCS_WEEK_20261214, "1m"), (ARCS_WEEK_20261221, "1m"), (FROG, "1w")]
 ALL = [e for events, _ in DEFAULT_TIME for e in events]
 _guard_family(ALL)
 _guard_homes(ALL)

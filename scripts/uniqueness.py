@@ -54,7 +54,7 @@ def timing() -> tuple[float, float, float]:
 def combos() -> tuple[list[tuple[str, int, str]], int, int, int]:
     rows = []
     genes = math.prod(len(S.GENES[g]) for g in S.VISIBLE)
-    rows.append(("species", len(S.SPECIES), "pig cat dog fox horse axolotl"))
+    rows.append(("species", len(S.SPECIES), " ".join(S.SPECIES)))
     for g in S.VISIBLE:
         rows.append((f"gene `{g}`", len(S.GENES[g]), ", ".join(S.GENES[g])))
     colour = 36 * 5 * 5  # base colour buckets: 10° hue × 5 sat × 5 value

@@ -44,6 +44,9 @@
 "ears/dog_round.png": "b80830a50dc6102d",
 "ears/fennec.png": "f08f560ab131422c",
 "ears/fox_ears.png": "73f9c0c156e9bc85",
+"ears/frog_eyes.png": "c1a6983e1ff1013e",
+"ears/frog_goggle.png": "c3922b0b9a11dcd3",
+"ears/frog_horned.png": "b9bb27780c6c437e",
 "ears/gills.png": "5949d73c07431164",
 "ears/gills_big.png": "64a84d1204506816",
 "ears/horse_ears.png": "da43b02015533e14",
@@ -66,6 +69,9 @@
 "face/dog.png": "13a76de75f536d94",
 "face/dog_muzzle.png": "e53f0ca4b7650aac",
 "face/fox_snout.png": "742224eaa908ae28",
+"face/frog_cheeks.png": "7c3cdb7ca7c7e313",
+"face/frog_sac.png": "0b9c8da2e914bdb9",
+"face/frog_smile.png": "21aaa1439181ffe4",
 "face/heart_nose.png": "10fe3ea4cb83453a",
 "face/horse_muzzle.png": "c91ff3994d7d6c8a",
 "face/pig.png": "b4c066862645a2d5",
@@ -291,7 +297,9 @@
 "tail/dog_curl.png": "20ecd8b0014a0da4",
 "tail/dog_wag.png": "f98c7c6968821da7",
 "tail/fox.png": "53b17686e537f52c",
+"tail/frog_stub.png": "f6a98890f41eefd6",
 "tail/horse_tail.png": "33bd034bb4d97cc1",
 "tail/pig_curl.png": "1dc8ee6df26d827a",
-"tail/pig_straight.png": "2ea0628fd5bf21c8"
+"tail/pig_straight.png": "2ea0628fd5bf21c8",
+"tail/tadpole.png": "6d5ed29ea5200cef"
 }

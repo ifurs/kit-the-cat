@@ -29,7 +29,10 @@ SPECIES_PASSIVE = {
     "horse": ("🐴 Копито", "перший удар +40%"),
     "axolotl": ("🦎 Регенерація", "лікує 3% здоров'я щоходу"),
     "bird": ("🐦 Політ", "+12% ухилятися, атакує першою"),
+    "frog": ("🐸 Липкий язик", "+8% ухилятися, влучний удар приклеює: −20% атаки суперника"),
 }
+_STICKY = 0.7        # chance that a frog's hit glues the foe up
+_FROG_DODGE = 0.08
 # items that matter in a fight: (attack, defense)
 ITEM_POWER = {"sabre": (6, 0), "helmet": (0, 5), "bronik": (0, 7), "cape": (1, 2), "horns": (3, 0),
               "crown": (2, 2), "medal": (1, 1), "eyepatch": (2, 0), "scar": (2, 0), "mustache": (1, 1),
@@ -69,6 +72,7 @@ HITS = {
     "horse": ["б'є копитом", "кусає за гриву", "лягає зверху"],
     "axolotl": ["шльопає плавником", "плює водою", "кусає беззубим ротом"],
     "bird": ["клює в тім'я", "б'є крилом", "пікірує з висоти"],
+    "frog": ["ляскає язиком", "стрибає на голову", "б'є обома задніми"],
 }
 WIN_LINES = ["{w} {переміг|перемогла}! {l} лежить і рахує зірочки.", "Нокаут! {w} — справжн{ій боєць|я бійчиня}.",
              "{l} здається й просить шаурму. {w} перемагає.", "Суддя зупиняє бій: {w} забирає перемогу.",
@@ -130,7 +134,7 @@ class Fighter:
                 dfn=(3 + sk("int") * 0.1 + dfn_i) * cond,
                 spd=5 + sk("luck") * 0.05 + sk("int") * 0.05 + (3 if p.species in ("cat", "fox") else 5 if p.species == "bird" else 0),
                 crit=0.05 + sk("luck") * 0.003 + (0.06 if p.species == "fox" else 0),
-                dodge=0.04 + sk("luck") * 0.002 + (0.08 if p.species == "cat" else 0.12 if p.species == "bird" else 0) + (0.25 if p.role == "quantum" else 0),
+                dodge=0.04 + sk("luck") * 0.002 + (0.08 if p.species == "cat" else 0.12 if p.species == "bird" else _FROG_DODGE if p.species == "frog" else 0) + (0.25 if p.role == "quantum" else 0),
                 strategy=strategy if strategy in STRATEGIES or strategy == DUEL else "careful", wit=float(sk("int")),
                 specials=[(t, *SPECIALS[t]) for t in p.top_traits(2)],
                 ultimate=ULTIMATES.get(p.role, ""), elo=float(p.flags.get("elo", 1000)))
@@ -390,6 +394,14 @@ def _highlights(log: list, max_hp: list, limit: int = HIGHLIGHTS) -> list:
     return [log[i] for i in sorted(keep)]
 
 
+def _stick(me: Fighter, foe: Fighter, rng: random.Random) -> str:
+    """The frog's passive: a hit that lands may glue the foe up. Rolls only for frogs, so other fights keep their dice."""
+    if me.species != "frog" or foe.weak or rng.random() >= _STICKY:
+        return ""
+    foe.weak = 2
+    return f" 👅 {foe.g('Прилип', 'Прилипла')}: −20% атаки"
+
+
 def _act(me: Fighter, foe: Fighter, i: int, rng: random.Random, say) -> None:
     # ultimate: once per battle, when it matters
     named = lambda side, text: say(side, f"{me.name} → {text}", "special")  # specials always say who did it
@@ -412,7 +424,7 @@ def _act(me: Fighter, foe: Fighter, i: int, rng: random.Random, say) -> None:
     foe.hp -= d
     if me.species == "fox":
         me.hp = min(me.max_hp, me.hp + d * 0.1)
-    say(i, f"{'💥 КРИТ! ' if tag == 'crit' else ''}{me.name} {verb} → {foe.name} −{d:.0f}", tag)
+    say(i, f"{'💥 КРИТ! ' if tag == 'crit' else ''}{me.name} {verb} → {foe.name} −{d:.0f}{_stick(me, foe, rng)}", tag)
 
 
 def _special(me: Fighter, foe: Fighter, i: int, trait: str, name: str, rng: random.Random, say) -> None:
@@ -680,7 +692,7 @@ def _land(me: Fighter, foe: Fighter, i: int, rng: random.Random, say, mult: floa
     foe.hp -= dmg
     if me.species == "fox":
         me.hp = min(me.max_hp, me.hp + dmg * 0.1)
-    say(i, f"{'💥 КРИТ! ' if tag == 'crit' else ''}{me.name} {how} → {foe.name} −{dmg:.0f}", tag)
+    say(i, f"{'💥 КРИТ! ' if tag == 'crit' else ''}{me.name} {how} → {foe.name} −{dmg:.0f}{_stick(me, foe, rng)}", tag)
     if foe.hp <= 0 and foe.role == "zombie" and not foe.revived:
         foe.revived = True
         foe.hp = foe.max_hp * 0.3

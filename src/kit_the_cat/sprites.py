@@ -52,7 +52,7 @@ from .sprites_gen import GEN, GEN_SLOTS, gen_count, gen_item, gen_kind, random_i
 # foreign/rare value. Breeding mixes parents gene-by-gene. Colours are continuous (HSV + jitter),
 # so even "the same" combination of discrete genes rarely produces the same pet twice.
 
-SPECIES = ["pig", "cat", "dog", "fox", "horse", "axolotl", "bird"]
+SPECIES = ["pig", "cat", "dog", "fox", "horse", "axolotl", "bird", "frog"]
 GHOST = ("привид", (220, 232, 255), (176, 192, 230), (245, 250, 255), (190, 205, 240))
 
 # natural base colours (h, s, v) per species
@@ -72,6 +72,9 @@ NATURAL = {
     # sparrow, blue tit, canary, robin, parrot, pigeon, crow, bullfinch
     "bird": [(0.08, 0.45, 0.62), (0.58, 0.55, 0.88), (0.14, 0.8, 1.0), (0.04, 0.7, 0.88), (0.3, 0.7, 0.75),
              (0.65, 0.08, 0.62), (0.7, 0.15, 0.2), (0.98, 0.55, 0.9)],
+    # tree frog, pond frog, marsh frog, toad, fire-bellied dark green, poison dart blue, lemon, tomato frog
+    "frog": [(0.27, 0.68, 0.82), (0.33, 0.58, 0.68), (0.2, 0.6, 0.62), (0.1, 0.42, 0.58), (0.38, 0.5, 0.42),
+             (0.57, 0.68, 0.92), (0.16, 0.68, 0.98), (0.03, 0.68, 0.92)],
 }
 # gene -> {value: (ukr name, natural species or None for mutation-only)}
 GENES = {
@@ -84,6 +87,9 @@ GENES = {
         "unicorn_mane": ("грива з чубом", "horse"), "gills": ("зябра", "axolotl"), "gills_big": ("пишні зябра", "axolotl"),
         "crest": ("чубчик з пір'я", "bird"), "crest_big": ("папужий чуб", "bird"),
         "bunny": ("заячі", None), "devil": ("кажанячі", None),
+        # new values go last: dna_code() counts positions
+        "frog_eyes": ("без вух, очі на маківці", "frog"), "frog_goggle": ("без вух, вирячені очі", "frog"),
+        "frog_horned": ("без вух, рогаті брови", "frog"),
     },
     "tail": {
         "cat_long": ("довгий", "cat"), "cat_fluffy": ("пухнастий", "cat"), "bobtail": ("куций", "cat"),
@@ -91,6 +97,8 @@ GENES = {
         "pig_straight": ("пряма мотузочка", "pig"), "fox": ("лисячий", "fox"), "horse_tail": ("кінський", "horse"),
         "axo_fin": ("плавник", "axolotl"), "bird_fan": ("віяло пір'я", "bird"), "bird_fork": ("ластівчин", "bird"),
         "devil_tail": ("чортячий", None),
+        "frog_none": ("відпав у дитинстві", "frog"), "frog_stub": ("куций пуп'янок", "frog"),
+        "tadpole": ("хвіст пуголовка", None),
     },
     "face": {
         "cat": ("котячий носик", "cat"), "dog": ("собачий ніс", "dog"), "dog_muzzle": ("світла морда", "dog"),
@@ -98,6 +106,8 @@ GENES = {
         "horse_muzzle": ("кінська морда", "horse"), "axo_smile": ("усмішка аксолотля", "axolotl"),
         "beak": ("дзьобик", "bird"), "beak_hook": ("гачкуватий дзьоб", "bird"),
         "heart_nose": ("ніс-сердечко", None),
+        "frog_smile": ("рот від вуха до вуха", "frog"), "frog_sac": ("співочий мішок", "frog"),
+        "frog_cheeks": ("пухкі щоки", "frog"),
     },
     "head": {"round": ("кругла", 0), "wide": ("широка", 0), "tall": ("видовжена", 0), "small": ("маленька", 0),
              "big": ("велика", 0)},
@@ -276,9 +286,12 @@ def describe(g: Genome) -> list[str]:
     return [f"{GENE_NAMES[gene]}: {GENES[gene][getattr(g, gene)][0]}" for gene in VISIBLE]
 
 
+_DNA_LETTER = {"frog": "R"}   # F is the fox; Rana
+
+
 def dna_code(g: Genome) -> str:
     """Short human-readable code, e.g. CAT-7F3A-…"""
-    parts = [g.species[:1].upper()] + [f"{list(GENES[x]).index(getattr(g, x)):X}" for x in VISIBLE]
+    parts = [_DNA_LETTER.get(g.species, g.species[:1].upper())] + [f"{list(GENES[x]).index(getattr(g, x)):X}" for x in VISIBLE]
     return "".join(parts) + f"-{int(g.hue * 255):02X}{int(g.val * 255):02X}{g.seed % 4096:03X}"
 
 
@@ -353,6 +366,9 @@ def palette(g: Genome, role: str = "") -> tuple:
         accent = hsv(0.97, 0.65, 0.95) if v > 0.5 else hsv(0.9, 0.45, 0.55)
     elif g.species == "bird":
         accent = hsv(0.1, 0.8, 0.98) if v > 0.3 else hsv(0.12, 0.6, 0.7)  # beak and feet
+    elif g.species == "frog":
+        accent = hsv(0.09, 0.72, 0.98) if v > 0.3 else hsv(0.1, 0.55, 0.7)  # toes and cheeks
+        light = mix(light, (255, 250, 214), 0.55)  # a pale belly and throat
     elif v < 0.35:
         accent = (255, 150, 170)
     else:
@@ -376,6 +392,8 @@ GEOM = {
     3: dict(head=(24, 21, 14, 11), body=(24, 35, 9, 6), ex=6),
     4: dict(head=(24, 22, 14, 11), body=(24, 36, 9, 5), ex=6),  # elder: a bit hunched
 }
+_REF_EX = 6
+_EYEBALL = (255, 248, 205)
 FACE_DY = 3  # the face (eyes, nose, mouth, glasses) sits low on the big head
 HEAD_SHAPE = {"round": (0, 0), "wide": (2, -1), "tall": (-1, 1), "small": (-1, -1), "big": (1, 1)}
 BODY_SHAPE = {"round": (0, 0), "chubby": (3, 1), "slim": (-3, 0), "tall": (-1, 2)}
@@ -425,6 +443,44 @@ def ref_body(f: int) -> Body:
     return Body(head, body, ex, ellipse(*head), ellipse(*body), palette(REF.genes), REF.stage)
 
 
+_HIGH_EYES = {"frog_eyes", "frog_goggle", "frog_horned"}   # instead of ears: the eyes sit on top of the head
+_FROG_FACES = {"frog_smile", "frog_sac", "frog_cheeks"}
+
+
+def _skin_head(head: tuple) -> tuple:
+    """The flat wide head under eyes that sit on top. The eye bumps end where a round head would, so hats, horns and
+    halos (hung on the round head) rest on them."""
+    hx, hy, hrx, hry = head
+    return hx, hy + 2, hrx + 1, hry - 2
+
+
+def _high_eye(head: tuple, ex: int, s: int) -> tuple[int, int]:
+    """Centre pixel of an eye on top of the head."""
+    hx, hy, hrx, hry = head
+    return hx + s * (ex + 2) - (1 if s < 0 else 0), hy - hry + 4
+
+
+def _bump(style: str, head: tuple, s: int) -> frozenset:
+    x, y = _high_eye(head, _REF_EX, s)
+    r = 5.2 if style == "frog_goggle" else 4.6
+    return ellipse(x + 0.5, y + 0.5 + (r - 4.6) / 2, r, r)
+
+
+def _bumps(g: Genome, head: tuple) -> set:
+    hx, hy, _, hry = head
+    if g.eyes == "cyclops":
+        return set(ellipse(hx, hy - hry + 4.5, 5.2, 5))
+    return set(_bump(g.ears, head, -1) | _bump(g.ears, head, 1))
+
+
+def _eyes_low(b: Body) -> Body:
+    """What glasses hang on: the face, or the top of the head of a pet whose eyes are up there."""
+    if not b.high:
+        return _low(b)
+    hx, hy, hrx, hry = b.head
+    return replace(b, head=(hx, _high_eye(b.head, b.ex, 1)[1] + 1, hrx, hry), ex=b.ex + 2)
+
+
 def _low(b: Body) -> Body:
     """The same body with the head centre moved down to the face: what eyes, mouth and face items hang on."""
     hx, hy, hrx, hry = b.head
@@ -447,7 +503,7 @@ def _redrawn(cv: Canvas, kind: str, style: str, f: int, at: tuple, ref: tuple, k
 # --- creature ------------------------------------------------------------------------------
 
 BACK_EARS = {"cat_pointy", "cat_big", "cat_lynx", "pig_floppy", "pig_up", "dog_pointy", "dog_round", "bunny", "devil",
-             "fox_ears", "fennec", "horse_ears", "unicorn_mane", "gills", "gills_big", "crest", "crest_big"}
+             "fox_ears", "fennec", "horse_ears", "unicorn_mane", "gills", "gills_big", "crest", "crest_big"} | _HIGH_EYES
 
 
 def _ears(cv: Canvas, style: str, hx, hy, hrx, hry, base, shade, accent, f):
@@ -504,6 +560,11 @@ def _ears(cv: Canvas, style: str, hx, hy, hrx, hry, base, shade, accent, f):
                 tip = (hx + dx * k + sway, top - h * k)
                 col = accent if big and i == 1 else (shade if i % 2 else base)
                 cv.part(poly([(hx + dx * k - 1.2, top + 2), tip, (hx + dx * k + 1.2, top + 2)]), col, shade)
+        elif style in _HIGH_EYES:  # a bump for each eye; creature() joins them with the head
+            if style == "frog_horned":
+                x, y = _high_eye((hx, hy, hrx, hry), _REF_EX, s)
+                cv.part(poly([(x + 0.5 - s * 1.5, y - 2.5), (x + 0.5 + s * 4.5, y - 7), (x + 0.5 + s * 4.5, y + 1)]), shade)
+            cv.part(_bump(style, (hx, hy, hrx, hry), s), base, shade)
         elif style == "devil":
             cv.part(poly([(hx + s * 5 * kx, top + 3), (hx + s * 14 * kx, top - 3), (hx + s * 11 * kx, top + 2), (hx + s * 12 * kx, top + 5),
                           (hx + s * 8 * kx, top + 6)]), shade, mix(shade, OUTLINE, 0.3))
@@ -568,6 +629,12 @@ def _tail(cv: Canvas, style: str, bx, by, brx, bry, base, shade, light, f):
     elif style == "bird_fork":
         for dy in (-1.5, 1.5):
             cv.part(poly([(x0 - 1, by + 1), (x0 + 8, by + 1 + dy * 2.5 + wag * 0.5), (x0 + 6, by + 1 + dy)]), shade)
+    elif style == "frog_stub":
+        cv.part(ellipse(x0 + 0.5, by + 1.5, 1.6, 1.4), base, shade)
+    elif style == "tadpole":  # a long fin, thin at the end
+        pts = [(x0 + i * 1.3, by + 1.5 - i * 0.5 + (wag * i / 4)) for i in range(8)]
+        cv.part(set().union(*(ellipse(x, y, 1.4, max(0.8, 3 - abs(i - 2) * 0.45)) for i, (x, y) in enumerate(pts))), light, shade)
+        cv.paint(set().union(*(line(*pts[i], *pts[i + 1]) for i in range(6))), base)
     elif style == "devil_tail":
         cv.paint(line(x0, by + 1, x0 + 5, by - 4 + wag) | line(x0 + 5, by - 4 + wag, x0 + 7, by - 8), OUTLINE)
         cv.part(poly([(x0 + 5, by - 8), (x0 + 9, by - 10), (x0 + 8, by - 6)]), RED)
@@ -595,6 +662,14 @@ def _snout(cv: Canvas, style: str, hx, hy, hrx, hry, light, accent, shade, f: in
         cv.paint({(hx - 3, int(my)), (hx + 2, int(my))}, OUTLINE)
     elif style == "axo_smile":
         pass
+    elif style in _FROG_FACES:
+        if style == "frog_sac":  # sings: the throat fills with air
+            puff = (0, 1, 2, 1)[f % 4]
+            cv.part(ellipse(hx, hy + 8 + puff * 0.3, 5 + puff, 2.2 + puff * 0.5), mix(light, WHITE, 0.45), mix(light, shade, 0.5))
+        elif style == "frog_cheeks":
+            for s in (-1, 1):
+                cv.paint(ellipse(hx + s * (hrx - 2.5), hy + 2.5, 2.3, 1.7), mix(accent, light, 0.25))
+        cv.paint({(hx - 2, hy - 2), (hx + 1, hy - 2)}, mix(shade, OUTLINE, 0.6))
     elif style == "beak":
         cv.part(poly([(hx - 2.2, hy + 1.5), (hx + 2.2, hy + 1.5), (hx, hy + 4.5)]), accent, mix(accent, OUTLINE, 0.4))
     elif style == "beak_hook":
@@ -668,6 +743,23 @@ def _pattern(cv: Canvas, g: Genome, head_px: Px, body_px: Px, hx, hy, hrx, hry, 
         cv.paint({q for q in body_px if abs(q[0] + 0.5 - bx) > brx * 0.55}, dark)
     elif p == "tuxedo":
         cv.paint(ellipse(hx, hy + 4 + FACE_DY, 5, 3.5) & head_px, WHITE)
+
+
+def _high_pattern(cv: Canvas, g: Genome, head_px: Px, body_px: Px, b: Body, shade, second) -> None:
+    """Patterns around the eyes for a head with the eyes on top."""
+    dark = mix(second, OUTLINE, 0.25)
+    bumps = _bumps(g, b.head)
+    skin = {(x, y) for x, y in bumps | set(head_px) if all(q in bumps or q in head_px for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))}
+    ey = _high_eye(b.head, b.ex, 1)[1]
+    if g.pattern == "mask":
+        cv.paint({q for q in skin if ey - 2 <= q[1] <= ey + 4}, dark)
+    elif g.pattern == "patch":
+        s = random.Random(g.seed).choice((-1, 1))
+        cv.paint(_bump(g.ears, b.head, s) & skin, dark)
+    elif g.pattern == "gradient":
+        by, bry = b.body[1], b.body[3]
+        cv.paint({q for q in skin if q[1] < ey + 3} | {q for q in body_px if q[1] < by - bry + 3}, shade)
+    # "points": the paws and the eye bumps are already painted in the darker colour
 
 
 def _rainbow_galaxy(cv: Canvas, g: Genome, px: Px, f: int) -> None:
@@ -748,6 +840,25 @@ def _eye(cv: Canvas, style: str, x: int, ey: int, iris: tuple, mood: str, f: int
         cv.paint({(x + 1, ey + 2), (x + 1, ey + 3 + f % 2)}, (90, 170, 255))
 
 
+def _wide_mouth(cv: Canvas, hx: int, y: int, w: int, mood: str, f: int, tongue: bool) -> None:
+    """A frog's mouth: one line across the head, `w` px to each side, whose ends tell the mood."""
+    x0, x1 = hx - w, hx + w - 1
+    if mood in ("sad", "sick", "dead", "angry"):
+        px = line(x0 + 2, y, x1 - 2, y) | {(x0, y + 2), (x0 + 1, y + 1), (x1 - 1, y + 1), (x1, y + 2)}
+        if mood == "sick":
+            px = {(x, y + (x // 2) % 2) for x in range(x0 + 1, x1)}
+    elif mood == "sleep":
+        px = line(x0 + 2, y + 1, x1 - 2, y + 1) | {(x0 + 1, y), (x1 - 1, y)}
+    else:
+        px = line(x0 + 3, y + 2, x1 - 3, y + 2) | {(x0 + 2, y + 1), (x0 + 1, y), (x0, y - 1), (x1 - 2, y + 1), (x1 - 1, y), (x1, y - 1)}
+    if mood == "happy":  # open: red inside
+        cv.paint(rect(hx - 4, y + 3, hx + 3, y + 3) | rect(hx - 2, y + 4, hx + 1, y + 4), OUTLINE)
+        cv.paint(rect(hx - 3, y + 3, hx + 2, y + 3), (225, 80, 100))
+    cv.paint(px, OUTLINE)
+    if tongue and mood != "dead":  # long and sticky
+        cv.paint({(hx + 2, y + 3 + i) for i in range(3 + f % 2)} | {(hx + 3, y + 3 + i) for i in range(3 + f % 2)}, (255, 120, 140))
+
+
 ALIEN_EYE = ["aaaa...", "aaaaaa.", "abaaaaa", ".aaaaaa", "...aaa."]
 
 
@@ -758,16 +869,22 @@ def _eyes_mouth(cv: Canvas, lk: Look, b: Body, f: int, roles: set[str]) -> None:
     mood = "dead" if lk.ghost else lk.mood
     blink = f == 3 and mood in ("ok", "happy")
     ey, ex = hy - 1, b.ex
+    if b.high:
+        ex, ey = ex + 2, _high_eye((hx, hy - FACE_DY, hrx, hry), ex, 1)[1]
     face = g.face
     pigface = face in ("pig", "pig_big")
     open_eyes = mood not in ("dead", "sleep", "sick", "happy") and not blink
     positions = [(hx, 0)] if g.eyes == "cyclops" else [(hx + s * ex - (1 if s < 0 else 0), s) for s in (-1, 1)]
     eye = Canvas(cv.w, cv.h, cv.ox)
+    if b.high and open_eyes and "alien" not in roles and g.eyes != "cyclops":
+        for x, _ in positions:
+            cv.paint(ellipse(x + 0.5, ey + 0.5, 3.1, 3.1), _EYEBALL)
     if "alien" in roles and open_eyes:
         for s in (-1, 1):
             rows = [r[::-1] for r in ALIEN_EYE] if s > 0 else ALIEN_EYE
-            eye.grid(hx - 8 if s < 0 else hx + 1, ey - 3, rows, {"a": BLACK, "b": (140, 240, 210)})
-            eye.paint({(hx - 7, ey - 2) if s < 0 else (hx + 6, ey - 2)}, WHITE)
+            up = s * 4 if b.high else 0
+            eye.grid((hx - 8 if s < 0 else hx + 1) + up, ey - 3, rows, {"a": BLACK, "b": (140, 240, 210)})
+            eye.paint({(hx - 7 + up, ey - 2) if s < 0 else (hx + 6 + up, ey - 2)}, WHITE)
     else:
         for x, s in positions:
             if mood == "dead":
@@ -781,13 +898,24 @@ def _eyes_mouth(cv: Canvas, lk: Look, b: Body, f: int, roles: set[str]) -> None:
                 eye.paint(ellipse(hx, ey, 1.6, 1.6), il)
                 eye.paint({(hx, ey)}, BLACK)
             else:
-                _eye(eye, g.eyes, x, ey, il if s < 0 else ir, mood, f, s)
+                if b.high and g.eyes == "big":  # the whole eyeball is pupil
+                    eye.paint(ellipse(x + 0.5, ey + 0.5, 2.4, 2.4), BLACK)
+                    eye.paint({(x - 1, ey - 1), (x, ey - 1), (x - 1, ey), (x + 1, ey + 1)}, WHITE)
+                    if mood == "sad" and s > 0:
+                        eye.paint({(x + 1, ey + 3), (x + 1, ey + 4 + f % 2)}, (90, 170, 255))
+                else:
+                    _eye(eye, g.eyes, x, ey, il if s < 0 else ir, "ok" if b.high and mood == "angry" else mood, f, s)
+                if b.high and mood == "angry":  # a heavy lid, low towards the nose
+                    eye.paint({(x + s * d, y) for d in range(-3, 4) for y in range(ey - 4, ey + 1)
+                               if y < ey - (d + 5) // 3 + 1 and (x + s * d, y) in ellipse(x + 0.5, ey + 0.5, 3.4, 3.4)}, base)
+                    eye.paint({(x + s * d, ey - (d + 5) // 3 + 1) for d in range(-3, 4)}, OUTLINE)
         if g.eyes == "three" and mood not in ("dead",):
-            eye.paint({(hx, ey - 4), (hx - 1, ey - 4)}, il if mood not in ("sleep", "sick") else OUTLINE)
+            ty = ey + 4 if b.high else ey - 4
+            eye.paint({(hx, ty), (hx - 1, ty)}, il if mood not in ("sleep", "sick") else OUTLINE)
         role_eye = next((ROLE_EYE[r] for r in ("vampire", "demon", "werewolf", "zombie") if r in roles), None)
         if role_eye and open_eyes and g.eyes in ("dot", "big", "button", "sleepy", "three"):
             eye.px = {p: (role_eye if c == BLACK else c) for p, c in eye.px.items()}
-    if open_eyes and lum(base) < 80 and "alien" not in roles:  # dark fur: light rim so eyes stay readable
+    if open_eyes and lum(base) < 80 and "alien" not in roles and not b.high:  # dark fur: light rim so eyes stay readable
         rim = dilate({(x - eye.ox, y) for x, y in eye.px}) - {(x - eye.ox, y) for x, y in eye.px}
         cv.paint({q for q in rim if q[1] >= ey - 3}, mix(base, WHITE, 0.45))
     cv.px.update(eye.px)
@@ -802,13 +930,18 @@ def _eyes_mouth(cv: Canvas, lk: Look, b: Body, f: int, roles: set[str]) -> None:
     blush = not roles & {"vampire", "zombie", "cyborg", "alien", "demon"}
     if mood in ("happy", "ok") and face not in ("dog", "dog_muzzle") and blush:
         for x, s in positions:
-            if s:
+            if s and b.high:
+                if face != "frog_cheeks":
+                    cv.paint({(hx + s * (hrx - 2), hy + 1), (hx + s * (hrx - 1), hy + 1)}, BLUSH)
+            elif s:
                 cv.paint({(x + s, ey + 2 + (2 if pigface else 1)), (x + 2 * s, ey + 2 + (2 if pigface else 1))}, BLUSH)
     if mood == "sick":
         cv.paint({(hx - ex - 2, hy + 1), (hx + ex + 1, hy + 1)}, (150, 210, 110))
 
     my = hy + 6 if pigface else hy + 6 if face == "horse_muzzle" else hy + 4
-    if face == "axo_smile" and mood in ("happy", "ok"):
+    if face in _FROG_FACES:
+        _wide_mouth(cv, hx, hy + 1 if b.high else hy + 4, hrx - 6 if b.high else 5, mood, f, g.extra == "tongue")
+    elif face == "axo_smile" and mood in ("happy", "ok"):
         cv.paint({(hx - 4, my - 1), (hx - 3, my), (hx - 2, my), (hx - 1, my), (hx, my), (hx + 1, my), (hx + 2, my - 1)}, OUTLINE)
     elif mood == "happy":
         cv.paint({(hx - 2, my), (hx + 1, my)} | rect(hx - 1, my + 1, hx, my + 1), OUTLINE)
@@ -834,7 +967,8 @@ def _eyes_mouth(cv: Canvas, lk: Look, b: Body, f: int, roles: set[str]) -> None:
     if "zombie" in roles:
         cv.paint({(hx - 2, my - 1), (hx, my - 1), (hx + 2, my - 1)} - set(), mix(shade, OUTLINE, 0.5))
     if mood == "sleep":
-        cv.grid(hx + 10, hy - 12 - f % 2, ["aaa", ".a.", "aaa"], {"a": WHITE}, outline=True)
+        zx, zy = (hx + 14, hy - 17) if b.high else (hx + 10, hy - 12)  # beside the eye bump, not on it
+        cv.grid(zx, zy - f % 2, ["aaa", ".a.", "aaa"], {"a": WHITE}, outline=True)
 
 
 def _extra(cv: Canvas, g: Genome, b: Body, second, f):
@@ -842,7 +976,7 @@ def _extra(cv: Canvas, g: Genome, b: Body, second, f):
     base, shade, light = b.pal[:3]
     if _redrawn(cv, "extra", g.extra, f, b.head, _geom(REF, f)[0], _keys(base=base, shade=shade, light=light, second=second)):
         return
-    top, fy = hy - hry, hy + FACE_DY  # fy: the face line
+    top, fy = hy - hry, hy + FACE_DY - 3 * b.high  # fy: the face line
     e = g.extra
     if e == "freckles":
         for s in (-1, 1):
@@ -877,8 +1011,8 @@ def _extra(cv: Canvas, g: Genome, b: Body, second, f):
         cv.part(poly([(hx - 2.5, hy + hry - 2), (hx + 2.5, hy + hry - 2), (hx + 0.5, hy + hry + 4)]), mix(second, shade, 0.5))
     elif e == "brows":
         for s in (-1, 1):
-            x = hx + s * b.ex - (1 if s < 0 else 0)
-            cv.paint(rect(x - 1, fy - 5, x + 2, fy - 4) - {(x - 1 if s < 0 else x + 2, fy - 5)}, mix(second, OUTLINE, 0.5))
+            x, y = hx + s * (b.ex + 2 * b.high) - (1 if s < 0 else 0), hy - hry + 1 if b.high else fy
+            cv.paint(rect(x - 1, y - 5, x + 2, y - 4) - {(x - 1 if s < 0 else x + 2, y - 5)}, mix(second, OUTLINE, 0.5))
     elif e == "horns":
         for s in (-1, 1):
             cv.part(poly([(hx + s * 3, top + 2), (hx + s * 5.5, top - 4), (hx + s * 6.5, top + 2)]), (238, 228, 200),
@@ -1013,7 +1147,9 @@ def creature(cv: Canvas, lk: Look, f: int, roles: set[str] | None = None) -> Bod
         _, base, shade, light, accent = GHOST
         pal = (base, shade, light, accent, second, il, ir)
     (hx, hy, hrx, hry), (bx, by, brx, bry), ex = _geom(lk, f)
-    b = Body((hx, hy, hrx, hry), (bx, by, brx, bry), ex, set(), set(), pal, lk.stage)
+    high = g.ears in _HIGH_EYES
+    b = Body((hx, hy, hrx, hry), (bx, by, brx, bry), ex, set(), set(), pal, lk.stage, high)
+    sb = replace(b, head=_skin_head(b.head)) if high else b   # what grows on the skin of the forehead
     horse = g.ears in ("horse_ears", "unicorn_mane") and not lk.ghost
     pointc = mix(shade, OUTLINE, 0.4) if g.pattern == "points" and not lk.ghost else None
 
@@ -1022,7 +1158,8 @@ def creature(cv: Canvas, lk: Look, f: int, roles: set[str] | None = None) -> Bod
     # the tail goes to the left: the right side of the small body is where the pet holds things
     side = Canvas(cv.w, cv.h, cv.ox)
     side.flat = cv.flat
-    _tail(side, "devil_tail" if "demon" in roles else g.tail, bx, by, brx, bry, pointc or base, shade, light, f)
+    tail = "tadpole" if g.species == "frog" and lk.stage == 1 and g.tail in ("frog_none", "frog_stub") else g.tail  # drops off later
+    _tail(side, "devil_tail" if "demon" in roles else tail, bx, by, brx, bry, pointc or base, shade, light, f)
     cv.px.update({(2 * (bx + cv.ox) - 1 - x, y): c for (x, y), c in side.px.items() if 0 <= 2 * (bx + cv.ox) - 1 - x < cv.w})
     if horse:  # mane flows down the back of the neck
         mane = mix(accent, OUTLINE, 0.2)
@@ -1030,7 +1167,9 @@ def creature(cv: Canvas, lk: Look, f: int, roles: set[str] | None = None) -> Bod
                    (hx + hrx - 3, hy + hry + 1)])
         cv.part(px, mane)
         cv.paint({q for q in px if (q[0] * 2 + q[1]) % 5 == 0}, mix(mane, OUTLINE, 0.35))
-    if g.ears in BACK_EARS:
+    if high and g.eyes == "cyclops" and not lk.ghost:
+        cv.part(ellipse(hx, hy - hry + 4.5, 5.2, 5), pointc or base, shade)
+    elif g.ears in BACK_EARS:
         _ears(cv, g.ears, hx, hy, hrx, hry, pointc or base, shade, accent, f)
 
     body_px = ellipse(bx, by, brx, bry)
@@ -1043,6 +1182,11 @@ def creature(cv: Canvas, lk: Look, f: int, roles: set[str] | None = None) -> Bod
                 fx_, fy_ = int(bx + s * (brx * 0.4)), int(by + bry)
                 cv.paint(line(fx_, fy_ - 2, fx_, fy_ + 1) | line(fx_ - 2, fy_ + 2, fx_ + 2, fy_ + 2) | {(fx_, fy_ + 2)},
                          mix(accent, OUTLINE, 0.35))
+            elif g.species == "frog":  # a folded thigh and a webbed foot with three toes
+                cv.part(ellipse(bx + s * (brx - 0.5), by + bry * 0.35, 3.6, max(3.2, bry * 0.72)), pointc or base, shade)
+                fx_, fy_ = int(bx + s * brx * 0.8) - (1 if s < 0 else 0), int(by + bry)
+                toe = WHITE if g.pattern in ("socks", "tuxedo") else pointc or accent
+                cv.part(rect(fx_ - 3, fy_, fx_ + 3, fy_) | {(fx_ - 3, fy_ + 1), (fx_, fy_ + 1), (fx_ + 3, fy_ + 1)}, toe)
             else:
                 cv.part(ellipse(bx + s * (brx * 0.55), by + bry - 1, 2.6, 2), paw)
     cv.part(body_px, base, shade, light)
@@ -1063,13 +1207,23 @@ def creature(cv: Canvas, lk: Look, f: int, roles: set[str] | None = None) -> Bod
         if _item(it)[1] == "outfit" and not lk.ghost:
             _draw_item(cv, it, b, f)
 
-    head_px = ellipse(hx, hy, hrx, hry)
-    b.head_px = head_px
+    head_px = ellipse(*sb.head)
+    b.head_px = sb.head_px = head_px
     cv.part(head_px, base, shade, light)
+    if high:
+        bumps = _bumps(g, b.head)
+        cv.paint({(x, y) for x, y in bumps if all(q in bumps or q in head_px for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))},
+                 pointc or base)
+    if g.face in _FROG_FACES and not lk.ghost:  # a pale throat under the mouth
+        my = hy + FACE_DY + (3 if high else 6)
+        cv.paint({q for q in head_px if q[1] > my and (q[0], q[1] + 1) in head_px}, light)
     if not lk.ghost and not roles & set(ROLE_TINT):
         _rainbow_galaxy(cv, g, head_px | {p for p in body_px if p not in belly}, f)
-        _pattern(cv, g, head_px, body_px, hx, hy, hrx, hry, bx, by, brx, bry, shade, second)
-        _mark(cv, g.mark, hx, hy, hry, light, second, f)
+        if high and g.pattern in ("mask", "patch", "points", "gradient"):  # they follow the eyes, and these are on top
+            _high_pattern(cv, g, head_px, body_px, b, shade, second)
+        else:
+            _pattern(cv, g, head_px, body_px, *sb.head, bx, by, brx, bry, shade, second)
+        _mark(cv, g.mark, hx, sb.head[1], sb.head[3], light, second, f)
     if horse:  # forelock
         mane = mix(accent, OUTLINE, 0.2)
         cv.part(poly([(hx - 3, hy - hry - 1), (hx + 2, hy - hry - 1), (hx + 1, hy - hry + 3), (hx - 1, hy - hry + 4)]), mane)
@@ -1078,17 +1232,17 @@ def creature(cv: Canvas, lk: Look, f: int, roles: set[str] | None = None) -> Bod
     if g.ears not in BACK_EARS:
         _front_ears(cv, g.ears, hx, hy, hrx, hry, base, shade, accent if g.species == "dog" else shade, f)
     if roles:
-        _role_head(cv, roles, b, f)
+        _role_head(cv, roles, sb, f)
     _snout(cv, g.face, hx, hy + FACE_DY, hrx, hry, light, accent, shade, f)
     _eyes_mouth(cv, lk, _low(b), f, roles)
     if not lk.ghost:
-        _extra(cv, g, b, second, f)
+        _extra(cv, g, sb, second, f)
     if roles:
-        _role_top(cv, roles, b, f)
+        _role_top(cv, roles, sb if "demon" not in roles else b, f)
     if lk.stage == 4 and not lk.ghost:
         for s in (-1, 1):
-            x = hx + s * ex - (1 if s < 0 else 0)
-            cv.paint({(x - 1, hy - 4 + FACE_DY), (x, hy - 4 + FACE_DY), (x + 1, hy - 4 + FACE_DY)}, (220, 220, 225))
+            x, y = _high_eye(b.head, ex, s) if high else (hx + s * ex - (1 if s < 0 else 0), hy - 1 + FACE_DY)
+            cv.paint({(x - 1, y - 3), (x, y - 3), (x + 1, y - 3)}, (220, 220, 225))
     return b
 
 
@@ -1280,8 +1434,9 @@ def it_tears(cv, b, f):  # tattoo tears — gangsta
 
 def it_vr(cv, b, f):
     hx, hy, hrx, _ = b.head
-    cv.part(rect(hx - 7, hy - 4, hx + 6, hy + 1), (40, 40, 50), (30, 30, 36))
-    cv.paint(line(hx - 5, hy - 2, hx + 4, hy - 2), (80, 220, 255) if f % 2 else (180, 80, 255))
+    w = 4 * b.high  # wider for eyes on top of the head
+    cv.part(rect(hx - 7 - w, hy - 4, hx + 6 + w, hy + 1), (40, 40, 50), (30, 30, 36))
+    cv.paint(line(hx - 5 - w, hy - 2, hx + 4 + w, hy - 2), (80, 220, 255) if f % 2 else (180, 80, 255))
 
 
 # neck
@@ -1719,12 +1874,17 @@ def _tint(c: tuple, mode) -> tuple:
     return hsv(mode, max(s, 0.5), v)
 
 
+_LOW_FACE = {"mustache", "clown", "mask", "plaster"}   # face items on the nose and mouth, not on the eyes
+
+
 def _draw_item(cv: Canvas, item: str, b: Body, f: int) -> None:
     _, slot, fn = _item(item)
     if not fn:
         return
     if slot == "face":
-        b = _low(b)
+        b = _low(b) if _split(item)[0] in _LOW_FACE else _eyes_low(b)
+    elif slot == "head" and b.high:  # hats sit on the eye bumps, not over the eyes
+        b = replace(b, head=(b.head[0], b.head[1] - 2, *b.head[2:]))
     v = _split(item)[1]
     if not v:
         fn(cv, b, f)

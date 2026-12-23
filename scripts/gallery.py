@@ -66,7 +66,7 @@ def main() -> None:
 
     rng = random.Random(5)
     rows = []
-    for a_sp, b_sp in (("pig", "cat"), ("dog", "fox"), ("horse", "axolotl"), ("cat", "axolotl"), ("fox", "horse")):
+    for a_sp, b_sp in (("pig", "cat"), ("dog", "fox"), ("horse", "axolotl"), ("cat", "axolotl"), ("fox", "horse"), ("frog", "cat"), ("frog", "horse")):
         a, b = g(a_sp, rng.randrange(999)), g(b_sp, rng.randrange(999))
         rows.append([(f"parent {a_sp}", Look(genes=a, stage=3)), (f"parent {b_sp}", Look(genes=b, stage=3))] +
                     [(f"child {i + 1}", Look(genes=S.breed(a, b, rng), stage=2, mood="happy")) for i in range(6)])
@@ -122,7 +122,7 @@ def main() -> None:
 
     moods = ["happy", "ok", "sad", "angry", "sick", "sleep", "dead"]
     rows = []
-    for sp in ("cat", "horse", "axolotl"):
+    for sp in ("cat", "horse", "axolotl", "frog"):
         gg = g(sp, 21)
         rows.append([("egg", Look(genes=gg, stage=0)), ("egg cracked", Look(genes=gg, stage=0, egg_cracks=2))] +
                     [(f"stage {st}", Look(genes=gg, stage=st, mood="happy")) for st in (1, 2, 3, 4)] +

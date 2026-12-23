@@ -27,6 +27,7 @@ PR, tag, Pages, the bot's pin) stays with the owner (`kit-release` skill).
 | GG-7 | Arena and neighbours: a playtest pass | done |
 | GG-8 | Measure second-life starts: the metric hook (the bot side is the bot's job) | done |
 | GG-9 | Codex review fixes: 12 findings (autopilot stakes, loans, the two web stores, daily owner, metrics, recaps, scars, adopted heir) | done |
+| FR-1 | The frog, the eighth species: sprite, genes, arena passive, 17 adventures, opens with the 5th dream | done |
 | R4 | Codex round 4: 10 findings on the GG-9 fixes (old snapshots, the day after a reload, the day's owner, broken saves, scars, recaps, tests) | done |
 
 ## GG-0 · Step one (done in `feat/good-game`)
@@ -63,8 +64,8 @@ for everybody (species, genes, name, character, dream), no neighbours, a virtual
 and every roll seeded by the date, the step and the choice. Ends with five stars (dream, 80 years, a child, no scars,
 more wins than losses) and a share text. The seed includes a hash of the event ids: another build is another life.
 
-**GG-3 · Album as a goal — done.** Browser game: cat, dog, pig to start; fox, horse, axolotl, bird open with the
-1st–4th fulfilled dream; species a player has lived stay open. A relic per fulfilled dream (no skill bonus) for every
+**GG-3 · Album as a goal — done.** Browser game: cat, dog, pig to start; fox, horse, axolotl, bird, frog open with the
+1st–5th fulfilled dream; species a player has lived stay open. A relic per fulfilled dream (no skill bonus) for every
 new pet. The album shows endings (4), kinds of death (6), scars (6) with a hint for what is missing, and three
 «Чого ще не бачив рід» hints. All from graves (`storage.life_summary` keeps `final`, `death`, `scars`, `kids`).
 

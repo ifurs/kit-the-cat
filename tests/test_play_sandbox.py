@@ -45,7 +45,7 @@ async def test_page_and_empty_state(client):
     r = await client.get("/")
     assert r.status == 200 and "Пісочниця" in await r.text()
     s = await state(client)
-    assert s["pet"] is None and len(s["species"]) == 7
+    assert s["pet"] is None and len(s["species"]) == 8
 
 
 async def test_a_life(client):
@@ -204,7 +204,7 @@ async def test_dead_pet_has_life_summary(client):
     a = p["album"]                                              # the family album counts the finished life
     assert a["lives"] == 1 and a["records"]["years"] == p["years"] and a["records"]["adventures"] > 0
     done = [i["name"] for i in a["species"]["items"] if i["done"]]   # the species the life ended in (a twist may change it)
-    assert len(done) == 1 and done[0].startswith(p["emoji"]) and a["species"]["of"] == 7
+    assert len(done) == 1 and done[0].startswith(p["emoji"]) and a["species"]["of"] == 8
     assert a["dreams"]["of"] == len(E.GOALS) and a["roles"]["of"] == len(E.ROLES)
     await do(client, "heir")
     await do(client, "hatch")
