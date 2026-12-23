@@ -20,6 +20,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
   роки); смартфон дарують або онуки, або сусіди.
 - 10 пригод: арки про першу стрижку, стоматологічний автобус і сортування сміття в дворі (малюкам і дорослим), 7 наслідків.
 
+### Fixed
+- **A date the owner arranges stays within an age bracket.** When no other romance fitted a teen and a grown-up, the
+  built-in dates (`_date`, `_date2`, `_date3`) came anyway, with «Освідчитися в коханні» and a crush between them:
+  the fallback skipped `Pet.eligible()`. Now `pick_event(…, "date")` finds nothing for such a pair, the sandbox says
+  «Побачення — лише для однолітків», and no event sets the status «crush»/«partner» across the teen/adult line.
+  Existing relationships are not changed.
+- The built-in Kyiv time rule (browser build without tzdata) gave the October hour that repeats (03:00–04:00) the
+  winter offset, so a time in that hour converted back to a timestamp one hour late. It now follows PEP 495 (`fold`)
+  and matches the tz database on every instant.
+
 ## [0.26.0] — 2026-12-18
 
 ### Added

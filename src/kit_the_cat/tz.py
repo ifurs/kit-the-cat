@@ -20,11 +20,19 @@ def _is_summer_utc(utc: datetime) -> bool:
 
 
 class _Kyiv(tzinfo):
+    """PEP 495: in October 03:00–04:00 happens twice (fold=0 is the summer one, fold=1 the winter one); in March
+    03:00–04:00 does not exist (fold=0 reads it with the winter offset, fold=1 with the summer one)."""
+
     def utcoffset(self, dt):
         if dt is None:
             return _STD
-        # dt is local wall time: approximate with the standard offset to find the UTC instant
-        return _DST if _is_summer_utc(dt.replace(tzinfo=None) - _STD) else _STD
+        local = dt.replace(tzinfo=None)  # wall time: try both offsets to find the UTC instant
+        as_std, as_dst = _is_summer_utc(local - _STD), _is_summer_utc(local - _DST)
+        if as_std == as_dst:
+            return _DST if as_std else _STD
+        if as_std:  # the spring gap
+            return _DST if dt.fold else _STD
+        return _STD if dt.fold else _DST  # the autumn hour that repeats
 
     def dst(self, dt):
         return self.utcoffset(dt) - _STD
@@ -34,7 +42,10 @@ class _Kyiv(tzinfo):
 
     def fromutc(self, dt):
         utc = dt.replace(tzinfo=None)
-        return (utc + (_DST if _is_summer_utc(utc) else _STD)).replace(tzinfo=self)
+        summer = _is_summer_utc(utc)
+        local = utc + (_DST if summer else _STD)
+        second = not summer and _is_summer_utc(local - _DST)  # the same wall time was already shown in summer time
+        return local.replace(tzinfo=self, fold=int(second))
 
 
 def _zone() -> tzinfo:

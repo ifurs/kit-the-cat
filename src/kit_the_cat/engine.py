@@ -1800,8 +1800,9 @@ class Pet:
                 self.set_rel(other, v)
                 notes.append(f"{'💞' if v > 0 else '💢'}{'+' if v > 0 else ''}{v:g} стосунки")
             elif k == "status":
-                if v in ROMANCE_MIN_STAGE and min(self.stage, other.stage) < ROMANCE_MIN_STAGE[v]:
-                    continue  # no romance for kids: relationship points still count, the status doesn't
+                if v in ROMANCE_MIN_STAGE and (min(self.stage, other.stage) < ROMANCE_MIN_STAGE[v]
+                                               or not same_bracket(self, other)):
+                    continue  # no romance for kids or across teen/adult: relationship points count, the status doesn't
                 self.set_status(other, v)
                 notes.append(status_name(v, other.gender))
             elif k == "other":
@@ -2164,6 +2165,8 @@ class Pet:
             return self.pick_event(others, rng, "solo")
         if not cands:
             if kind == "date":
+                if not (other and same_bracket(self, other)):  # the fallback skips eligible(): keep a teen and a grown-up apart
+                    return None, None
                 e = EVENTS[rng.choice(DATE_FALLBACKS)]
             elif kind == "fight":
                 e = EVENTS["_fight"]
