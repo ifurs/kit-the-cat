@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 
 ## [Unreleased]
 
+### Added
+- 10 пригод: арки про зимову ковзанку, декларацію з сімейним лікарем і новорічний список бажань (3 корені, 7 наслідків).
+
 ## [0.27.1] — 2026-12-23
 
 ### Fixed
